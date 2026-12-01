@@ -32,6 +32,7 @@ import { useSyncDocumentLanguage } from "#/hooks/use-sync-document-language";
 import { LoadingSpinner } from "#/components/shared/loading-spinner";
 import { CloudOrganizationBoundary } from "#/components/features/backends/cloud-organization-boundary";
 import { useAppTitle } from "#/hooks/use-app-title";
+import { useStatusFavicon } from "#/hooks/use-status-favicon";
 import { ReactRouterNavigationProvider } from "./react-router-navigation-provider";
 import { OnboardingHost } from "#/components/features/onboarding";
 import { isOnboardingPreviewActive } from "#/components/features/onboarding/onboarding-preview";
@@ -155,6 +156,7 @@ export default function MainApp() {
 
 function DocumentTitle() {
   const appTitle = useAppTitle();
+  useStatusFavicon();
   return <title>{appTitle}</title>;
 }
 

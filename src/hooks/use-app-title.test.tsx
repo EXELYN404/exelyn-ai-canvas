@@ -67,49 +67,29 @@ describe("useAppTitle", () => {
   });
 
   it.each([
-    [ExecutionStatus.RUNNING, "🟢"],
-    [ExecutionStatus.FINISHED, "✅"],
-    [ExecutionStatus.IDLE, "✅"],
-    [ExecutionStatus.WAITING_FOR_CONFIRMATION, "✅"],
-    [ExecutionStatus.PAUSED, "⚪"],
-    [ExecutionStatus.ERROR, "🔴"],
-    [ExecutionStatus.STUCK, "🔴"],
-  ])(
-    "prefixes the title with %s emoji for execution status %s",
-    async (status, emoji) => {
-      mockUseParams.mockReturnValue({ conversationId: "123" });
-      mockUseUserConversation.mockReturnValue({
-        // @ts-expect-error - only returning partial config for test
-        data: { title: "My Conversation" },
-      });
-      useConversationStateStore.getState().setExecutionStatus("123", status);
-
-      const { result } = renderAppTitleHook();
-
-      await waitFor(() =>
-        expect(result.current).toBe(`${emoji} My Conversation | EXELYN AI`),
-      );
-    },
-  );
-
-  it("falls back to the conversation's execution_status when the live store is empty", async () => {
+    ExecutionStatus.RUNNING,
+    ExecutionStatus.FINISHED,
+    ExecutionStatus.IDLE,
+    ExecutionStatus.WAITING_FOR_CONFIRMATION,
+    ExecutionStatus.PAUSED,
+    ExecutionStatus.ERROR,
+    ExecutionStatus.STUCK,
+  ])("keeps the title free of status markers for %s", async (status) => {
     mockUseParams.mockReturnValue({ conversationId: "123" });
     mockUseUserConversation.mockReturnValue({
       // @ts-expect-error - only returning partial config for test
-      data: {
-        title: "My Conversation",
-        execution_status: ExecutionStatus.RUNNING,
-      },
+      data: { title: "My Conversation" },
     });
+    useConversationStateStore.getState().setExecutionStatus("123", status);
 
     const { result } = renderAppTitleHook();
 
     await waitFor(() =>
-      expect(result.current).toBe("🟢 My Conversation | EXELYN AI"),
+      expect(result.current).toBe("My Conversation | EXELYN AI"),
     );
   });
 
-  it("does not add an emoji when in a conversation but execution status is unknown", async () => {
+  it("keeps the title plain when execution status is unknown", async () => {
     mockUseParams.mockReturnValue({ conversationId: "123" });
     mockUseUserConversation.mockReturnValue({
       // @ts-expect-error - only returning partial config for test

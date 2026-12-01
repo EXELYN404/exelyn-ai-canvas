@@ -11,9 +11,8 @@ const NOTIFICATION_STATES: AgentState[] = [
 
 /**
  * Hook that plays a notification sound when the agent transitions into a
- * state that requires user attention. The browser tab title itself is
- * managed by `useAppTitle`, which prefixes the title with an emoji that
- * reflects the current agent state.
+ * state that requires user attention. The tab's status marker lives in the
+ * favicon (`useStatusFavicon`), not in the title text.
  */
 export function useAgentNotification(curAgentState: AgentState) {
   const { data: settings } = useSettings();

@@ -131,7 +131,7 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
   if (kind === "image") {
     return (
       <div
-        className="flex h-full w-full items-center justify-center bg-surface p-4"
+        className="flex h-full w-full items-center justify-center bg-canvas-base p-4"
         data-testid="file-content-viewer-image"
       >
         <img
@@ -195,7 +195,7 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
     return (
       <div
         data-testid="file-content-viewer-markdown"
-        className="h-full w-full overflow-auto bg-surface text-foreground custom-scrollbar-always file-preview-markdown"
+        className="h-full w-full overflow-auto bg-canvas-base text-foreground custom-scrollbar-always file-preview-markdown"
       >
         <div
           className={cn(

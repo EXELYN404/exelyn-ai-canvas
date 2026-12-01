@@ -6,6 +6,7 @@ import { getTerminalTheme } from "#/themes/terminal-themes";
 import { useEventStore } from "#/stores/use-event-store";
 import { Command, getTerminalCommands } from "#/utils/terminal-commands";
 import { parseTerminalOutput } from "#/utils/parse-terminal-output";
+import { colorizeTerminalOutput } from "#/utils/terminal-syntax";
 
 /*
   NOTE: Tests for this hook are indirectly covered by the tests for the XTermTerminal component.
@@ -28,7 +29,7 @@ const renderCommand = (
   const trimmedContent = (content || "").replaceAll("\n", "\r\n").trim();
   // Only write if there's actual content to avoid empty newlines
   if (trimmedContent) {
-    terminal.writeln(parseTerminalOutput(trimmedContent));
+    terminal.writeln(colorizeTerminalOutput(parseTerminalOutput(trimmedContent)));
   }
 };
 

@@ -1,7 +1,5 @@
 import { useMatch, useParams } from "react-router";
 import { useUserConversation } from "#/hooks/query/use-user-conversation";
-import { useConversationStateStore } from "#/stores/conversation-state-store";
-import { getAgentStateEmoji } from "#/utils/agent-state-emoji";
 import {
   selectCanvasExtensionPage,
   useCanvasExtensionsRuntime,
@@ -9,6 +7,10 @@ import {
 
 const APP_TITLE = "EXELYN AI";
 
+/**
+ * The tab title carries no status marker: agent state is shown by the animated
+ * favicon (see `use-status-favicon.ts`) instead of a text emoji.
+ */
 export const useAppTitle = () => {
   const appRoute = useMatch("/extensions/:extensionName/*");
   const { pages } = useCanvasExtensionsRuntime();
@@ -19,11 +21,6 @@ export const useAppTitle = () => {
   );
   const { conversationId } = useParams<{ conversationId: string }>();
   const { data: conversation } = useUserConversation(conversationId ?? null);
-  const liveExecutionStatus = useConversationStateStore((state) =>
-    conversationId
-      ? (state.executionStatusByConversation[conversationId] ?? null)
-      : null,
-  );
 
   const conversationTitle = conversation?.title;
   const baseTitle =
@@ -35,9 +32,5 @@ export const useAppTitle = () => {
     return appPage ? `${appPage.contribution.title} | ${APP_TITLE}` : baseTitle;
   }
 
-  const executionStatus =
-    liveExecutionStatus ?? conversation?.execution_status ?? null;
-  const emoji = getAgentStateEmoji(executionStatus);
-
-  return emoji ? `${emoji} ${baseTitle}` : baseTitle;
+  return baseTitle;
 };

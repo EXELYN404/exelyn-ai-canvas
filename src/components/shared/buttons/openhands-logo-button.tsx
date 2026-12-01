@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next";
-import OpenHandsLogo from "#/assets/branding/openhands-logo.svg?react";
+import { ExelynMark } from "#/components/shared/exelyn-logo";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
 
-const DEFAULT_LOGO_WIDTH = 46;
-const DEFAULT_LOGO_HEIGHT = 30;
+const DEFAULT_LOGO_SIZE = 30;
 
 export type OpenHandsLogoButtonProps = {
   className?: string;
@@ -18,8 +17,8 @@ export type OpenHandsLogoButtonProps = {
 export function OpenHandsLogoButton({
   className,
   logoClassName,
-  logoWidth = DEFAULT_LOGO_WIDTH,
-  logoHeight = DEFAULT_LOGO_HEIGHT,
+  logoWidth = DEFAULT_LOGO_SIZE,
+  logoHeight = DEFAULT_LOGO_SIZE,
 }: OpenHandsLogoButtonProps = {}) {
   const { t } = useTranslation("openhands");
 
@@ -31,13 +30,9 @@ export function OpenHandsLogoButton({
       aria-label={ariaLabel}
       className={cn(className)}
     >
-      <OpenHandsLogo
-        width={logoWidth}
-        height={logoHeight}
-        className={cn(
-          "shrink-0 text-contrast [&_path[fill=white]]:fill-current",
-          logoClassName,
-        )}
+      <ExelynMark
+        size={Math.min(logoWidth, logoHeight)}
+        className={cn("text-contrast", logoClassName)}
       />
     </NavigationLink>
   );

@@ -60,7 +60,7 @@
   --exelyn-glass-highlight: rgba(255, 255, 255, 0.06);
   --exelyn-glow:
     0 0 0 1px var(--exelyn-glass-border),
-    0 24px 60px -28px rgba(52, 211, 153, 0.35);
+    0 24px 60px -32px rgba(0, 0, 0, 0.85);
   --font-exelyn-sans:
     "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;

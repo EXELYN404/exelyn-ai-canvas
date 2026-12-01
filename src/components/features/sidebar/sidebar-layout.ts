@@ -20,7 +20,7 @@ export function sidebarHeaderRowClassName(collapsed: boolean): string {
 }
 
 export const SIDEBAR_ROW_INTERACTIVE_CLASS = {
-  active: "bg-tertiary text-contrast font-normal",
+  active: "bg-surface-raised text-contrast font-normal",
   idle: "text-muted hover:text-contrast hover:bg-surface-raised",
 } as const;
 
@@ -51,7 +51,7 @@ export function sidebarCollapsedIconBgClassName(active: boolean): string {
   return cn(
     "pointer-events-none absolute inset-0 z-0 rounded-md",
     navInteractiveTransitionClassName,
-    active ? "bg-tertiary" : "bg-transparent group-hover:bg-surface-raised",
+    active ? "bg-surface-raised" : "bg-transparent group-hover:bg-surface-raised",
   );
 }
 

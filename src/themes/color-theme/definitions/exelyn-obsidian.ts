@@ -46,13 +46,13 @@ export const exelynObsidian: ColorThemeDefinition = {
   tokens: {
     "--oh-color-base": "#09090B",
     "--oh-color-base-secondary": "#121215",
-    "--oh-color-primary": "#34D399",
+    "--oh-color-primary": "#F4F4F5",
     "--oh-color-basic": "#121215",
     "--oh-color-content": "#F4F4F5",
     "--oh-color-danger": "#F87171",
     "--oh-color-success": "#34D399",
     "--oh-color-tertiary": "#22D3EE",
     "--oh-color-tertiary-light": "#67E8F9",
-    "--oh-color-logo": "#34D399",
+    "--oh-color-logo": "#F4F4F5",
   },
 };

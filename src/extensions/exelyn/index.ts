@@ -1,0 +1,31 @@
+export {
+  ExelynSessionProvider,
+  useExelynSession,
+} from "./ExelynSessionProvider";
+export {
+  completeOAuthRedirect,
+  getAccessToken,
+  getSession,
+  initExelynSession,
+  onSessionChange,
+  refreshSession,
+  signInWithGitHub,
+  signOut,
+  type ExelynSession,
+  type ExelynUser,
+} from "./supabase-auth";
+export {
+  deleteConversation,
+  listConversations,
+  loadSettings,
+  saveConversation,
+  saveSettings,
+  type StoredConversation,
+} from "./history-store";
+export {
+  EXELYN_BACKEND_URL,
+  EXELYN_SESSION_API_KEY,
+  EXELYN_SUPABASE_ANON_KEY,
+  EXELYN_SUPABASE_URL,
+  isSupabaseConfigured,
+} from "./config";

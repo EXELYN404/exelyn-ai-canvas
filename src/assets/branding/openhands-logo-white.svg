@@ -1,0 +1,12 @@
+<svg width="1365" height="1365" viewBox="0 0 148 148" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EXELYN AI">
+  <title>EXELYN AI</title>
+  <g transform="translate(14,14) scale(1)">
+    <path d="M26 20L52 40L26 58V20Z" fill="white" />
+    <path d="M94 20L68 40L94 58V20Z" fill="white" />
+    <path d="M52 40H68L60 66L52 40Z" fill="white" />
+    <path d="M26 58L52 40L60 66L36 82L26 58Z" fill="white" opacity="0.82" />
+    <path d="M94 58L68 40L60 66L84 82L94 58Z" fill="white" />
+    <path d="M36 82L60 66L84 82L60 102L36 82Z" fill="white" opacity="0.66" />
+    <path d="M54 74H66L60 83L54 74Z" fill="white" />
+  </g>
+</svg>

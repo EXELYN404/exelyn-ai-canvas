@@ -700,21 +700,12 @@ describe("Sidebar", () => {
     }
   });
 
-  it("renders the Getting Started checklist above the bottom backend bar", () => {
+  it("does not render the Getting Started checklist", () => {
     renderSidebar("/conversations");
 
-    const automations = screen.getByTestId("sidebar-automations-link");
-    const checklist = screen.getByTestId("sidebar-onboarding-checklist");
-    const backendBar = screen.getByTestId("backend-selector");
-
     expect(
-      automations.compareDocumentPosition(checklist) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      checklist.compareDocumentPosition(backendBar) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+      screen.queryByTestId("sidebar-onboarding-checklist"),
+    ).not.toBeInTheDocument();
   });
 
   it("hides the Factories link when the automation service has no factories", () => {

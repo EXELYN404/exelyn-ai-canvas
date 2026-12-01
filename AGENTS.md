@@ -131,3 +131,28 @@ When reproducing release E2E locally, unset `OH_AGENT_SERVER_LOCAL_PATH` and
 versions rather than developer checkouts. Confirm the package versions in the
 runtime log. On a running Canvas host, use isolated backend/automation/ingress
 ports and a dedicated state directory; never stop the host stack to free ports.
+
+## EXELYN AI deployment (this fork)
+
+The canvas at https://exelyn-ai-canvas.vercel.app talks to the agent server in
+the HF Space `EXELYN404/exelyn-llm` (https://exelyn404-exelyn-llm.hf.space),
+which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
+
+- `app.py` proxies `/api/*` forward and hosts `/sockets/*` by mounting a
+  Starlette sub-app. The websocket endpoint **must** be annotated
+  `websocket: WebSocket`; without the annotation FastAPI never injects the
+  socket and the handshake dies with a plain-text 403 before `accept()`.
+- The Space disk is ephemeral, so every boot re-applies the LLM settings with
+  `PATCH /api/settings` and then **re-creates the profile** with
+  `POST /api/profiles/default` body `{"llm": {...}}`, followed by
+  `POST /api/profiles/default/activate`. With `OH_SECRET_KEY` set the key is
+  stored encrypted and the settings no longer derive a profile on their own.
+- The Kilo key lives only in Space secrets (`LLM_API_KEY`). The browser gets
+  `**********` from `/api/settings` and at most an encrypted blob from the
+  profile endpoint; keep it that way.
+- `src/extensions/exelyn/branding.ts` maps the Kilo route
+  (`openai/kilo-auto/free`) and profile name `default` to `EXELYN AI` for every
+  label, and `src/entry.client.tsx` marks onboarding complete so the setup flow
+  only exists in Settings.
+- Vercel rejects a production deploy whose git commit author is not a team
+  member: commit as `EXELYN <exelynbooks@gmail.com>`, not `openhands`.

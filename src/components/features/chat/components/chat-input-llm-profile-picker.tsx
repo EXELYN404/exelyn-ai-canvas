@@ -137,7 +137,7 @@ export function ChatInputLlmProfileMenuContent({
         <li className="text-sm" data-testid="chat-input-llm-profile-current">
           <div className="flex flex-col gap-0.5 p-2 leading-5 text-foreground">
             <span className="truncate" title={readOnlyProfileName}>
-              {readOnlyProfileName}
+              {brandProfileName(readOnlyProfileName)}
             </span>
             {currentProfileModel && (
               <span className="truncate text-xs leading-4 text-muted">
@@ -225,7 +225,9 @@ export function ChatInputLlmProfilePicker() {
     return null;
   }
 
-  const label = currentProfileName ?? t(I18nKey.LLM$SELECT_MODEL_PLACEHOLDER);
+  const label = currentProfileName
+    ? brandProfileName(currentProfileName)
+    : t(I18nKey.LLM$SELECT_MODEL_PLACEHOLDER);
 
   return (
     <div className="relative min-w-0">

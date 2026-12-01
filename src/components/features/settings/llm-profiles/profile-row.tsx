@@ -47,6 +47,7 @@ export function ProfileRow({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const freeModels = useFreeModels();
   const displayModel = formatModelNameForDisplay(profile.model, freeModels);
+  const profileLabel = brandProfileName(profile.name);
 
   return (
     <div
@@ -58,9 +59,9 @@ export function ProfileRow({
           className="min-w-0 max-w-full truncate text-sm font-medium text-contrast"
           title={profile.name}
         >
-          {brandProfileName(profile.name)}
+          {profileLabel}
         </span>
-        {displayModel ? (
+        {displayModel && displayModel !== profileLabel ? (
           <span
             className="min-w-0 max-w-full truncate text-sm text-muted"
             title={profile.model ?? undefined}

@@ -134,7 +134,7 @@ ports and a dedicated state directory; never stop the host stack to free ports.
 
 ## EXELYN AI deployment (this fork)
 
-The canvas at https://exelyn-ai-canvas.vercel.app talks to the agent server in
+The canvas at https://exelyn-ai-cloud.vercel.app talks to the agent server in
 the HF Space `EXELYN404/exelyn-llm` (https://exelyn404-exelyn-llm.hf.space),
 which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
 

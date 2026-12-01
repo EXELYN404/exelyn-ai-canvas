@@ -17,6 +17,7 @@ import { getLockedCloudHost } from "#/api/agent-server-config";
 import { chatInputPillButtonClassName } from "#/utils/form-control-classes";
 import { useFreeModels } from "#/hooks/query/use-free-models";
 import { formatModelPillLabel } from "#/utils/format-model-name";
+import { brandProfileName } from "#/extensions/exelyn/branding";
 import { useModelCatalogWarning } from "#/hooks/use-model-catalog-warning";
 import { ModelCatalogWarning } from "#/components/shared/model-catalog-warning";
 
@@ -108,9 +109,9 @@ export function ChatInputLlmProfileMenuContent({
                 <span className="flex items-center gap-2">
                   <span
                     className="flex-1 truncate text-sm leading-5"
-                    title={profile.model ?? profile.name}
+                    title={formatModelPillLabel(profile.model) ?? profile.name}
                   >
-                    {profile.name}
+                    {brandProfileName(profile.name)}
                   </span>
                   {isCurrent && (
                     <CheckIcon

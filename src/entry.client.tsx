@@ -17,6 +17,7 @@ import { shouldStartMockWorker } from "./mocks/should-start-mock-worker";
 import { withBasePathSlash } from "./utils/base-path-url";
 import { ExelynSessionProvider } from "./extensions/exelyn";
 import { installTransientRetry } from "./api/transient-retry";
+import { ONBOARDING_COMPLETED_STORAGE_KEY } from "./components/features/onboarding/use-onboarding-completion";
 
 // Sign-in lands on the bare base path; the router only matches it with a
 // trailing slash, so add the slash before hydrating.
@@ -26,6 +27,14 @@ if (slashedUrl) {
 }
 
 installTransientRetry();
+
+// EXELYN AI ships with the default LLM already configured server-side, so the
+// first-run setup flow is redundant: it stays available in Settings only.
+try {
+  window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");
+} catch {
+  // Private mode without storage keeps the modal; nothing to do here.
+}
 
 async function prepareApp() {
   // DigitalOcean Managed Agents in the browser: present only when the server

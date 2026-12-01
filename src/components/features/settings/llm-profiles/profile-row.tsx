@@ -10,6 +10,7 @@ import { ModelCatalogWarning } from "#/components/shared/model-catalog-warning";
 import { cn } from "#/utils/utils";
 import { useFreeModels } from "#/hooks/query/use-free-models";
 import { formatModelNameForDisplay } from "#/utils/format-model-name";
+import { brandProfileName } from "#/extensions/exelyn/branding";
 import {
   settingsListIconActionButtonClassName,
   settingsListRowClassName,
@@ -57,7 +58,7 @@ export function ProfileRow({
           className="min-w-0 max-w-full truncate text-sm font-medium text-contrast"
           title={profile.name}
         >
-          {profile.name}
+          {brandProfileName(profile.name)}
         </span>
         {displayModel ? (
           <span

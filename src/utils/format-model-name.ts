@@ -1,3 +1,5 @@
+import { brandModelLabel } from "#/extensions/exelyn/branding";
+
 export const FREE_MODEL_BADGE_LABEL = "Free";
 
 /** Suffix appended to a display name for a DB-flagged free EXELYN AI model. */
@@ -45,6 +47,8 @@ export function formatModelNameForDisplay(
   freeModels: FreeModelSet = EMPTY_FREE_MODELS,
 ): string | null {
   if (!model) return null;
+  const branded = brandModelLabel(model);
+  if (branded) return branded;
   return appendFreeSuffix(model, isFreeOpenHandsModel(model, freeModels));
 }
 
@@ -86,8 +90,9 @@ export function formatModelPillLabel(
 ): string | null {
   if (!model) return null;
   const display =
-    model in FREE_OPENHANDS_MODELS
+    brandModelLabel(model) ??
+    (model in FREE_OPENHANDS_MODELS
       ? FREE_OPENHANDS_MODELS[model as keyof typeof FREE_OPENHANDS_MODELS]
-      : model;
+      : model);
   return appendFreeSuffix(display, isFreeOpenHandsModel(model, freeModels));
 }

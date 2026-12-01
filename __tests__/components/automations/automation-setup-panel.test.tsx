@@ -72,7 +72,7 @@ const createGitRepositoriesQueryResult = () => ({
         items: [
           {
             id: "1",
-            full_name: "EXELYN-1P/EXELYN-1P",
+            full_name: "EXELYN-1P/EXELYN AI",
             git_provider: "github",
             is_public: true,
           },
@@ -989,7 +989,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-custom"));
     await user.type(
       screen.getByTestId("automation-setup-repository-address"),
-      "EXELYN-1P/EXELYN-1P",
+      "EXELYN-1P/EXELYN AI",
     );
     await user.click(screen.getByTestId("automation-setup-repository-submit"));
 
@@ -1029,7 +1029,7 @@ describe("AutomationSetupPanel", () => {
         expect.objectContaining({
           draft: expect.objectContaining({
             repos: [
-              { url: "EXELYN-1P/EXELYN-1P", provider: "github" },
+              { url: "EXELYN-1P/EXELYN AI", provider: "github" },
               { url: "EXELYN-1P/software-agent-sdk", provider: "github" },
               { url: "https://gitlab.com/acme/tools" },
             ],
@@ -1053,15 +1053,15 @@ describe("AutomationSetupPanel", () => {
     ).not.toBeInTheDocument();
 
     const option = await screen.findByTestId(
-      "automation-setup-repository-option-EXELYN-1P/EXELYN-1P",
+      "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
     );
     // Long organization/project/repository names are truncated, so the full
     // name is available on hover.
-    expect(within(option).getByTitle("EXELYN-1P/EXELYN-1P")).toBeVisible();
+    expect(within(option).getByTitle("EXELYN-1P/EXELYN AI")).toBeVisible();
     await user.click(option);
     const pill = screen.getByTestId("automation-setup-repository-value");
-    expect(pill).toHaveTextContent("EXELYN-1P/EXELYN-1P");
-    expect(within(pill).getByTitle("EXELYN-1P/EXELYN-1P")).toBeVisible();
+    expect(pill).toHaveTextContent("EXELYN-1P/EXELYN AI");
+    expect(within(pill).getByTitle("EXELYN-1P/EXELYN AI")).toBeVisible();
 
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     await user.click(screen.getByTestId("automation-setup-repository-custom"));
@@ -1101,7 +1101,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     expect(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN-1P",
+        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
       ),
     ).toBeInTheDocument();
     const custom = screen.getByTestId("automation-setup-repository-custom");
@@ -1120,7 +1120,7 @@ describe("AutomationSetupPanel", () => {
 
     expect(
       screen.queryByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN-1P",
+        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
       ),
     ).not.toBeInTheDocument();
     expect(
@@ -1429,7 +1429,7 @@ describe("AutomationSetupPanel", () => {
     ).toEqual(["GitHub", "GitLab"]);
     expect(
       screen.getByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN-1P",
+        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
       ),
     ).toBeInTheDocument();
 
@@ -1442,7 +1442,7 @@ describe("AutomationSetupPanel", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN-1P",
+        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
       ),
     ).not.toBeInTheDocument();
     expect(mockUseSearchRepositories).toHaveBeenLastCalledWith(
@@ -3428,7 +3428,7 @@ describe("AutomationSetupPanel", () => {
         __resetActiveStoreForTests();
       });
 
-      // EXELYN-1P Enterprise and SaaS keep the tags on the app server, where the
+      // EXELYN AI Enterprise and SaaS keep the tags on the app server, where the
       // local agent-server client threw "No backend is configured." after the
       // draft was saved.
       it("saves a draft and tags the conversation through the app server", async () => {
@@ -4826,11 +4826,11 @@ describe("AutomationSetupPanel", () => {
     // The service keeps repositories in preset metadata; the client reads
     // them as `repositories`.
     repositories: [
-      { url: "EXELYN-1P/EXELYN-1P", ref: "main", provider: "github" },
+      { url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" },
     ],
     preset_metadata: {
       preset_type: "prompt",
-      repos: [{ url: "EXELYN-1P/EXELYN-1P", ref: "main", provider: "github" }],
+      repos: [{ url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" }],
     },
     trigger: {
       type: "cron",
@@ -4856,7 +4856,7 @@ describe("AutomationSetupPanel", () => {
 
     expect(
       screen.getByTestId("automation-setup-repository-value"),
-    ).toHaveTextContent("EXELYN-1P/EXELYN-1P");
+    ).toHaveTextContent("EXELYN-1P/EXELYN AI");
     expect(
       screen.getByTestId("automation-setup-repository-read-only"),
     ).toHaveTextContent("AUTOMATION_SETUP$REPOSITORIES_READ_ONLY");
@@ -4942,7 +4942,7 @@ describe("AutomationSetupPanel", () => {
       vi.mocked(AutomationService.updateAutomation).mock.calls[1][1],
     ).toMatchObject({
       repos: [
-        { url: "EXELYN-1P/EXELYN-1P", ref: "main", provider: "github" },
+        { url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" },
         { url: "EXELYN-1P/software-agent-sdk", provider: "github" },
       ],
     });
@@ -5001,7 +5001,7 @@ describe("AutomationSetupPanel", () => {
     expect(
       vi.mocked(AutomationService.updateAutomation).mock.calls[1][1],
     ).toMatchObject({
-      repos: [{ url: "EXELYN-1P/EXELYN-1P", ref: "main", provider: "github" }],
+      repos: [{ url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" }],
     });
     clearAutomationFormSession(PENDING_AUTOMATION_SETUP_ID);
   });
@@ -5067,7 +5067,7 @@ describe("AutomationSetupPanel", () => {
         setupDraftFromAutomation(
           queryClient.getQueryData<Automation>(detailKey)!,
         ).form?.repository,
-      ).toBe("EXELYN-1P/EXELYN-1P, EXELYN-1P/software-agent-sdk"),
+      ).toBe("EXELYN-1P/EXELYN AI, EXELYN-1P/software-agent-sdk"),
     );
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);

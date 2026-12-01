@@ -175,7 +175,7 @@ describe("useNewConversationCommand", () => {
     await result.current.mutateAsync();
 
     await waitFor(() => {
-      // Format matches EXELYN-1P' cloud pattern: useTaskPolling unwraps
+      // Format matches EXELYN AI' cloud pattern: useTaskPolling unwraps
       // `task-{uuid}` and polls until READY, then redirects.
       expect(mockNavigate).toHaveBeenCalledWith("/conversations/task-task-789");
     });

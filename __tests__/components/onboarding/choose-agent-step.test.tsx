@@ -46,7 +46,7 @@ describe("ChooseAgentStep", () => {
     vi.spyOn(SettingsService, "saveSettings").mockResolvedValue(true);
   });
 
-  it("renders EXELYN-1P and every ACP preset with EXELYN-1P selected by default", () => {
+  it("renders EXELYN AI and every ACP preset with EXELYN AI selected by default", () => {
     renderStep();
 
     const openhands = screen.getByTestId("onboarding-agent-option-openhands");
@@ -163,7 +163,7 @@ describe("ChooseAgentStep", () => {
     expect(onSelect).toHaveBeenLastCalledWith("openhands");
   });
 
-  it("persists agent_kind:'openhands' and advances on Next when EXELYN-1P is selected", async () => {
+  it("persists agent_kind:'openhands' and advances on Next when EXELYN AI is selected", async () => {
     const save = vi.spyOn(SettingsService, "saveSettings");
     const { onNext } = renderStep("openhands");
     const user = userEvent.setup();
@@ -194,7 +194,7 @@ describe("ChooseAgentStep", () => {
     },
   );
 
-  it("does not advance when restoring EXELYN-1P settings fails", async () => {
+  it("does not advance when restoring EXELYN AI settings fails", async () => {
     vi.spyOn(SettingsService, "saveSettings").mockRejectedValueOnce(
       new Error("boom"),
     );

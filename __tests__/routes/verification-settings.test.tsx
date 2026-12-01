@@ -87,7 +87,7 @@ describe("VerificationSettingsScreen", () => {
     expect(apiKeyInput).toHaveAttribute("type", "password");
     expect(apiKeyInput).not.toBeRequired();
 
-    // The accompanying help link points users at EXELYN-1P Cloud, mirroring
+    // The accompanying help link points users at EXELYN AI Cloud, mirroring
     // the hint we already show under the LLM provider's API key field.
     const helpLink = screen.getByTestId(
       "help-link-verification.critic_api_key",

@@ -80,7 +80,7 @@ export interface ChatInputLlmProfileState {
 }
 
 /**
- * Backs the EXELYN-1P LLM-profile switcher pill, both on the home page (where
+ * Backs the EXELYN AI LLM-profile switcher pill, both on the home page (where
  * it shows and sets the LLM the active agent profile launches with) and
  * inside a conversation (live swap). The ACP analog is
  * {@link useChatInputModelState}. Mirrors the former SwitchProfileButton's

@@ -148,9 +148,9 @@ export function getTemplateTriggerKinds(
 }
 
 /**
- * Catalog entries an EXELYN-1P Enterprise install does not offer: each one
+ * Catalog entries an EXELYN AI Enterprise install does not offer: each one
  * overlaps a built-in integration, depends on a user-managed secret, or is
- * covered by the Create Automation UI. They stay in the catalog for EXELYN-1P
+ * covered by the Create Automation UI. They stay in the catalog for EXELYN AI
  * Cloud and local backends.
  */
 const SELF_HOSTED_HIDDEN_AUTOMATION_IDS: ReadonlySet<string> = new Set([
@@ -266,7 +266,7 @@ function getUsedBuiltInIntegrations(
 }
 
 /**
- * The built-in integrations an EXELYN-1P Enterprise instance clearly uses
+ * The built-in integrations an EXELYN AI Enterprise instance clearly uses
  * something else for: a git provider it does not configure while it does
  * configure another, or Jira Cloud on an instance that uses Jira Data Center
  * instead (reported as `jira`). An instance that reports no git provider gives

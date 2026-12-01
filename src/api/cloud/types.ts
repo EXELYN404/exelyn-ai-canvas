@@ -1,6 +1,6 @@
 /**
- * Minimal slice of the EXELYN-1P cloud organization shape that the GUI needs
- * to render the backend selector. Full shape lives in the EXELYN-1P repo;
+ * Minimal slice of the EXELYN AI cloud organization shape that the GUI needs
+ * to render the backend selector. Full shape lives in the EXELYN AI repo;
  * we keep only the fields actually read by this codebase.
  */
 export interface CloudOrganization {
@@ -28,7 +28,7 @@ export interface CloudOrganizationsResponse {
 }
 
 /**
- * Subset of EXELYN-1P' OrganizationMember that the GUI reads. Returned by
+ * Subset of EXELYN AI' OrganizationMember that the GUI reads. Returned by
  * `GET /api/organizations/{orgId}/me`. The relationship between the org and
  * the current user is the source of truth for "is this a personal
  * workspace?" — namely `org_id === user_id`.
@@ -91,7 +91,7 @@ export interface CloudApiKeyMetadata {
 
 /**
  * Server-derived Super Admin setup-guide steps, from
- * `GET /api/admin/setup-state` on an EXELYN-1P Enterprise backend.
+ * `GET /api/admin/setup-state` on an EXELYN AI Enterprise backend.
  */
 export interface CloudSetupGuideSteps {
   org_llm: boolean;

@@ -20,8 +20,8 @@ export function launcherEnvFor(saved, current, passNames) {
 }
 
 // Whether a launch of this checkout with a given environment serves the
-// bundled VS Code editor, and on which port. EXELYN-1P/EXELYN-1P#17660 made
-// the editor opt-in (OH_CANVAS_ENABLE_VSCODE=true) and EXELYN-1P/EXELYN-1P#18048
+// bundled VS Code editor, and on which port. EXELYN-1P/EXELYN AI#17660 made
+// the editor opt-in (OH_CANVAS_ENABLE_VSCODE=true) and EXELYN-1P/EXELYN AI#18048
 // bundled it again, so neither is assumed: the checkout's own launcher is
 // asked. bin/agent-canvas.mjs runs buildConfig from
 // scripts/dev-with-automation.mjs, whose vscodePort is null when the editor is

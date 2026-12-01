@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function dismissMockConsent(page: Page) {
-  const consent = page.getByRole("dialog", { name: "Help improve EXELYN-1P" });
+  const consent = page.getByRole("dialog", { name: "Help improve EXELYN AI" });
   await expect(consent).toBeVisible({ timeout: 30000 });
   await consent.getByRole("checkbox").uncheck();
   await consent.getByRole("button", { name: "Confirm preferences" }).click();
@@ -89,7 +89,7 @@ test("Paper selection persists and returning to Neutral restores typography and 
   await openMockPage(page, "/settings/app");
   const heading = page.locator("main").last().getByRole("heading").first();
   const themeInput = page.getByRole("combobox", { name: /color theme/i });
-  await expect(themeInput).toHaveValue("EXELYN-1P-Neutral");
+  await expect(themeInput).toHaveValue("EXELYN AI-Neutral");
   const originalFont = await heading.evaluate(
     (el) => getComputedStyle(el).fontFamily,
   );
@@ -132,7 +132,7 @@ test("Paper selection persists and returning to Neutral restores typography and 
   });
   expect(await textContrast(save)).toBeGreaterThanOrEqual(4.5);
 
-  await selectTheme(page, "EXELYN-1P-Neutral");
+  await selectTheme(page, "EXELYN AI-Neutral");
   await expect(heading).toHaveCSS("font-family", originalFont);
   await expect(page.locator("body")).toHaveCSS(
     "background-color",

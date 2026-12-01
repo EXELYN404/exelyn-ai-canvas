@@ -1,3 +1,6 @@
+/** The website/product name. Distinct from {@link PRODUCT_MODEL_LABEL}. */
+export const PRODUCT_BRAND_NAME = "EXELYN AI";
+
 /**
  * The only model label the product exposes. Upstream routing ids (LiteLLM,
  * Kilo, provider slugs) stay server-side; every surface renders this instead.

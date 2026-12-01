@@ -942,7 +942,7 @@ describe("SetupDialog", () => {
   });
 
   it("omits a connected provider's secret-name field on a self-hosted instance and still names the default", async () => {
-    // Arrange — EXELYN-1P Enterprise with GitHub connected under
+    // Arrange — EXELYN AI Enterprise with GitHub connected under
     // Settings > Integrations: the bundle will use that account's token, so
     // there is nothing to ask, but its config must still name a secret.
     mocks.nativeIntegrations.mockReturnValue(selfHostedGithub(true));
@@ -981,7 +981,7 @@ describe("SetupDialog", () => {
       selfHostedGithub(false),
     ],
     [
-      "GitHub is connected on EXELYN-1P Cloud",
+      "GitHub is connected on EXELYN AI Cloud",
       { ...selfHostedGithub(true), deploymentMode: "cloud" },
     ],
   ])(

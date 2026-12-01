@@ -52,7 +52,7 @@ describe('checkTranslations', () => {
 
   it('does not flag allowlisted keys with identical values', () => {
     const { untranslatedKeys } = checkTranslations(
-      { BRANDING$OPENHANDS: { en: 'EXELYN-1P', fr: 'EXELYN-1P', ja: 'EXELYN-1P' } },
+      { BRANDING$OPENHANDS: { en: 'EXELYN AI', fr: 'EXELYN AI', ja: 'EXELYN AI' } },
       languages,
     );
 

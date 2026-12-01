@@ -16,7 +16,7 @@ import { ExtensionsMobileHub } from "#/components/features/skills/extensions-mob
 
 const cloudBackend: Backend = {
   id: "cloud-1",
-  name: "EXELYN-1P Cloud",
+  name: "EXELYN AI Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "token",
   kind: "cloud",

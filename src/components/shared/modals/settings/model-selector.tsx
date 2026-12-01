@@ -20,7 +20,7 @@ import {
 import { FreeOpenHandsModelsNote } from "#/components/shared/free-models-note";
 import type { LLMProvider } from "#/api/config-service/config-service.types";
 
-// Sorts by the label the picker shows, keeping the managed EXELYN-1P provider
+// Sorts by the label the picker shows, keeping the managed EXELYN AI provider
 // first as the backend does.
 const compareProviderLabels = (a: LLMProvider, b: LLMProvider) =>
   Number(b.name === "openhands") - Number(a.name === "openhands") ||

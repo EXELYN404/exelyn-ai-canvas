@@ -2,7 +2,7 @@
 //
 // The mock API has no organization Apps endpoints, so this script registers
 // the mock server as a cloud backend and routes three kinds of request to a
-// real EXELYN-1P Enterprise backend (the harness in EXELYN-1P/enterprise's PR
+// real EXELYN AI Enterprise backend (the harness in EXELYN-1P/enterprise's PR
 // for OHE-3773, which serves the real routes on a real database):
 //   - GET /api/organizations/org-1/me                the caller's permissions
 //   - /api/organizations/org-1/canvas-extensions/*   the organization's Apps

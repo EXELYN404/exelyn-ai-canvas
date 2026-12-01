@@ -30,7 +30,7 @@ export type SetupFieldType =
 
 /**
  * The provider whose repositories a `repo-picker` lists. The hosted services
- * and the two integrations an EXELYN-1P Enterprise instance connects to a
+ * and the two integrations an EXELYN AI Enterprise instance connects to a
  * self-managed Bitbucket Data Center or to Azure DevOps.
  */
 export type SetupGitProvider =

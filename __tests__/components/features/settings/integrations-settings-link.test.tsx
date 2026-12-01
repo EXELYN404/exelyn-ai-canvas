@@ -12,7 +12,7 @@ import { IntegrationsSettingsLink } from "#/components/features/settings/integra
 
 const cloudBackend: Backend = {
   id: "cloud-1",
-  name: "EXELYN-1P Cloud",
+  name: "EXELYN AI Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "token",
   kind: "cloud",

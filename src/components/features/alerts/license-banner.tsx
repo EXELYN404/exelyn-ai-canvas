@@ -81,7 +81,7 @@ const TONE_CLASSES: Record<LicenseBannerTone, string> = {
 
 /**
  * A strip that reports license problems, a trial's end date, and an offline
- * license that ends soon: the banner the EXELYN-1P Enterprise settings pages
+ * license that ends soon: the banner the EXELYN AI Enterprise settings pages
  * show, for a Canvas locked to that instance. It can't be dismissed. It
  * renders nothing when Canvas is not locked to an instance, when the
  * instance's license enforcement is off, or when there is nothing to report.

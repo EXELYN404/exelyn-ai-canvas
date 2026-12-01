@@ -1058,7 +1058,7 @@ export function buildAgentServerEnv(config, options = {}) {
     OH_SESSION_API_KEYS_0: config.sessionApiKey,
     // Alias for the agent-server's own URL. The agent-server itself sets
     // OH_INTERNAL_SERVER_URL at startup, but downstream consumers (the
-    // EXELYN-1P SDK boilerplate emitted by automation prompt/plugin
+    // EXELYN AI SDK boilerplate emitted by automation prompt/plugin
     // presets) read AGENT_SERVER_URL — the canonical SDK name. Mirror it
     // here so automation runs work without each tarball having to know
     // about the OH_-prefixed variant.

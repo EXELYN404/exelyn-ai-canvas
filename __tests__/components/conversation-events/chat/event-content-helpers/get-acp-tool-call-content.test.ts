@@ -377,7 +377,7 @@ describe("stripRedundantTitlePrefix", () => {
   });
 
   it("leaves a title without the redundant prefix untouched", () => {
-    // The EXELYN-1P ACP wrapper, for example, may already emit just the
+    // The EXELYN AI ACP wrapper, for example, may already emit just the
     // command. The strip should be a no-op in that case.
     expect(
       stripRedundantTitlePrefix(

@@ -1592,7 +1592,7 @@ describe("recommended automations", () => {
     );
   });
 
-  it("offers Data Center templates on EXELYN-1P Cloud too", async () => {
+  it("offers Data Center templates on EXELYN AI Cloud too", async () => {
     await withBuiltInRequirement(["bitbucket_data_center"], async () => {
       // Arrange
       await activateCloudBackend({
@@ -1854,7 +1854,7 @@ describe("recommended automations", () => {
     );
   });
 
-  it("opens the EXELYN-1P Cloud integrations page without launching when the cloud option is chosen", () => {
+  it("opens the EXELYN AI Cloud integrations page without launching when the cloud option is chosen", () => {
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
 
     renderLauncher();

@@ -1,4 +1,4 @@
-import { PRODUCT_MODEL_LABEL } from "#/extensions/exelyn/branding";
+import { PRODUCT_BRAND_NAME } from "#/extensions/exelyn/branding";
 import { cn } from "#/utils/utils";
 
 export const EXELYN_MARK_PATHS = [
@@ -59,15 +59,15 @@ interface ExelynWordmarkProps {
   accentClassName?: string;
 }
 
-/** Mark + "EXELYN-1P" lockup, sized in `em` so callers only pick `markSize`. */
+/** Mark + product-name lockup, sized in `em` so callers only pick `markSize`. */
 export function ExelynWordmark({
   markSize = 22,
   className,
   textClassName,
   accentClassName,
 }: ExelynWordmarkProps) {
-  const [wordmark] = PRODUCT_MODEL_LABEL.split("-");
-  const suffix = PRODUCT_MODEL_LABEL.slice(wordmark.length);
+  const [wordmark, ...rest] = PRODUCT_BRAND_NAME.split(" ");
+  const suffix = rest.length > 0 ? ` ${rest.join(" ")}` : "";
 
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>

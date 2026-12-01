@@ -128,7 +128,7 @@ describe("SkillsSettingsScreen", () => {
     navigateMock.mockReset();
     vi.spyOn(SettingsService, "getSettings").mockResolvedValue(buildSettings());
     migrationState = { isFetching: false, isSuccess: true, error: null };
-    // No EXELYN-1P `default`: the page keeps its lists in settings.
+    // No EXELYN AI `default`: the page keeps its lists in settings.
     vi.spyOn(AgentProfilesService, "getProfile").mockRejectedValue(
       new HttpError(404, "Not Found", {}, "missing"),
     );

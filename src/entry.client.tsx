@@ -28,7 +28,7 @@ if (slashedUrl) {
 
 installTransientRetry();
 
-// EXELYN-1P ships with the default LLM already configured server-side, so the
+// EXELYN AI ships with the default LLM already configured server-side, so the
 // first-run setup flow is redundant: it stays available in Settings only.
 try {
   window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");

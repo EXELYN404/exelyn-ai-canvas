@@ -30,7 +30,7 @@ vi.mock("react-i18next", async (importOriginal) => ({
 
 const cloudBackend: Backend = {
   id: "cloud-1",
-  name: "EXELYN-1P Cloud",
+  name: "EXELYN AI Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "token",
   kind: "cloud",

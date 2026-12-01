@@ -323,7 +323,7 @@ export function buildRuntimeServicesSystemSuffix(
   if (automation?.url_from_agent) {
     lines.push(
       `* Automation backend: ${automation.url_from_agent}`,
-      `    ${automation.description ?? "EXELYN-1P Automations service."}`,
+      `    ${automation.description ?? "EXELYN AI Automations service."}`,
     );
     if (automation.docs_url) {
       lines.push(`    Docs:    ${automation.docs_url}`);
@@ -426,7 +426,7 @@ export function toAppConversation(
   // switching, so surfacing this string is display-only.
   const isAcp = info.agent?.kind === "ACPAgent";
   // Only surface ``acp_server`` for ACP conversations even if the wire
-  // payload accidentally carries an ``acpserver`` tag on an EXELYN-1P
+  // payload accidentally carries an ``acpserver`` tag on an EXELYN AI
   // conversation — the chip is identity info for the ACP CLI subprocess,
   // and showing it on a non-ACP conversation would be a lie. Fall back to the
   // agent's own ``acp_server`` (#3692) when the tag is missing — a profile
@@ -995,7 +995,7 @@ function buildAgentContext(
 
   // The bundled catalog is allow-listed, not deny-listed: it is a build-time
   // snapshot of ~60 skills, so a deny-list puts every future addition into
-  // every system prompt (EXELYN-1P#16302). Skills the agent context already
+  // every system prompt (EXELYN AI#16302). Skills the agent context already
   // carries are user-authored and stay opt-out.
   const mergedSkills = [
     ...existingSkills.filter(
@@ -1231,7 +1231,7 @@ export function buildStartConversationRequest(
         !options.suppressRouterAtStart,
       options.profileHasRouter ?? false,
     ),
-    // Sent with the form tool below, which only EXELYN-1P profiles get.
+    // Sent with the form tool below, which only EXELYN AI profiles get.
     options.automationSetup && options.agentProfileKind === "openhands"
       ? [AUTOMATION_SETUP_SYSTEM_SUFFIX, options.automationSetupContext]
           .filter(Boolean)
@@ -1406,7 +1406,7 @@ export function buildStartPlanningConversationRequest(options: {
   const planPath = buildPlanPath(options.workingDir);
 
   // Put the planner's directive + boundaries in the system prompt (matching the
-  // EXELYN-1P app-server's PLANNING_AGENT_INSTRUCTION), preserving any saved
+  // EXELYN AI app-server's PLANNING_AGENT_INSTRUCTION), preserving any saved
   // suffix.
   const agentContext = buildAgentContext(
     agentSettings,

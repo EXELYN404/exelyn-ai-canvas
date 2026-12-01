@@ -30,7 +30,7 @@ interface ConversationCardPreviewProps {
   /**
    * High-level kind of the conversation's agent. Drives the model row's brand
    * mark exactly like the card chip does — without it an ACP conversation
-   * would show the EXELYN-1P wordmark next to a Claude Code / Codex / Gemini
+   * would show the EXELYN AI wordmark next to a Claude Code / Codex / Gemini
    * model, contradicting the chip on the very card being hovered.
    */
   agentKind?: "openhands" | "acp" | null;
@@ -89,7 +89,7 @@ function PreviewRow({ label, children }: PreviewRowProps) {
  * Icon + value for preview rows. The icon sits in a box matching the first
  * line's height (``leading-4``) so it stays optically centered when the value
  * wraps to multiple lines. The slot has a 12px *minimum* rather than a fixed
- * width so the wider EXELYN-1P wordmark (18px at ``size={12}``) is not clipped,
+ * width so the wider EXELYN AI wordmark (18px at ``size={12}``) is not clipped,
  * while the square icons still share one column.
  */
 function PreviewValueWithIcon({

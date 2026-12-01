@@ -21,7 +21,7 @@ export interface MarsAgentGroup {
 
 export interface MarsAgentsSnapshot {
   groups: MarsAgentGroup[];
-  /** EXELYN-1P-config sessions missing from their config's own listing. */
+  /** EXELYN AI-config sessions missing from their config's own listing. */
   otherSessions: MarsSession[];
 }
 

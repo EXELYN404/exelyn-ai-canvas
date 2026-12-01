@@ -25,7 +25,7 @@ import { pillToggleClassName } from "#/utils/pill-toggle-classes";
 export type BuiltInIntegrationState = "connected" | "connect";
 
 /**
- * How a connected user asks EXELYN-1P for work from inside the integration.
+ * How a connected user asks EXELYN AI for work from inside the integration.
  * An instruction to the agent rather than UI copy, so it is intentionally in
  * English and not localized.
  */

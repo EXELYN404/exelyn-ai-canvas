@@ -290,7 +290,7 @@ describe("buildStartConversationRequest", () => {
     expect(payload.agent_launch_additions).toBeUndefined();
   });
 
-  it("does not send the enabled catalog to an EXELYN-1P profile, which selects its own", () => {
+  it("does not send the enabled catalog to an EXELYN AI profile, which selects its own", () => {
     const payload = buildStartConversationRequest({
       settings: {
         ...makeSettings({ agent_kind: "openhands" }),

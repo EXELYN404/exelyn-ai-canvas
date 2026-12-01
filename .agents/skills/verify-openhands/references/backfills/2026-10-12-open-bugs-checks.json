@@ -104,7 +104,7 @@
     {
       "ts": "2026-10-12T06:17:46.592Z",
       "feature": "F26.session-key-rotated",
-      "entry": "EXELYN-1P/EXELYN-1P#18301 — [Bug]: Preserve Automation KV encryption across session-key rotation",
+      "entry": "EXELYN-1P/EXELYN AI#18301 — [Bug]: Preserve Automation KV encryption across session-key rotation",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Wrote and read an owned Automation KV marker (HTTP 201/200), then control-openhands restart --rotate-key with no AUTOMATION_KV_SECRET override. Fresh-auth KV GET now returns HTTP 500 instead of the prior marker.",
@@ -120,7 +120,7 @@
     {
       "ts": "2026-10-12T06:17:46.711Z",
       "feature": "F26.runtime-services",
-      "entry": "EXELYN-1P/EXELYN-1P#18299 — [Bug]: migration 029 errors with `duplicate column name: consecutive_auth_failures` on SQLite",
+      "entry": "EXELYN-1P/EXELYN AI#18299 — [Bug]: migration 029 errors with `duplicate column name: consecutive_auth_failures` on SQLite",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Stopped only the owned automation service, backed up its DB, reset alembic_version from 032 to 028 while consecutive_auth_failures exists, restarted the real launcher. Migration duplicate-column signature and automation unavailability occur while launcher stays alive. Private original DB restored afterward.",
@@ -137,7 +137,7 @@
     {
       "ts": "2026-10-12T06:17:46.817Z",
       "feature": "F20.git-tree-url",
-      "entry": "EXELYN-1P/EXELYN-1P#17783 — [Bug]: Canvas App install form throws on malformed percent escapes in tree URLs",
+      "entry": "EXELYN-1P/EXELYN AI#17783 — [Bug]: Canvas App install form throws on malformed percent escapes in tree URLs",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Executed both malformed ref and path tree URLs in the live install modal; each raised URI malformed, no install mutation or toast, modal remains. Reviewed local demo control installs and enables.",
@@ -153,7 +153,7 @@
     {
       "ts": "2026-10-12T06:17:46.925Z",
       "feature": "F23.script-section",
-      "entry": "EXELYN-1P/EXELYN-1P#17704 — [Bug]: A non-ASCII file name in a script bundle shows garbled (café.py as cafÃ©.py) and loses its Entrypoint badge",
+      "entry": "EXELYN-1P/EXELYN AI#17704 — [Bug]: A non-ASCII file name in a script bundle shows garbled (café.py as cafÃ©.py) and loses its Entrypoint badge",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Owned UTF-8 USTAR bundle café.py/main.py, inactive automation python3 café.py: actual Script header renders cafÃ©.py and no Entrypoint badge; ASCII control untouched.",
@@ -169,7 +169,7 @@
     {
       "ts": "2026-10-12T06:17:47.028Z",
       "feature": "F21.phone",
-      "entry": "EXELYN-1P/EXELYN-1P#17564 — [Bug]: Mobile automation dashboard actions squeeze the heading to about 52px",
+      "entry": "EXELYN-1P/EXELYN AI#17564 — [Bug]: Mobile automation dashboard actions squeeze the heading to about 52px",
       "result": "pass",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "With 25 inert automation fixtures, the dashboard heading measures 347 px at 390 px and 277 px at 320 px, at 28 px height. Actions stack below it and no horizontal page overflow appears. This exact current dashboard layout does not reproduce the reported 52 px squeeze.",
@@ -186,7 +186,7 @@
     {
       "ts": "2026-10-12T06:17:47.130Z",
       "feature": "F26.cli-port-in-use",
-      "entry": "EXELYN-1P/EXELYN-1P#17546 — [Bug]: detect ports automatically instead of always using 3001",
+      "entry": "EXELYN-1P/EXELYN AI#17546 — [Bug]: detect ports automatically instead of always using 3001",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Port 3001 was already occupied; no request or signal was sent to its owner. The genuine frozen launcher with --port 18940 and free private backend/automation ports exits 1 with frontend: port 3001. It provides no automatic frontend fallback, and the ingress override does not change that internal port.",
@@ -202,7 +202,7 @@
     {
       "ts": "2026-10-12T06:17:47.231Z",
       "feature": "F25.add-agent-server",
-      "entry": "EXELYN-1P/EXELYN-1P#17371 — [Bug]: rotated session key isn't reconciled into openhands-backends → silent permanent 401 loop",
+      "entry": "EXELYN-1P/EXELYN AI#17371 — [Bug]: rotated session key isn't reconciled into openhands-backends → silent permanent 401 loop",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Added QA_Rotation_Legacy for the identical origin through Add Backend using the owned session-key file. After restart --rotate-key and reload, read-only comparison shows default-local matches injected key but the manually registered active entry does not. UI shows Disconnected and Unauthorized; core unreconciled credential persists, although there is visible status feedback in this version.",
@@ -219,7 +219,7 @@
     {
       "ts": "2026-10-12T06:17:47.337Z",
       "feature": "F21.kebab-menu",
-      "entry": "EXELYN-1P/EXELYN-1P#17128 — [Bug]: automation menu is cut off and some options are unreachable",
+      "entry": "EXELYN-1P/EXELYN AI#17128 — [Bug]: automation menu is cut off and some options are unreachable",
       "result": "pass",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "The 25th list row is scrolled into view and its action menu is opened at desktop 1440×1000 and phone 390×844. The full 160×236 menu and its 150×36 Delete button fit within both viewports; no option is cut off in this setup.",
@@ -236,7 +236,7 @@
     {
       "ts": "2026-10-12T06:17:47.442Z",
       "feature": "F23.activity-log",
-      "entry": "EXELYN-1P/EXELYN-1P#17121 — [Bug]: Live run phases never render against automation 1.9.0+ (current_phase)",
+      "entry": "EXELYN-1P/EXELYN AI#17121 — [Bug]: Live run phases never render against automation 1.9.0+ (current_phase)",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Actual bounded local script run API current_phase=Starting automation, no structured phase fields; Activity Log reads only Running and contains no phase text.",
@@ -253,7 +253,7 @@
     {
       "ts": "2026-10-12T06:17:47.545Z",
       "feature": "F20.rail-entry",
-      "entry": "EXELYN-1P/EXELYN-1P#16995 — [Bug]: Pin as Home is missing from Canvas Extension pages",
+      "entry": "EXELYN-1P/EXELYN AI#16995 — [Bug]: Pin as Home is missing from Canvas Extension pages",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Installed and enabled reviewed local demo; hover extension sidebar entry reveals no pin control, while hover Automate reveals sidebar-pin-home-toggle-automations.",
@@ -269,7 +269,7 @@
     {
       "ts": "2026-10-12T06:17:47.650Z",
       "feature": "F26.runtime-services",
-      "entry": "EXELYN-1P/EXELYN-1P#16927 — [Bug]: Launcher stays alive after a required service dies with EADDRINUSE",
+      "entry": "EXELYN-1P/EXELYN AI#16927 — [Bug]: Launcher stays alive after a required service dies with EADDRINUSE",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Killed only the owned required static frontend after a healthy startup. The genuine launcher remains alive and authenticated /api/settings still returns 200; UI / returns 502 Bad Gateway. This exercises the required-child fatal-exit branch using SIGKILL, not an EADDRINUSE race; exact trigger is recorded. Normal stack restored afterward.",
@@ -286,7 +286,7 @@
     {
       "ts": "2026-10-12T06:17:47.752Z",
       "feature": "F26.runtime-services",
-      "entry": "EXELYN-1P/EXELYN-1P#16839 — [Bug]: Proxy timeout listeners accumulate on keep-alive connections",
+      "entry": "EXELYN-1P/EXELYN AI#16839 — [Bug]: Proxy timeout listeners accumulate on keep-alive connections",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Twenty sequential genuine ingress authenticated /api/conversations/search requests over one keep-alive connection, allHTTP 200; the owned ingress emitted MaxListenersExceededWarning for11 timeout listeners.",
@@ -302,7 +302,7 @@
     {
       "ts": "2026-10-12T06:17:47.856Z",
       "feature": "F25.manage-backends",
-      "entry": "EXELYN-1P/EXELYN-1P#16492 — Backend API keys live in origin-readable localStorage — any same-origin script can read all of them",
+      "entry": "EXELYN-1P/EXELYN AI#16492 — Backend API keys live in origin-readable localStorage — any same-origin script can read all of them",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Read-only same-origin browser inspection records the number of registered backend entries and nonempty plaintext apiKey values; the retained probe now shows both owned entries are readable. No credential value or whole storage JSON was printed.",
@@ -318,7 +318,7 @@
     {
       "ts": "2026-10-12T06:17:47.959Z",
       "feature": "F26.runtime-services",
-      "entry": "EXELYN-1P/EXELYN-1P#16383 — Session API key passed as plaintext CLI arg to static-server.mjs (visible via ps/proc)",
+      "entry": "EXELYN-1P/EXELYN AI#16383 — Session API key passed as plaintext CLI arg to static-server.mjs (visible via ps/proc)",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Inspect only the owned static-server process for frontend18813: session-key equals a literal argv value. Evidence records booleans only; no credential/argv string exposed.",
@@ -334,7 +334,7 @@
     {
       "ts": "2026-10-12T06:17:48.061Z",
       "feature": "F25.selector-dropdown",
-      "entry": "EXELYN-1P/EXELYN-1P#16297 — [Bug]: Default \"Local\" backend name is confusing when on a VM",
+      "entry": "EXELYN-1P/EXELYN AI#16297 — [Bug]: Default \"Local\" backend name is confusing when on a VM",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Served the unchanged UI on an owned protected non-loopback LAN origin, with auth-required and no injected key. Onboarding default Host Name is Local despite the LAN URL; after authenticating with only the private run key and skipping remaining setup, the actual selector reads Connected Local. This verifies the non-loopback naming branch, not a VM installation.",
@@ -350,7 +350,7 @@
     {
       "ts": "2026-10-12T06:17:48.164Z",
       "feature": "F22.template-card",
-      "entry": "EXELYN-1P/EXELYN-1P#16277 — Automate tab crashes on catalog entry with missing `requires` (guard getIntegrationIds)",
+      "entry": "EXELYN-1P/EXELYN AI#16277 — Automate tab crashes on catalog entry with missing `requires` (guard getIntegrationIds)",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Frozen-source isolated copy with only private @openhands/extensions custom-automation manifest.requires removed; build served correctly from build/ against the healthy owned backend. Actual /automations/templates renders Application Error with TypeError: Cannot read properties of undefined (reading integrations), crashing the entire catalog instead of isolating the malformed entry. Shared source/build untouched.",
@@ -367,7 +367,7 @@
     {
       "ts": "2026-10-12T06:17:48.267Z",
       "feature": "F26.cli-port-in-use",
-      "entry": "EXELYN-1P/EXELYN-1P#16226 — [Bug]: FIXED frontend port results in port conflict",
+      "entry": "EXELYN-1P/EXELYN AI#16226 — [Bug]: FIXED frontend port results in port conflict",
       "result": "fail",
       "expected": "The reported user flow behaves correctly on the frozen target.",
       "actual": "Port 3001 was already occupied; no request or signal was sent to its owner. The genuine frozen launcher with --port 18940 and free private backend/automation ports exits 1 with frontend: port 3001. The explicit ingress override does not choose another frontend port.",
@@ -383,7 +383,7 @@
     {
       "ts": "2026-10-12T06:17:48.368Z",
       "feature": "F26.runtime-services",
-      "entry": "EXELYN-1P/EXELYN-1P#16217 — [Bug]: npm run dev can launch Uvicorn outside the automation environment",
+      "entry": "EXELYN-1P/EXELYN AI#16217 — [Bug]: npm run dev can launch Uvicorn outside the automation environment",
       "result": "pass",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "Installed real uvicorn 0.37.0 alone in an owned Python 3.12 venv, prepended that bin to the private launcher PATH, then restarted the genuine current launcher. Automation 1.19.3 starts and /api/automation/health returns HTTP 200; the reported external-uvicorn ModuleNotFoundError does not occur in this exact resolver/PATH setup. Original PATH restored and doctor run afterward.",
@@ -399,7 +399,7 @@
     {
       "ts": "2026-10-12T06:17:48.470Z",
       "feature": "F21.list-row",
-      "entry": "EXELYN-1P/EXELYN-1P#16155 — [Bug]: \"Run now\" button renders incorrectly when the automation title is long",
+      "entry": "EXELYN-1P/EXELYN AI#16155 — [Bug]: \"Run now\" button renders incorrectly when the automation title is long",
       "result": "pass",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "The exact reported long title is arranged in a real inactive list row and scrolled into view. Run now is an icon-only 32×32 px control, with no wrapping Run/now text, in the current list layout.",
@@ -415,7 +415,7 @@
     {
       "ts": "2026-10-12T06:17:48.572Z",
       "feature": "F21.add-menu",
-      "entry": "EXELYN-1P/EXELYN-1P#15833 — [Bug]: Missing text chat when Create Automation button is clicked in modal",
+      "entry": "EXELYN-1P/EXELYN AI#15833 — [Bug]: Missing text chat when Create Automation button is clicked in modal",
       "result": "pass",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "Add Automation → Create Automation opens /automations/setup with a New Automation draft editor, prompt, schedule and assistance input. The old modal-to-empty-conversation branch is replaced on this target, so its missing prefilled chat text does not reproduce.",
@@ -431,7 +431,7 @@
     {
       "ts": "2026-10-12T06:17:48.675Z",
       "feature": "F27.browser-screenshot",
-      "entry": "EXELYN-1P/EXELYN-1P#17383 — [Bug]: Browser tooling fails due to incompatible MCP dependency version",
+      "entry": "EXELYN-1P/EXELYN AI#17383 — [Bug]: Browser tooling fails due to incompatible MCP dependency version",
       "result": "blocked",
       "expected": "Execute the original reported trigger in the actual current configuration.",
       "actual": "Actual pinned runtime browser-use 0.11.13/mcp 1.30.0/fastmcp 3.4.8 BrowserToolExecutor constructs. The report’s supported Canvas/global browser operation still needs a genuine browser-enabled agent launch and authorized LLM to issue a browser_* operation; a constructor probe alone does not establish that user flow.",
@@ -627,7 +627,7 @@
     {
       "ts": "2026-10-12T09:43:15.596Z",
       "feature": "F10.edit",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17806",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17806",
       "result": "pass",
       "expected": "Changing only the model preserves the stored key.",
       "actual": "Two UI saves and actual switches kept the dummy key and edited model; provider success untested.",
@@ -644,7 +644,7 @@
     {
       "ts": "2026-10-12T09:43:18.090Z",
       "feature": "F11.agent-uses-connection",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17803",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17803",
       "result": "fail",
       "expected": "New chats resolve the saved provider connection URL.",
       "actual": "Stored connection /v2 then /v3; both new runtimes retained /v1.",
@@ -661,7 +661,7 @@
     {
       "ts": "2026-10-12T09:57:58.500Z",
       "feature": "F10.edit",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17806",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17806",
       "result": "pass",
       "expected": "Model-only Basic and Advanced saves keep the untouched stored key.",
       "actual": "Two Advanced and one protected Basic saves/swaps kept the dummy key and changed model; provider success untested.",
@@ -696,7 +696,7 @@
     {
       "ts": "2026-10-12T10:23:01.095Z",
       "feature": "F10.custom-model",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17261",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17261",
       "result": "fail",
       "expected": "Configured OpenAI-compatible connection dispatches the saved model namespace.",
       "actual": "Both actual starts failed at provider selection for saved qwen despite a configured OpenAI connection.",
@@ -712,7 +712,7 @@
     {
       "ts": "2026-10-12T10:23:03.758Z",
       "feature": "F10.connection-link",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17195",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17195",
       "result": "fail",
       "expected": "Configured OpenAI-compatible connection dispatches the saved model namespace.",
       "actual": "Both starts rejected the reported ollama-local namespace despite a saved custom_openai connection.",
@@ -745,7 +745,7 @@
     {
       "ts": "2026-10-12T10:24:19.711Z",
       "feature": "F10.default-used",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16578",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16578",
       "result": "pass",
       "expected": "Current Bedrock named-profile initialization imports boto3.",
       "actual": "Both starts imported boto3 and failed at missing named AWS profile before AWS/provider HTTP.",
@@ -762,7 +762,7 @@
     {
       "ts": "2026-10-12T10:37:24.184Z",
       "feature": "F10.custom-model",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17261",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17261",
       "result": "fail",
       "expected": "Configured OpenAI-compatible connection dispatches the stored model namespace.",
       "actual": "Both actual qwen starts failed provider selection before HTTP despite a saved OpenAI connection.",
@@ -777,7 +777,7 @@
     {
       "ts": "2026-10-12T10:37:27.792Z",
       "feature": "F10.connection-link",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17195",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17195",
       "result": "fail",
       "expected": "Configured OpenAI-compatible connection dispatches the stored model namespace.",
       "actual": "Both actual ollama-local/qwen starts failed provider selection despite a custom_openai connection; exact original suffix omitted.",
@@ -801,7 +801,7 @@
         "evidence/F15.save-dirty-state/16948-after-refetch.png",
         "evidence/F15.save-dirty-state/network-state-and-refetch.gif"
       ],
-      "note": "EXELYN-1P/EXELYN-1P#16948; TARGET fa1f724ab5737a17453ad6081129eb91c5a423c6; SDK1.54.0. Real offline/online networking, no routes intercepted. Clock and Max Size restored.",
+      "note": "EXELYN-1P/EXELYN AI#16948; TARGET fa1f724ab5737a17453ad6081129eb91c5a423c6; SDK1.54.0. Real offline/online networking, no routes intercepted. Clock and Max Size restored.",
       "revision": "fa1f724ab5737a17453ad6081129eb91c5a423c6",
       "backend": "local agent-server 1.54.0",
       "viewport": "1440x1000",
@@ -905,7 +905,7 @@
     {
       "ts": "2026-10-12T08:04:19.785Z",
       "feature": "F18.card",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#18287",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#18287",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "After filtering a personal/bundled name collision, the summary said one result while two then three stale skill-creator cards remained.",
@@ -921,7 +921,7 @@
     {
       "ts": "2026-10-12T08:04:22.554Z",
       "feature": "F10.create-prefill",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17801",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17801",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Add and Edit selected All twice for a profile with a custom base URL and temperature 0.4, rather than the requested Basic starting tab.",
@@ -938,7 +938,7 @@
     {
       "ts": "2026-10-12T08:04:26.453Z",
       "feature": "F10.model-picker",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17577",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17577",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Basic OpenRouter discarded the off-catalog model ID on blur in two trials; the model field became empty.",
@@ -954,7 +954,7 @@
     {
       "ts": "2026-10-12T08:04:28.804Z",
       "feature": "F10.delete",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17520",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17520",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Two deletes returned 200 while title-cleanup PATCH returned 500; the UI kept the deleted row although its API returned 404. Temporary own-file immutable flags were restored immediately and doctor passed.",
@@ -971,7 +971,7 @@
     {
       "ts": "2026-10-12T08:04:31.482Z",
       "feature": "F13.set-active",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17426",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17426",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "The active agent profile badge says Default while its menu says Set as active, on two openings.",
@@ -988,7 +988,7 @@
     {
       "ts": "2026-10-12T08:04:34.909Z",
       "feature": "F10.model-picker",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17233",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17233",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Reproduced the Basic entry dead end described by concrete companion #17577. The authenticated Advanced/save branch was not exercised.",
@@ -1004,7 +1004,7 @@
     {
       "ts": "2026-10-12T08:04:37.367Z",
       "feature": "F17.server-health",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16954",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16954",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Two SPA switches from a freshly probed Local identity to unprobed QA_SCOPE reused the same Reachable verdict. The identities use ingress/direct URLs of one owned stack; independent credential and delayed-probe branches were not tested.",
@@ -1020,7 +1020,7 @@
     {
       "ts": "2026-10-12T08:04:42.510Z",
       "feature": "F15.save-dirty-state",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16948",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16948",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Reproduced twice on a healthy frozen stack: an unsaved Condenser Max Size=111 was replaced by the changed server baseline=300 and Save disabled after a real stale-query background refetch. No UI Save, reset or scope change occurred. Clock/online state and Max Size=240 restored.",
@@ -1040,7 +1040,7 @@
     {
       "ts": "2026-10-12T08:04:44.376Z",
       "feature": "F18.page",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16893",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16893",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Two SPA backend switches made zero skills requests and omitted a newly arranged card. Reload then fetched actual data and showed it. Registry identities share one physical stack, with real fixture data changes between loads.",
@@ -1056,7 +1056,7 @@
     {
       "ts": "2026-10-12T08:04:46.350Z",
       "feature": "F19.launch-unicode",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16735",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16735",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "A real UTF-8 base64 launch path corrupted Chinese/emoji parameter intoLatin1mojibake twice, including reload. This tests decoding; no source-builder function evaluation was counted asUIproof.",
@@ -1073,7 +1073,7 @@
     {
       "ts": "2026-10-12T08:04:50.658Z",
       "feature": "F10.model-picker",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16726",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16726",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Azure Basic had no Base URL input; Advanced had one, and returning to Basic hid it again. No authenticated Azure conversation was attempted.",
@@ -1089,7 +1089,7 @@
     {
       "ts": "2026-10-12T08:04:53.537Z",
       "feature": "F18.toggle",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#15694",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#15694",
       "result": "pass",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "The disabled skill stayed off in two eight-second samples and reloads; the server retained its disabled name. The report is intermittent, so longer or different timing remains unverified.",
@@ -1105,7 +1105,7 @@
     {
       "ts": "2026-10-12T08:04:55.236Z",
       "feature": "F10.create-validation",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#15778",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#15778",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Fast refused-loopback validation rejected the profile, but two validations with five retries reached the 30-second browser timeout and then saved with 201.",
@@ -1123,7 +1123,7 @@
     {
       "ts": "2026-10-12T08:04:57.998Z",
       "feature": "F15.verification-page",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#15811",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#15811",
       "result": "pass",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Default Basic and Advanced both show two switches. Enabling Confirmation Mode reveals Security Analyzer only on Advanced. The report asks whether this is intentional; mapped as conditional-tier clarification.",
@@ -1141,7 +1141,7 @@
     {
       "ts": "2026-10-12T08:04:59.830Z",
       "feature": "F16.analytics",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17898",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17898",
       "result": "pass",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "The hard-DNT build sent zero PostHog requests before and after opt-in/Save/reload, and created no PostHog storage key. Consent was restored off.",
@@ -1155,7 +1155,7 @@
     {
       "ts": "2026-10-12T08:05:02.380Z",
       "feature": "F19.launch-trust",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#17162",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#17162",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Crafted evil.example/github.com/...source renders onlyAll-Hands-AI/openhands-plugin and omits evil.example twice; Start remained disabled and no plugin was fetched.",
@@ -1171,7 +1171,7 @@
     {
       "ts": "2026-10-12T08:05:03.950Z",
       "feature": "F15.save-errors",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#15813",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#15813",
       "result": "fail",
       "expected": "The linked issue's requested behavior holds on its current Canvas consumer.",
       "actual": "Max Size accepted -5 and enabled Save twice. The server rejected the save and kept 240; the client input floor is missing.",
@@ -1430,7 +1430,7 @@
     {
       "ts": "2026-10-12T08:09:40.611Z",
       "feature": "F15.save-dirty-state",
-      "entry": "Bug backfill: EXELYN-1P/EXELYN-1P#16948",
+      "entry": "Bug backfill: EXELYN-1P/EXELYN AI#16948",
       "result": "fail",
       "expected": "A background refetch keeps the unsaved draft.",
       "actual": "Two real stale-query/refetch trials replaced draft111 with300 and disabledSave; original240/network/clock restored.",
@@ -1462,7 +1462,7 @@
     {
       "ts": "2026-10-12T10:26:58.926Z",
       "feature": "F06.reconnect",
-      "entry": "Conversation > durable messages > same-page backend reconnect (EXELYN-1P/EXELYN-1P#17619)",
+      "entry": "Conversation > durable messages > same-page backend reconnect (EXELYN-1P/EXELYN AI#17619)",
       "result": "pass",
       "expected": "Scoped durable-event cursor check: reconnect uses the latest held sequence (REST count minus one), retaining the same page; a recovery marker appears once.",
       "actual": "The initial session socket used after_seq=-1. Three genuine run:false user messages yielded events/count=7; the same open page reconnected after an owned backend restart with after_seq=6. A recovery message appeared once. A recorded repeat advanced -1 to2 with count3. No frame bodies were captured, so this does not quantify server replayed payloads or cost.",
@@ -1569,7 +1569,7 @@
     {
       "ts": "2026-10-12T10:26:59.332Z",
       "feature": "F08.vscode-link",
-      "entry": "Cloud editor URL scheme validation; local card diagnostic (EXELYN-1P/EXELYN-1P#16871)",
+      "entry": "Cloud editor URL scheme validation; local card diagnostic (EXELYN-1P/EXELYN AI#16871)",
       "result": "blocked",
       "expected": "Current Cloud editor exposed_urls path rejects unsafe schemes before opening; diagnostic local card menu and drawer behavior are recorded separately.",
       "actual": "The local card menu had no Download via VS Code action; the sole production caller omits showOptions. Current drawer source opens with noopener,noreferrer. The current Cloud exposed_urls transformer scheme path was not driven.",

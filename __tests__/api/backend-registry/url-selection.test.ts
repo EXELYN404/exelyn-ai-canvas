@@ -170,7 +170,7 @@ describe("readBackendSelectionFromUrl", () => {
 describe("readLockedCloudOrgFromUrl", () => {
   const lockedCloud: Backend = {
     id: LOCKED_CLOUD_BACKEND_ID,
-    name: "EXELYN-1P Cloud",
+    name: "EXELYN AI Cloud",
     host: "https://app.all-hands.dev",
     apiKey: "",
     kind: "cloud",

@@ -22,7 +22,7 @@ import config from "../../electron-builder.config.mjs";
 
 const afterPack = config.afterPack as (ctx: unknown) => Promise<void>;
 
-const PRODUCT_FILENAME = "EXELYN-1P Agent Canvas";
+const PRODUCT_FILENAME = "EXELYN AI Agent Canvas";
 
 function makeContext(platform: string, appOutDir: string) {
   return {

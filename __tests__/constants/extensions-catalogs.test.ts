@@ -4,7 +4,7 @@ import { INTEGRATION_CATALOG } from "@openhands/extensions/integrations";
 import { SETUP_REGISTRY } from "#/manifests/manifest-sources";
 import { getIntegrationIds } from "#/utils/automation-catalog";
 
-describe("EXELYN-1P extensions catalogs", () => {
+describe("EXELYN AI extensions catalogs", () => {
   it("loads recommended automations from @openhands/extensions", () => {
     expect(AUTOMATION_CATALOG.length).toBeGreaterThan(0);
 

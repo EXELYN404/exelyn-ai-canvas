@@ -159,7 +159,7 @@ describe("AgentSettingsScreen", () => {
     ]);
   });
 
-  it("builds tool_concurrency_limit from the input on the EXELYN-1P path", async () => {
+  it("builds tool_concurrency_limit from the input on the EXELYN AI path", async () => {
     const user = userEvent.setup();
     const { control } = renderAgentSettingsScreen({
       agentSettingsOverride: {
@@ -763,7 +763,7 @@ describe("AgentSettingsScreen", () => {
     });
   });
 
-  it("drops the ACP fields when switching back to EXELYN-1P", async () => {
+  it("drops the ACP fields when switching back to EXELYN AI", async () => {
     const user = userEvent.setup();
     const { control } = renderAgentSettingsScreen({
       agentSettingsOverride: CLAUDE_PROFILE,
@@ -786,7 +786,7 @@ describe("AgentSettingsScreen", () => {
       tools: null,
       tool_concurrency_limit: 1,
     });
-    // Like a new profile, the EXELYN-1P variant starts from the global values.
+    // Like a new profile, the EXELYN AI variant starts from the global values.
     expect(fields).toHaveProperty("condenser");
     expect(fields).toHaveProperty("verification");
   });
@@ -1435,8 +1435,8 @@ describe("AgentSettingsScreen — MCP scope dirty tracking", () => {
       },
     );
 
-    it("leaves an EXELYN-1P profile's scope empty when scoping starts", async () => {
-      // Nothing an EXELYN-1P agent needs rides this channel, so there is
+    it("leaves an EXELYN AI profile's scope empty when scoping starts", async () => {
+      // Nothing an EXELYN AI agent needs rides this channel, so there is
       // nothing to seed.
       seedOpenHandsSettings();
       let control: AgentSettingsSaveControl | null = null;
@@ -1534,7 +1534,7 @@ describe("AgentSettingsScreen — MCP scope dirty tracking", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("moves an ACP default switched to EXELYN-1P onto the MCP page's switches", async () => {
+    it("moves an ACP default switched to EXELYN AI onto the MCP page's switches", async () => {
       vi.spyOn(SettingsService, "getSettings").mockResolvedValue(
         buildSettings({
           agent_settings: {
@@ -1702,7 +1702,7 @@ describe("AgentSettingsScreen — skills", () => {
     expect(screen.getByTestId("agent-settings-skills-skill-7")).toBeVisible();
   });
 
-  it("shows the LLM picker under the agent type for EXELYN-1P only", async () => {
+  it("shows the LLM picker under the agent type for EXELYN AI only", async () => {
     renderAgentSettingsScreen({
       agentSettingsOverride: CLAUDE_PROFILE,
       llmPicker: <div data-testid="llm-picker-slot" />,
@@ -2032,7 +2032,7 @@ describe("AgentSettingsScreen — system prompt", () => {
     expect(fields).not.toHaveProperty("system_message_suffix");
   });
 
-  it("persists null for both fields on the EXELYN-1P default", async () => {
+  it("persists null for both fields on the EXELYN AI default", async () => {
     const { control } = renderAgentSettingsScreen({
       agentSettingsOverride: OPENHANDS_PROFILE,
     });

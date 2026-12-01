@@ -25,7 +25,7 @@ import {
 } from "./events/index";
 
 /**
- * Union type representing all possible EXELYN-1P events.
+ * Union type representing all possible EXELYN AI events.
  * This includes all main event types that can occur in the system.
  */
 export type OpenHandsEvent =

@@ -87,7 +87,7 @@ export function PluginLaunchModal({
   const [autoExpandedSections, setAutoExpandedSections] =
     React.useState<ExpandedState>({});
 
-  // Manifest-aware automation install (EXELYN-1P#18793): when the backend
+  // Manifest-aware automation install (EXELYN AI#18793): when the backend
   // serves a plugin-spec preflight, seed typed fields from the schema and
   // offer an editable trigger defaulted from the manifest suggestion.
   const isAutomationInstall = mode === "automation";

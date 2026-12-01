@@ -310,7 +310,7 @@ describe("BackendFormModal – edit mode (BackendForm entry point)", () => {
       <TestSeed
         onMount={(ctx) => {
           backendId = ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "sk-cloud",
             kind: "cloud",
@@ -321,7 +321,7 @@ describe("BackendFormModal – edit mode (BackendForm entry point)", () => {
           mode="edit"
           backend={{
             id: backendId,
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "sk-cloud",
             kind: "cloud",
@@ -333,7 +333,7 @@ describe("BackendFormModal – edit mode (BackendForm entry point)", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("edit-backend-name")).toHaveValue(
-        "EXELYN-1P Cloud",
+        "EXELYN AI Cloud",
       );
     });
 

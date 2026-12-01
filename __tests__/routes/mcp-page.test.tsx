@@ -414,10 +414,10 @@ describe("MCPPage", () => {
   });
 });
 
-describe("MCPPage on an EXELYN-1P Enterprise instance", () => {
+describe("MCPPage on an EXELYN AI Enterprise instance", () => {
   const enterpriseBackend: Backend = {
     id: "ohe-1",
-    name: "EXELYN-1P Enterprise",
+    name: "EXELYN AI Enterprise",
     host: "https://ohe.example.com",
     apiKey: "token",
     kind: "cloud",
@@ -471,7 +471,7 @@ describe("MCPPage on an EXELYN-1P Enterprise instance", () => {
   it.each([
     ["without organization MCP servers", { deployment_mode: "self_hosted" }],
     [
-      "on EXELYN-1P Cloud",
+      "on EXELYN AI Cloud",
       { deployment_mode: "cloud", enable_org_mcp_servers: true },
     ],
   ])("keeps the MCP page %s", async (_case, featureFlags) => {

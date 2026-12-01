@@ -8,7 +8,7 @@ import { useActiveBackend } from "#/contexts/active-backend-context";
 const LICENSE_STATUS_REFETCH_MS = 5 * 60_000;
 
 /**
- * The license status of the EXELYN-1P Enterprise instance this Canvas is
+ * The license status of the EXELYN AI Enterprise instance this Canvas is
  * locked to, for the license banner. Idle unless the active backend is the
  * locked cloud host. Polling stops once the instance says license enforcement
  * is off (`disabled`) or turns out not to serve the route (`null`).

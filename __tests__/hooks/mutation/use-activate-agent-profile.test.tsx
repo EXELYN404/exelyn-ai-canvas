@@ -123,7 +123,7 @@ describe("useActivateAgentProfile agent-kind sync (#18883)", () => {
     useBackend("cloud");
   });
 
-  it("on cloud, activating an EXELYN-1P profile writes agent_kind openhands into agent_settings", async () => {
+  it("on cloud, activating an EXELYN AI profile writes agent_kind openhands into agent_settings", async () => {
     vi.mocked(AgentProfilesService.activateProfile).mockResolvedValue(
       activateResponse,
     );

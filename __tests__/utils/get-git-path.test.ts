@@ -9,8 +9,8 @@ describe("getGitPath", () => {
   });
 
   it("should handle standard owner/repo format (GitHub)", () => {
-    expect(getGitPath("EXELYN-1P/EXELYN-1P")).toBe(
-      `${DEFAULT_WORKING_DIR}/EXELYN-1P`,
+    expect(getGitPath("EXELYN-1P/EXELYN AI")).toBe(
+      `${DEFAULT_WORKING_DIR}/EXELYN AI`,
     );
     expect(getGitPath("facebook/react")).toBe(`${DEFAULT_WORKING_DIR}/react`);
   });

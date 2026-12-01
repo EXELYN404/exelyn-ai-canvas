@@ -20,7 +20,7 @@ import { cn } from "#/utils/utils";
  * Icons the conversation chip + onboarding tiles can render. Strictly broader
  * than {@link ACPProviderIcon} — that type covers ACP CLI subprocesses only
  * (plus the generic terminal fallback), whereas this type
- * additionally includes the native EXELYN-1P harness.
+ * additionally includes the native EXELYN AI harness.
  */
 export type AgentBrandIconKind = "openhands" | ACPProviderIcon;
 

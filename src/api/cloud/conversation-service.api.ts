@@ -137,10 +137,10 @@ export async function batchGetCloudConversations(
 /**
  * Create a v1 app-conversation on the cloud backend.
  *
- * Mirrors EXELYN-1P' cloud flow: POST /api/v1/app-conversations with the
+ * Mirrors EXELYN AI' cloud flow: POST /api/v1/app-conversations with the
  * `AppConversationStartRequest` payload, returning a
  * `AppConversationStartTask`. The task is initially WORKING; the caller
- * polls `getCloudAppConversationStartTask` (3s cadence per EXELYN-1P)
+ * polls `getCloudAppConversationStartTask` (3s cadence per EXELYN AI)
  * until status is READY (then `app_conversation_id`, `agent_server_url`,
  * and `session_api_key` are populated) or ERROR.
  *
@@ -207,7 +207,7 @@ export async function deleteCloudConversation(
 
 /**
  * Toggle the public-sharing flag on a cloud v1 app-conversation. Mirrors
- * EXELYN-1P' `AgentServerConversationService.updateConversationPublicFlag`:
+ * EXELYN AI' `AgentServerConversationService.updateConversationPublicFlag`:
  * `PATCH /api/v1/app-conversations/{id}` with `{ public }`, returning
  * the updated conversation.
  */
@@ -293,7 +293,7 @@ export async function updateCloudConversationRepository(
 
 /**
  * Pause the cloud sandbox backing a v1 app-conversation. Mirrors
- * EXELYN-1P' `SandboxService.pauseSandbox`:
+ * EXELYN AI' `SandboxService.pauseSandbox`:
  * `POST /api/v1/sandboxes/{sandboxId}/pause` on the cloud backend, which stops
  * the runtime owning the conversation.
  */
@@ -307,7 +307,7 @@ export async function pauseCloudSandbox(sandboxId: string): Promise<void> {
 }
 
 /**
- * Resume a paused cloud sandbox. Mirrors EXELYN-1P' `SandboxService.resumeSandbox`
+ * Resume a paused cloud sandbox. Mirrors EXELYN AI' `SandboxService.resumeSandbox`
  * by calling `POST /api/v1/sandboxes/{sandboxId}/resume` on the SaaS.
  *
  * This is the correct endpoint for waking a PAUSED sandbox. It is a
@@ -326,7 +326,7 @@ export async function resumeCloudSandbox(sandboxId: string): Promise<void> {
 
 /**
  * Read a file from a cloud conversation's sandbox workspace. Mirrors
- * EXELYN-1P' `AgentServerConversationService.readConversationFile` — hits
+ * EXELYN AI' `AgentServerConversationService.readConversationFile` — hits
  * `GET /api/v1/app-conversations/{id}/file?file_path=...` on the cloud backend
  * and returns the file content as a string.
  */
@@ -369,7 +369,7 @@ export async function listCloudConversationFiles(
 }
 
 /**
- * Fetch a single v1 app-conversation start task. Mirrors EXELYN-1P'
+ * Fetch a single v1 app-conversation start task. Mirrors EXELYN AI'
  * `AgentServerConversationService.getStartTask` — uses the batch search endpoint
  * with a single id and unwraps the first result.
  */

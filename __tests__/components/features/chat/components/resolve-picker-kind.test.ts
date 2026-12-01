@@ -13,7 +13,7 @@ describe("resolvePickerKind", () => {
     expect(resolvePickerKind({ isAcp: true })).toBe("model");
   });
 
-  it("shows the LLM-profile picker for an EXELYN-1P context", () => {
+  it("shows the LLM-profile picker for an EXELYN AI context", () => {
     expect(resolvePickerKind({ isAcp: false })).toBe("llm-profile");
   });
 });

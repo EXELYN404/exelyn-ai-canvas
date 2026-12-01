@@ -16,7 +16,7 @@ import {
 } from "#/utils/skill-enablement";
 
 // Two anchors from the bundled catalog: `add-skill` carries `defaultEnabled`,
-// `add-javadoc` is the language-specific kind of skill EXELYN-1P#16302 asked
+// `add-javadoc` is the language-specific kind of skill EXELYN AI#16302 asked
 // not to be opted into.
 const RECOMMENDED = "add-skill";
 const OPTIONAL = "add-javadoc";

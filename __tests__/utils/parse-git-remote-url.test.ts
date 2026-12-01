@@ -22,9 +22,9 @@ describe("parseGitRemoteUrl", () => {
 
   it("strips the .git suffix when an HTTPS URL has a trailing slash", () => {
     const result = parseGitRemoteUrl(
-      "https://github.com/EXELYN-1P/EXELYN-1P.git/",
+      "https://github.com/EXELYN-1P/EXELYN AI.git/",
     );
-    expect(result?.repository).toBe("EXELYN-1P/EXELYN-1P");
+    expect(result?.repository).toBe("EXELYN-1P/EXELYN AI");
   });
 
   it("parses HTTPS GitHub URLs without a .git suffix", () => {

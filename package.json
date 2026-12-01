@@ -1,7 +1,7 @@
 {
   "name": "@openhands/agent-canvas",
   "version": "1.47.0",
-  "description": "Agent Canvas UI for EXELYN-1P - run AI coding agents with a visual interface",
+  "description": "Agent Canvas UI for EXELYN AI - run AI coding agents with a visual interface",
   "license": "MIT",
   "private": false,
   "type": "module",

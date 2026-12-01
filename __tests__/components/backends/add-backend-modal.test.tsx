@@ -111,7 +111,7 @@ afterEach(() => {
 });
 
 describe("AddBackendModal – connection chooser", () => {
-  it("renders EXELYN-1P Cloud first with its brand mark", () => {
+  it("renders EXELYN AI Cloud first with its brand mark", () => {
     renderWithProviders(<AddBackendModal onClose={vi.fn()} />);
 
     const tabs = screen.getAllByRole("tab");
@@ -902,7 +902,7 @@ describe("AddBackendModal – DigitalOcean", () => {
     expect(bridge.openTunnel).not.toHaveBeenCalled();
   });
 
-  it("signs in with a token and lists only the team's EXELYN-1P agents", async () => {
+  it("signs in with a token and lists only the team's EXELYN AI agents", async () => {
     // Arrange
     fakeMarsBridge({ signedIn: false });
     const user = userEvent.setup();
@@ -958,7 +958,7 @@ describe("AddBackendModal – DigitalOcean", () => {
     );
   });
 
-  it("New Agent creates an EXELYN-1P agent and launches its first session", async () => {
+  it("New Agent creates an EXELYN AI agent and launches its first session", async () => {
     // Arrange
     const bridge = fakeMarsBridge({ signedIn: true });
     bridge.listSandboxSizes.mockResolvedValue([

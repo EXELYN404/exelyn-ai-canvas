@@ -236,7 +236,7 @@ describe("mock agent-server discovery", () => {
     });
   });
 
-  it("marks the free default EXELYN-1P model as available and verified", async () => {
+  it("marks the free default EXELYN AI model as available and verified", async () => {
     const result = await fetchJson<{ items: unknown[] }>(
       "/api/v1/config/models/search?provider__eq=openhands&query=glm-5.2",
     );

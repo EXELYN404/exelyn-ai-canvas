@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 describe("BackendConnectionOptions — manual backend type", () => {
-  it("defaults the Type selector to Cloud for an EXELYN-1P Cloud host", () => {
+  it("defaults the Type selector to Cloud for an EXELYN AI Cloud host", () => {
     render(
       <BackendConnectionOptions
         onConnected={vi.fn()}

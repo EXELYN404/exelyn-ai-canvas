@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ExelynMark } from "#/components/shared/exelyn-logo";
+import { PRODUCT_BRAND_NAME } from "#/extensions/exelyn/branding";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
@@ -12,6 +13,8 @@ export type OpenHandsLogoButtonProps = {
   logoClassName?: string;
   logoWidth?: number;
   logoHeight?: number;
+  /** Render the product name beside the mark (expanded rail). */
+  showLabel?: boolean;
 };
 
 export function OpenHandsLogoButton({
@@ -19,6 +22,7 @@ export function OpenHandsLogoButton({
   logoClassName,
   logoWidth = DEFAULT_LOGO_SIZE,
   logoHeight = DEFAULT_LOGO_SIZE,
+  showLabel = false,
 }: OpenHandsLogoButtonProps = {}) {
   const { t } = useTranslation("openhands");
 
@@ -30,10 +34,17 @@ export function OpenHandsLogoButton({
       aria-label={ariaLabel}
       className={cn(className)}
     >
-      <ExelynMark
-        size={Math.min(logoWidth, logoHeight)}
-        className={cn("text-contrast", logoClassName)}
-      />
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <ExelynMark
+          size={Math.min(logoWidth, logoHeight)}
+          className={cn("text-contrast", logoClassName)}
+        />
+        {showLabel ? (
+          <span className="truncate text-sm font-semibold tracking-wide text-contrast">
+            {PRODUCT_BRAND_NAME}
+          </span>
+        ) : null}
+      </span>
     </NavigationLink>
   );
 }

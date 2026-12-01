@@ -52,7 +52,7 @@ const storedAcp = {
 } as unknown as AgentProfile;
 
 describe("mergeAgentProfileSaveInput", () => {
-  it("preserves unmodeled EXELYN-1P fields under the edited ones", () => {
+  it("preserves unmodeled EXELYN AI fields under the edited ones", () => {
     const edited = {
       agent_kind: "openhands",
       tools: [{ name: "grep", params: {} }],
@@ -125,7 +125,7 @@ describe("mergeAgentProfileSaveInput", () => {
     expect(mergeAgentProfileSaveInput(storedOpenHands, edited)).toEqual(edited);
   });
 
-  it("starts a new EXELYN-1P profile on the recommended catalog skills", () => {
+  it("starts a new EXELYN AI profile on the recommended catalog skills", () => {
     const edited: AgentProfileSaveInput = {
       agent_kind: "openhands",
       llm_profile_ref: "default",
@@ -137,7 +137,7 @@ describe("mergeAgentProfileSaveInput", () => {
     });
   });
 
-  it("gives a profile switched to EXELYN-1P the recommended catalog skills", () => {
+  it("gives a profile switched to EXELYN AI the recommended catalog skills", () => {
     const storedAcp = {
       id: "p-2",
       name: "agent",

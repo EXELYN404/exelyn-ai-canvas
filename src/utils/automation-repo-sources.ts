@@ -67,7 +67,7 @@ function hostedBaseUrl(provider: Provider): string | null {
 // report cannot be addressed: the hosted URL would silently point a
 // self-managed repository at the public service. Bitbucket Data Center has no
 // hosted service at all. Bitbucket names its self-managed product separately,
-// and EXELYN-1P' Azure DevOps integration serves dev.azure.com only, so a
+// and EXELYN AI' Azure DevOps integration serves dev.azure.com only, so a
 // missing host there is the hosted service.
 const HOST_REQUIRED_PROVIDERS: Provider[] = [
   "gitlab",

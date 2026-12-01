@@ -353,7 +353,7 @@ export async function dismissAnalyticsModal(page: Page) {
             const hasAnalyticsDialog = Array.from(
               document.querySelectorAll('[role="dialog"]'),
             ).some((dialog) =>
-              dialog.textContent?.includes("Help improve EXELYN-1P"),
+              dialog.textContent?.includes("Help improve EXELYN AI"),
             );
             if (!hasAnalyticsDialog) {
               return true;

@@ -157,7 +157,7 @@ export async function resolveConversationLaunch(
 }
 
 /**
- * Cloud launches its own default instead of an EXELYN-1P profile whose LLM
+ * Cloud launches its own default instead of an EXELYN AI profile whose LLM
  * profile is gone, unless the profile restricts secrets, which only a profile
  * launch enforces.
  */

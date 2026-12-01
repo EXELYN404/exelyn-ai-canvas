@@ -1,4 +1,4 @@
-# EXELYN-1P — jalankan agent server di PC sendiri (Windows), tanpa kartu kredit.
+# EXELYN AI — jalankan agent server di PC sendiri (Windows), tanpa kartu kredit.
 # Pakai: powershell -ExecutionPolicy Bypass -File scripts\agent-server-local.ps1
 $ErrorActionPreference = "Stop"
 $port = if ($env:AGENT_PORT) { $env:AGENT_PORT } else { "8000" }

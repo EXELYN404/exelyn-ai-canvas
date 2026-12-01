@@ -174,7 +174,7 @@ function buildModelSuggestions(
 
 /**
  * Variant-specific AgentProfile fields derived from the form state. The
- * EXELYN-1P branch omits `llm_profile_ref` — the profile editor supplies it.
+ * EXELYN AI branch omits `llm_profile_ref` — the profile editor supplies it.
  */
 export type AgentProfileFieldsDraft =
   | {
@@ -250,7 +250,7 @@ export interface AgentProfileFieldsInput {
  * ACP: a built-in provider on its default command stores **no** explicit
  * command (``acp_command: null`` — the profile resolver falls back to the
  * provider default); a customized or ``custom`` command is stored verbatim as a
- * shell string. EXELYN-1P: reuses the schema-driven ``tool_concurrency_limit``
+ * shell string. EXELYN AI: reuses the schema-driven ``tool_concurrency_limit``
  * coercion, which **throws** on invalid input (callers catch at save time). A
  * blank concurrency field always emits an explicit value (the schema default
  * when the coercion is empty) rather than omitting the key — the profile
@@ -391,7 +391,7 @@ interface AgentSettingsScreenProps {
   onSaveControlChange: (control: AgentSettingsSaveControl) => void;
   /** `default` shares its MCP servers and skills with the global pages and keeps every secret. */
   isDefaultProfile?: boolean;
-  /** Shown under the agent type for an EXELYN-1P agent. */
+  /** Shown under the agent type for an EXELYN AI agent. */
   llmPicker?: React.ReactNode;
 }
 
@@ -414,7 +414,7 @@ export function AgentSettingsScreen({
     [schema],
   );
 
-  // --- Parallel tool calls (EXELYN-1P path) ---
+  // --- Parallel tool calls (EXELYN AI path) ---
   // Surfaced only when the backend schema exposes the field, so older
   // agent-servers that predate ``tool_concurrency_limit`` hide it cleanly.
   const toolConcurrencyField = fields?.find(
@@ -429,7 +429,7 @@ export function AgentSettingsScreen({
     initialToolConcurrency,
   );
 
-  // --- Tools (EXELYN-1P only) ---
+  // --- Tools (EXELYN AI only) ---
   const initialTools = React.useMemo(
     () => readProfileTools(agentSettingsOverride?.[TOOLS_KEY]),
     [agentSettingsOverride],
@@ -483,7 +483,7 @@ export function AgentSettingsScreen({
     [toolPickerCatalog, selectedTools],
   );
 
-  // --- System prompt (EXELYN-1P path) ---
+  // --- System prompt (EXELYN AI path) ---
   const instructionsSupported = agentProfileSupportsInstructions();
   const initialSystemPrompt = React.useMemo(
     () => readSystemPromptSeed(agentSettingsOverride),
@@ -540,7 +540,7 @@ export function AgentSettingsScreen({
         .filter((name) => selectedMcpServers.includes(name)),
     [mcpCatalog, selectedMcpServers],
   );
-  // --- Skills (EXELYN-1P; the selection a profile launch loads) ---
+  // --- Skills (EXELYN AI; the selection a profile launch loads) ---
   const skillsSupported = agentProfileSupportsSkills();
   const {
     data: skillCatalog,
@@ -805,7 +805,7 @@ export function AgentSettingsScreen({
     setSelectedSecrets(initialSecretRefs.selected);
   }, [initialSecretRefs]);
 
-  // --- Condenser and verification (EXELYN-1P; stored on the profile) ---
+  // --- Condenser and verification (EXELYN AI; stored on the profile) ---
   const [behaviorControls, setBehaviorControls] = useState<
     Partial<Record<ProfileBehaviorSection, SdkSectionSaveControl>>
   >({});
@@ -892,7 +892,7 @@ export function AgentSettingsScreen({
     if (!control.isDirty && storedBehavior[section]) return undefined;
     return fromBehaviorFormValues(schema, section, control.values);
   };
-  // --- Model Router (EXELYN-1P; stored on the profile) ---
+  // --- Model Router (EXELYN AI; stored on the profile) ---
   const routerSupported = agentProfileSupportsRouter();
   const { data: metaProfilesData } = useMetaProfiles({
     enabled: routerSupported,
@@ -1014,7 +1014,7 @@ export function AgentSettingsScreen({
   ]);
 
   const isAcp = agentType === "acp";
-  // An EXELYN-1P `default` shares its MCP servers, secrets and skills with the global pages.
+  // An EXELYN AI `default` shares its MCP servers, secrets and skills with the global pages.
   const sharesGlobalPages = isDefaultProfile && !isAcp;
   // Switching `default`'s agent type moves its MCP servers onto or off the
   // MCP page's switches.

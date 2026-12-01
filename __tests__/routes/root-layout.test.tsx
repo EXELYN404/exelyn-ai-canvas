@@ -63,7 +63,7 @@ vi.mock(
 );
 
 vi.mock("#/hooks/use-app-title", () => ({
-  useAppTitle: () => "EXELYN-1P",
+  useAppTitle: () => "EXELYN AI",
 }));
 
 vi.mock("#/components/features/sidebar/sidebar", () => ({
@@ -294,7 +294,7 @@ describe("root layout", () => {
     expect(telemetryIdentityMock).toHaveBeenCalledOnce();
     expect(ensureActiveProfileMock).toHaveBeenCalledOnce();
     expect(syncDocumentLanguageMock).toHaveBeenCalledOnce();
-    expect(document.title).toBe("EXELYN-1P");
+    expect(document.title).toBe("EXELYN AI");
     expect(
       await screen.findByTestId("environment-switch-overlay"),
     ).toBeInTheDocument();

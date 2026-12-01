@@ -621,7 +621,7 @@ describe("useConversationHistory cache key stability", () => {
         setRegisteredBackends([
           {
             id: "cloud-1",
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "k",
             kind: "cloud",

@@ -150,7 +150,7 @@ export function buildProfileLlmConfig({
     // connections exist; otherwise the field stays untouched below.
     if (supportsConnections) llmConfig.provider_connection_id = null;
 
-    // On cloud the EXELYN-1P provider is backed by a server-minted LLM key,
+    // On cloud the EXELYN AI provider is backed by a server-minted LLM key,
     // so the profile must not carry an inline api_key / base_url — let the
     // backend attach its own credential when the profile is saved.
     const isCloudOpenHandsProvider =

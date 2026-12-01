@@ -5,7 +5,7 @@ import {
   useCanvasExtensionsRuntime,
 } from "#/components/features/canvas-extensions/canvas-extensions-runtime";
 
-const APP_TITLE = "EXELYN-1P";
+const APP_TITLE = "EXELYN AI";
 
 /**
  * The tab title carries no status marker: agent state is shown by the animated

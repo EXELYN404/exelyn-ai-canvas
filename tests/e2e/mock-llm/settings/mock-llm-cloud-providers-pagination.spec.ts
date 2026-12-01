@@ -103,7 +103,7 @@ test.describe("cloud LLM provider-picker pagination", () => {
           JSON.stringify([
             {
               id: backendId,
-              name: "EXELYN-1P Cloud (test)",
+              name: "EXELYN AI Cloud (test)",
               // Same origin as the ingress so the browser sends the
               // cloud-proxy request to a host page.route can intercept.
               host: window.location.origin,
@@ -305,7 +305,7 @@ test.describe("cloud LLM provider-picker pagination", () => {
 
     await page.goto("/settings/llm", { waitUntil: "domcontentloaded" });
 
-    // The "Help improve EXELYN-1P" telemetry consent modal can paint later
+    // The "Help improve EXELYN AI" telemetry consent modal can paint later
     // than DOM-content-loaded and a fixed backdrop intercepts pointer events.
     // Pre-dismiss it so the picker click below isn't blocked.
     await dismissAnalyticsModal(page);
@@ -468,7 +468,7 @@ test.describe("cloud LLM provider-picker pagination", () => {
 
     await page.goto("/settings/llm", { waitUntil: "domcontentloaded" });
 
-    // The "Help improve EXELYN-1P" telemetry consent modal can paint later
+    // The "Help improve EXELYN AI" telemetry consent modal can paint later
     // than DOM-content-loaded and a fixed backdrop intercepts pointer events.
     // Pre-dismiss it so the picker click below isn't blocked.
     await dismissAnalyticsModal(page);

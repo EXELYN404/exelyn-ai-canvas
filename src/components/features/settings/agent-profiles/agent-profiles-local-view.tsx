@@ -95,7 +95,7 @@ function toAgentSettingsOverride(
   };
 }
 
-/** An EXELYN-1P `default` opens on the MCP servers switched on and every secret. */
+/** An EXELYN AI `default` opens on the MCP servers switched on and every secret. */
 function defaultProfileOverride(
   profile: AgentProfile,
   settings: Settings | undefined,
@@ -110,7 +110,7 @@ function defaultProfileOverride(
 /**
  * AgentProfilesLocalView mirrors {@link LlmSettingsLocalView}: a list of the
  * user's Agent profiles, with a create/edit view that reuses the existing Agent
- * settings form (embedded) plus a profile name and — for EXELYN-1P profiles —
+ * settings form (embedded) plus a profile name and — for EXELYN AI profiles —
  * an LLM-profile picker. Available on local backends only.
  */
 export function AgentProfilesLocalView() {
@@ -198,7 +198,7 @@ export function AgentProfilesLocalView() {
     setNameTouched(false);
     setEditingProfile(null);
     setSeedProfile(seed);
-    // A new profile copies an EXELYN-1P `default`, skills included.
+    // A new profile copies an EXELYN AI `default`, skills included.
     setOverride({
       ...(seed
         ? toAgentSettingsOverride(seed)
@@ -420,7 +420,7 @@ export function AgentProfilesLocalView() {
     llmRefDirty;
 
   // @spec FF-001 — Profile validation feedback follows the host error role
-  // EXELYN-1P profiles reference an LLM profile (required).
+  // EXELYN AI profiles reference an LLM profile (required).
   const llmPicker =
     llmProfiles.length > 0 ? (
       <div className="flex flex-col gap-2">

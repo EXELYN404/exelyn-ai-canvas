@@ -132,7 +132,7 @@ versions rather than developer checkouts. Confirm the package versions in the
 runtime log. On a running Canvas host, use isolated backend/automation/ingress
 ports and a dedicated state directory; never stop the host stack to free ports.
 
-## EXELYN-1P deployment (this fork)
+## EXELYN AI deployment (this fork)
 
 The canvas at https://exelyn-ai-cloud.vercel.app talks to the agent server in
 the HF Space `EXELYN404/exelyn-llm` (https://exelyn404-exelyn-llm.hf.space),
@@ -151,7 +151,7 @@ which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
   `**********` from `/api/settings` and at most an encrypted blob from the
   profile endpoint; keep it that way.
 - `src/extensions/exelyn/branding.ts` maps the Kilo route
-  (`openai/kilo-auto/free`) and profile name `default` to `EXELYN-1P` for every
+  (`openai/kilo-auto/free`) and profile name `default` to `EXELYN AI` for every
   label, and `src/entry.client.tsx` marks onboarding complete so the setup flow
   only exists in Settings.
 - Vercel rejects a production deploy whose git commit author is not a team

@@ -324,8 +324,8 @@ function getDirSizeBytes(dir) {
 /** @type {import('electron-builder').Configuration} */
 const config = {
   appId: "dev.openhands.agent-canvas",
-  productName: "EXELYN-1P Agent Canvas",
-  copyright: "Copyright © 2025 EXELYN-1P contributors",
+  productName: "EXELYN AI Agent Canvas",
+  copyright: "Copyright © 2025 EXELYN AI contributors",
 
   // Stamp the packaged app with the released version (see rootPackageJson
   // note above).
@@ -451,13 +451,13 @@ const config = {
   },
 
   dmg: {
-    title: "EXELYN-1P Agent Canvas",
+    title: "EXELYN AI Agent Canvas",
     contents: [
       { x: 130, y: 220 },
       { x: 410, y: 220, type: "link", path: "/Applications" },
     ],
     window: { width: 540, height: 380 },
-    // Default is "EXELYN-1P Agent Canvas-<version>-<arch>.dmg"; GitHub release
+    // Default is "EXELYN AI Agent Canvas-<version>-<arch>.dmg"; GitHub release
     // assets mangle spaces, so keep the asset name literal (matches the nsis
     // convention). ${version}/${arch}/${ext} are electron-builder macros.
     artifactName: "EXELYN-1P-Agent-Canvas-${version}-${arch}.${ext}",
@@ -477,7 +477,7 @@ const config = {
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    // The default artifact name is "EXELYN-1P Agent Canvas Setup <version>.exe";
+    // The default artifact name is "EXELYN AI Agent Canvas Setup <version>.exe";
     // GitHub release assets mangle spaces, so ship a space-free name.
     // ${version}/${ext} are electron-builder macros, not JS interpolation.
     artifactName: "EXELYN-1P-Agent-Canvas-Setup-${version}.${ext}",
@@ -494,7 +494,7 @@ const config = {
     // fpm-backed targets (deb) require a maintainer with an email address;
     // electron/package.json carries no author, so set it here. Without this
     // the deb step fails with "Please specify author 'email'".
-    maintainer: "EXELYN-1P <contact@all-hands.dev>",
+    maintainer: "EXELYN AI <contact@all-hands.dev>",
   },
 };
 

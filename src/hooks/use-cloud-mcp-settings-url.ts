@@ -3,7 +3,7 @@ import { useCloudIntegrationsConfig } from "#/hooks/query/use-cloud-integrations
 
 /**
  * The cloud instance's Settings > MCP page when MCP servers are managed there
- * instead of on the canvas MCP page: an EXELYN-1P Enterprise (self-hosted)
+ * instead of on the canvas MCP page: an EXELYN AI Enterprise (self-hosted)
  * instance with organization MCP servers on, whose settings page is the only
  * one that lists them (OHE-3869). `url` is null otherwise, including while the
  * instance config is loading or could not be read. `org` makes the settings

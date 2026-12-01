@@ -726,7 +726,7 @@ describe("ManageBackendsModal", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "expired-token",
             kind: "cloud",
@@ -772,7 +772,7 @@ describe("ManageBackendsModal", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "expired-token",
             kind: "cloud",
@@ -794,7 +794,7 @@ describe("ManageBackendsModal", () => {
       expect(stored).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             apiKey: "fresh-cloud-token",
           }),
         ]),
@@ -821,7 +821,7 @@ describe("ManageBackendsModal", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "expired-token",
             kind: "cloud",
@@ -852,7 +852,7 @@ describe("ManageBackendsModal", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "",
             kind: "cloud",
@@ -890,7 +890,7 @@ describe("ManageBackendsModal", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN-1P Cloud",
+            name: "EXELYN AI Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "",
             kind: "cloud",
@@ -905,7 +905,7 @@ describe("ManageBackendsModal", () => {
     // Assert
     await waitFor(() =>
       expect(
-        screen.getByTestId("manage-backends-status-EXELYN-1P Cloud"),
+        screen.getByTestId("manage-backends-status-EXELYN AI Cloud"),
       ).toHaveTextContent("BACKEND$LOGGED_OUT"),
     );
     expect(

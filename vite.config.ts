@@ -336,7 +336,7 @@ export default defineConfig(({ mode }) => {
         "@xterm/addon-fit",
         "@xterm/xterm",
         "@xterm/xterm/css/xterm.css",
-        // EXELYN-1P typescript client
+        // EXELYN AI typescript client
         "@openhands/typescript-client",
         "@openhands/typescript-client/client/http-client",
         "@openhands/typescript-client/client/device-flow-client",

@@ -68,7 +68,7 @@ test.beforeEach(async ({ page }) => {
     );
   });
   await page.goto("/conversations/1");
-  const consent = page.getByRole("dialog", { name: "Help improve EXELYN-1P" });
+  const consent = page.getByRole("dialog", { name: "Help improve EXELYN AI" });
   await expect(consent).toBeVisible({ timeout: 30000 });
   await consent.getByRole("checkbox").uncheck();
   await consent.getByRole("button", { name: "Confirm preferences" }).click();
@@ -206,7 +206,7 @@ test("shared conversation keeps its header inside mobile safe areas", async ({
   await expect(heading).toBeVisible();
   const headerBounds = await heading.boundingBox();
   const returnLinkBounds = await page
-    .getByRole("link", { name: "EXELYN-1P" })
+    .getByRole("link", { name: "EXELYN AI" })
     .boundingBox();
   expect(headerBounds!.y).toBeGreaterThanOrEqual(44);
   expect(returnLinkBounds!.y).toBeGreaterThanOrEqual(44);

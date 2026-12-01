@@ -35,7 +35,7 @@ export function useGitRepositories(options: UseGitRepositoriesOptions) {
   const installations = page?.items;
   const active = useActiveBackend();
 
-  // A GitHub token from a plain OAuth app (EXELYN-1P Enterprise on Docker
+  // A GitHub token from a plain OAuth app (EXELYN AI Enterprise on Docker
   // Compose, which has no GitHub App) cannot list installations, so the
   // backend answers with an empty page. That token can still list the user's
   // repositories directly, so fall back to that flow instead of waiting for

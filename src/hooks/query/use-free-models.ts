@@ -15,7 +15,7 @@ import {
 
 /**
  * Provider whose models carry free / default metadata. Both are
- * EXELYN-1P-managed concepts, so they are scoped to the `openhands` provider.
+ * EXELYN AI-managed concepts, so they are scoped to the `openhands` provider.
  */
 const OPENHANDS_PROVIDER = "openhands";
 const CLOUD_MODEL_SEARCH_PAGE_LIMIT = 100;
@@ -29,7 +29,7 @@ async function fetchAllOpenHandsModels(
 ): Promise<LLMModel[]> {
   if (depth >= MAX_PAGINATION_DEPTH) {
     throw new Error(
-      `Too many pagination requests while fetching EXELYN-1P models (depth=${depth})`,
+      `Too many pagination requests while fetching EXELYN AI models (depth=${depth})`,
     );
   }
 
@@ -48,7 +48,7 @@ async function fetchAllOpenHandsModels(
 
   if (seenPageIds.has(page.next_page_id)) {
     throw new Error(
-      `Repeated page id while fetching EXELYN-1P models: ${page.next_page_id}`,
+      `Repeated page id while fetching EXELYN AI models: ${page.next_page_id}`,
     );
   }
   seenPageIds.add(page.next_page_id);
@@ -155,8 +155,8 @@ export const useFreeModels = (): FreeModelSet =>
   useFreeModelsStore((state) => state.freeModels);
 
 /**
- * DB-driven default EXELYN-1P model id (``openhands/<model>``), used to
- * preselect a model on onboarding and when creating a new EXELYN-1P model.
+ * DB-driven default EXELYN AI model id (``openhands/<model>``), used to
+ * preselect a model on onboarding and when creating a new EXELYN AI model.
  * Returns `null` on backends without default metadata.
  */
 export const useDefaultModel = (): string | null =>

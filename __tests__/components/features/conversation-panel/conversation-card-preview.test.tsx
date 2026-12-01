@@ -142,7 +142,7 @@ describe("ConversationCardPreview", () => {
     );
   });
 
-  it("styles the model row with the EXELYN-1P brand icon", () => {
+  it("styles the model row with the EXELYN AI brand icon", () => {
     renderWithProviders(
       <ConversationCardPreview
         title={PREVIEW_TITLE}
@@ -161,7 +161,7 @@ describe("ConversationCardPreview", () => {
 
   it("uses the ACP provider mark on the model row for ACP conversations", () => {
     // The card chip resolves the ACP brand mark; the hovercard for the same
-    // conversation must not contradict it with the EXELYN-1P wordmark.
+    // conversation must not contradict it with the EXELYN AI wordmark.
     renderWithProviders(
       <ConversationCardPreview
         title={PREVIEW_TITLE}

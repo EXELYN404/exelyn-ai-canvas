@@ -1,6 +1,6 @@
 import type { OpenHandsAgentProfile } from "@openhands/typescript-client";
 
-/** EXELYN-1P profile fields the agent-server stores that the ts-client types omit. */
+/** EXELYN AI profile fields the agent-server stores that the ts-client types omit. */
 export interface OpenHandsProfileBehavior {
   /** Deny-list over every skill the profile would load. */
   disabled_skills?: string[];

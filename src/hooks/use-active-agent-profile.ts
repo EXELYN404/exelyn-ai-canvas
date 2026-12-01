@@ -9,7 +9,7 @@ import { useActiveBackend } from "#/contexts/active-backend-context";
  * now that Settings → Agent IS the profile library (#1571). `activate` is
  * pointer-only and never writes `settings.agent_settings`, so the active
  * profile — not the global agent settings — is the source of truth for what
- * kind of agent (EXELYN-1P vs ACP) is in effect.
+ * kind of agent (EXELYN AI vs ACP) is in effect.
  *
  * Cached profile data survives a failed refetch; `isError` is set only when a
  * failed fetch left nothing to decide from, and `agentKind` is then

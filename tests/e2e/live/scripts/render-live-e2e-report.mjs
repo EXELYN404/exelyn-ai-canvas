@@ -137,7 +137,7 @@ function formatError(result) {
 
 function sanitizeForComment(value) {
   return stripAnsi(value)
-    .replaceAll("@EXELYN-1P", "@\u200BOpenHands")
+    .replaceAll("@EXELYN AI", "@\u200BOpenHands")
     .replaceAll("@openhands", "@\u200Bopenhands");
 }
 

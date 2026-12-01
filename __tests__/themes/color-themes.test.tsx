@@ -594,10 +594,10 @@ describe("color themes", () => {
     }
     document.getElementById("oh-color-theme-override")?.remove();
   });
-  it("includes EXELYN-1P-Neo as a neutral-based theme with white button tokens", () => {
+  it("includes EXELYN AI-Neo as a neutral-based theme with white button tokens", () => {
     const neo = COLOR_THEMES["openhands-neo"];
 
-    expect(neo.label).toBe("EXELYN-1P-Neo");
+    expect(neo.label).toBe("EXELYN AI-Neo");
     expect(neo.scale).toEqual(COLOR_THEMES["openhands-neutral"].scale);
     expect(neo.heroui).toEqual(COLOR_THEMES["openhands-neutral"].heroui);
     expect(neo.tokens?.["--oh-color-primary"]).toBe("#ffffff");
@@ -611,10 +611,10 @@ describe("color themes", () => {
     expect(
       AVAILABLE_COLOR_THEMES.find((theme) => theme.key === "openhands-neo")
         ?.label,
-    ).toBe("EXELYN-1P-Neo");
+    ).toBe("EXELYN AI-Neo");
   });
 
-  it("injects white primary tokens when applying EXELYN-1P-Neo", () => {
+  it("injects white primary tokens when applying EXELYN AI-Neo", () => {
     document.body.setAttribute("data-agent-server-ui", "");
 
     applyColorTheme("openhands-neo");

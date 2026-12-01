@@ -161,7 +161,13 @@ export function SidebarRailBody({
               logoWidth={SIDEBAR_LOGO_SIZE}
               logoHeight={SIDEBAR_LOGO_SIZE}
               logoClassName="max-w-none"
-              className={cn(SIDEBAR_ICON_SLOT_CLASS, "overflow-visible")}
+              showLabel={!collapsed}
+              className={cn(
+                collapsed
+                  ? SIDEBAR_ICON_SLOT_CLASS
+                  : "flex h-9 min-w-0 items-center",
+                "overflow-visible",
+              )}
             />
           </div>
           {collapsed && showCollapseToggle ? (

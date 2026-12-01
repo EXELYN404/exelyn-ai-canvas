@@ -243,8 +243,8 @@ export interface CloudIntegrationsConfig {
   /** Whether the built-in Slack integration is enabled. */
   isSlackEnabled: boolean;
   /**
-   * How the instance is deployed: `cloud` for EXELYN-1P Cloud, `self_hosted`
-   * for an EXELYN-1P Enterprise install, or null when it reports neither.
+   * How the instance is deployed: `cloud` for EXELYN AI Cloud, `self_hosted`
+   * for an EXELYN AI Enterprise install, or null when it reports neither.
    */
   deploymentMode: string | null;
   /**
@@ -255,7 +255,7 @@ export interface CloudIntegrationsConfig {
   /**
    * Whether the instance has Agent Profiles turned on
    * (`feature_flags.enable_agent_profiles_page`). Only meaningful on a
-   * self-hosted instance: EXELYN-1P Cloud reports it false and still runs
+   * self-hosted instance: EXELYN AI Cloud reports it false and still runs
    * profiles.
    */
   isAgentProfilesEnabled: boolean;

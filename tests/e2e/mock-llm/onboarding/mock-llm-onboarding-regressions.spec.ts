@@ -142,7 +142,7 @@ test.describe("onboarding recent regressions", () => {
     });
     await expect(
       page.getByTestId("openhands-account-help"),
-      "EXELYN-1P account helper should be hidden for OpenAI defaults",
+      "EXELYN AI account helper should be hidden for OpenAI defaults",
     ).toBeHidden();
   });
 });

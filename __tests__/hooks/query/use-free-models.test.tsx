@@ -27,7 +27,7 @@ vi.mock("#/api/cloud/proxy", () => ({
 
 const cloudBackend: Backend = {
   id: "cloud-ohe",
-  name: "EXELYN-1P Cloud",
+  name: "EXELYN AI Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "cloud-key",
   kind: "cloud",
@@ -87,7 +87,7 @@ describe("useHydrateFreeModels", () => {
     vi.restoreAllMocks();
   });
 
-  it("fetches EXELYN-1P model flags with the backend-compatible page limit", async () => {
+  it("fetches EXELYN AI model flags with the backend-compatible page limit", async () => {
     vi.mocked(callCloudProxy).mockImplementation((async (req: {
       path: string;
       method: string;

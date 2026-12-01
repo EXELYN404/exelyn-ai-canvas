@@ -91,7 +91,7 @@ describe("useSettingsNavItems", () => {
 
     const { result } = renderHook(() => useSettingsNavItems());
 
-    // Agent profiles are available on cloud too (EXELYN-1P #15060), so every
+    // Agent profiles are available on cloud too (EXELYN AI #15060), so every
     // OSS item is present except Experimental (experimental features live on a local
     // agent server); the `/settings` LLM-Profiles rename stays local-only, so
     // on cloud every other item is passed through unchanged.

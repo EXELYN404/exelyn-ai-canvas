@@ -2,7 +2,7 @@ import type { PluginSpec } from "#/api/conversation-service/agent-server-convers
 import type { PluginSpecPreflightResponse } from "#/api/automation-service/automation-service.api";
 
 /**
- * Manifest-aware additions to the automation launch flow (EXELYN-1P#18793):
+ * Manifest-aware additions to the automation launch flow (EXELYN AI#18793):
  * mapping a preflight response (EXELYN-1P/automation#630) onto the free-text
  * parameter inputs the modal already renders, deriving the template used for
  * install dedupe, and building the trigger passed to the create request.

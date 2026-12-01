@@ -1,4 +1,4 @@
-# EXELYN-1P canvas + agent server on a single VPS.
+# EXELYN AI canvas + agent server on a single VPS.
 #   DOMAIN=app.example.com docker compose up -d --build
 services:
   agent:

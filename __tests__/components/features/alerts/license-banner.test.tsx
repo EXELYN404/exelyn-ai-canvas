@@ -18,7 +18,7 @@ const CLOUD_HOST = "https://ohe.example.com";
 
 const cloudBackend: Backend = {
   id: "cloud-1",
-  name: "EXELYN-1P Enterprise",
+  name: "EXELYN AI Enterprise",
   host: CLOUD_HOST,
   apiKey: "token",
   kind: "cloud",
@@ -142,7 +142,7 @@ describe("LicenseBanner", () => {
     // Arrange: an older instance answers with its web app instead of JSON
     lockToActiveCloud();
     vi.mocked(callCloudProxy).mockResolvedValue(
-      "<!doctype html><title>EXELYN-1P</title>",
+      "<!doctype html><title>EXELYN AI</title>",
     );
 
     // Act

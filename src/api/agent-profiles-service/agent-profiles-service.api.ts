@@ -6,7 +6,7 @@
  * Backs the Settings → Agent profiles library + reused agent editor. The
  * `AgentProfilesClient` ships in ts-client (pinned 1.28.0 here); the
  * `/api/agent-profiles` endpoints it targets shipped in agent-server v1.29.0
- * (local) and in the enterprise cloud app-server (EXELYN-1P #15060, epic
+ * (local) and in the enterprise cloud app-server (EXELYN AI #15060, epic
  * #3730). Cloud exposes the SAME contract but authenticates with a bearer
  * token + `X-Org-Id`, so cloud calls route through `callCloudProxy` (see
  * `cloud/agent-profiles-service.api.ts`) instead of the direct client.
@@ -43,7 +43,7 @@ function isCloud(): boolean {
 /**
  * The seeded, well-known baseline agent profile. The backend lazily seeds it to
  * mirror the user's global config (#3719), and onboarding configures it when the
- * user picks EXELYN-1P. It launches like any other profile.
+ * user picks EXELYN AI. It launches like any other profile.
  */
 export const WELL_KNOWN_DEFAULT_AGENT_PROFILE_NAME = "default";
 

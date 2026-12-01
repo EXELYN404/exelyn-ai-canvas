@@ -30,7 +30,7 @@ const LOCAL_BACKEND: Backend = {
 
 const CLOUD_BACKEND: Backend = {
   id: "cloud-1",
-  name: "EXELYN-1P Cloud",
+  name: "EXELYN AI Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "bearer-token",
   kind: "cloud",

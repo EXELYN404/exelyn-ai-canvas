@@ -529,7 +529,7 @@ export interface CreateConversationOptions {
   agentType?: "default" | "plan";
   sandboxId?: string;
   // The saved AgentProfile the server builds the agent from (#3727). Required
-  // on local; cloud without one launches the org's default (EXELYN-1P #15060).
+  // on local; cloud without one launches the org's default (EXELYN AI #15060).
   agentProfileId?: string;
   agentProfileKind?: AgentKind;
   /**
@@ -651,7 +651,7 @@ class AgentServerConversationService {
     } = options;
 
     if (getActiveBackend().backend.kind === "cloud") {
-      // Cloud path mirrors EXELYN-1P' frontend: build a flat
+      // Cloud path mirrors EXELYN AI' frontend: build a flat
       // AppConversationStartRequest, POST /api/v1/app-conversations
       // (returns a WORKING task), and let the conversation route's
       // useTaskPolling drive it to READY. NO encrypted-settings
@@ -1123,7 +1123,7 @@ class AgentServerConversationService {
     if (getActiveBackend().backend.kind === "cloud") {
       // Cloud exposes a per-conversation file endpoint; the sandbox
       // working dir is fixed (`/workspace/project`), so PLAN.md lives at
-      // a known absolute path. Mirrors EXELYN-1P' readConversationFile.
+      // a known absolute path. Mirrors EXELYN AI' readConversationFile.
       const path = requirePathInsideDirectory(
         filePath ?? "/workspace/project/.agents_tmp/PLAN.md",
         "/workspace/project",

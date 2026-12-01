@@ -2291,7 +2291,7 @@ describe("ChatInterface - Budget limit error", () => {
     setRegisteredBackends([
       {
         id: "ohe",
-        name: "EXELYN-1P Enterprise",
+        name: "EXELYN AI Enterprise",
         host: "https://ohe.example.com",
         apiKey: "bearer-token",
         kind: "cloud",

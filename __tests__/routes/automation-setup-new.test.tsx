@@ -84,7 +84,7 @@ const automation: Automation = {
   enabled: true,
   created_at: "2026-01-01T00:00:00.000Z",
   updated_at: "2026-01-01T00:00:00.000Z",
-  repository: "EXELYN-1P/EXELYN-1P",
+  repository: "EXELYN-1P/EXELYN AI",
   trigger: { type: "cron", schedule: "0 9 * * *", timezone: "UTC" },
 };
 

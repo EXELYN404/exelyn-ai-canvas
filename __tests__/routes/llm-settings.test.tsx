@@ -572,7 +572,7 @@ describe("LlmSettingsScreen - provider connection selector", () => {
   });
 });
 
-describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
+describe("LlmSettingsScreen - EXELYN AI provider on cloud", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     useFreeModelsStore.getState().setFlags({
@@ -603,7 +603,7 @@ describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
     });
   });
 
-  it("hides the inline API key and base URL inputs for an EXELYN-1P provider model", async () => {
+  it("hides the inline API key and base URL inputs for an EXELYN AI provider model", async () => {
     renderLlmSettingsScreen({
       embedded: true,
       hideSaveButton: true,
@@ -624,7 +624,7 @@ describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides the EXELYN-1P API key help link on cloud (the key is server-minted)", async () => {
+  it("hides the EXELYN AI API key help link on cloud (the key is server-minted)", async () => {
     renderLlmSettingsScreen({
       embedded: true,
       hideSaveButton: true,
@@ -669,7 +669,7 @@ describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
     expect(llmPayload).not.toHaveProperty("base_url");
   });
 
-  it("still shows the API key input for the EXELYN-1P provider on a local backend", async () => {
+  it("still shows the API key input for the EXELYN AI provider on a local backend", async () => {
     vi.spyOn(activeBackendContext, "useActiveBackend").mockReturnValue({
       backend: mockLocalBackend,
     } as ReturnType<typeof activeBackendContext.useActiveBackend>);
@@ -685,13 +685,13 @@ describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
 
     await screen.findByTestId("llm-settings-screen");
 
-    // Local mode still collects an inline key for the EXELYN-1P provider.
+    // Local mode still collects an inline key for the EXELYN AI provider.
     expect(screen.getByTestId("llm-api-key-input")).toBeInTheDocument();
     const openHandsHelp = screen.getByTestId("openhands-api-key-help");
     expect(openHandsHelp).toBeInTheDocument();
-    // The EXELYN-1P provider help uses the split TEXT/LINK/SUFFIX keys (not
-    // the stale single-string "API Keys tab" key) and links to EXELYN-1P
-    // Cloud's API Keys page, where the EXELYN-1P LLM Key section lives.
+    // The EXELYN AI provider help uses the split TEXT/LINK/SUFFIX keys (not
+    // the stale single-string "API Keys tab" key) and links to EXELYN AI
+    // Cloud's API Keys page, where the EXELYN AI LLM Key section lives.
     expect(openHandsHelp).toHaveTextContent(
       "SETTINGS$OPENHANDS_API_KEY_HELP_TEXT",
     );
@@ -717,7 +717,7 @@ describe("LlmSettingsScreen - EXELYN-1P provider on cloud", () => {
     );
   });
 
-  it("still shows the API key input for a non-EXELYN-1P provider on cloud", async () => {
+  it("still shows the API key input for a non-EXELYN AI provider on cloud", async () => {
     renderLlmSettingsScreen({
       embedded: true,
       hideSaveButton: true,

@@ -1,6 +1,6 @@
 {
   "name": "agent-canvas",
-  "productName": "EXELYN-1P Agent Canvas",
+  "productName": "EXELYN AI Agent Canvas",
   "version": "1.0.0",
   "private": true,
   "main": "main.mjs"

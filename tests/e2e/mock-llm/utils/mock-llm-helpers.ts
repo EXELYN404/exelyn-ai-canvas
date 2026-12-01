@@ -489,7 +489,7 @@ export async function ensureMockLLMProfile(
     await ensureMockLLMAgentProfile(page.request, profileName);
   } catch {
     // The target LLM profile may not exist yet on clean state. In that case the
-    // default agent is already EXELYN-1P, so the LLM settings route stays usable.
+    // default agent is already EXELYN AI, so the LLM settings route stays usable.
   }
   await page.goto("/settings/llm", { waitUntil: "domcontentloaded" });
   await dismissAnalyticsModal(page);
@@ -552,7 +552,7 @@ export async function ensureMockLLMAgentProfile(
     `${BACKEND_URL}/api/agent-profiles/${encodeURIComponent(name)}`,
     {
       headers,
-      // disabled_skills omitted: an EXELYN-1P profile launches with all
+      // disabled_skills omitted: an EXELYN AI profile launches with all
       // discovered skills by default (an empty deny-list) — software-agent-sdk#4017.
       data: {
         agent_kind: "openhands",
@@ -821,7 +821,7 @@ export async function openAgentProfileEditor(page: Page, profileName: string) {
 }
 
 /**
- * Reset agent type back to EXELYN-1P through the Settings → Agent profiles UI.
+ * Reset agent type back to EXELYN AI through the Settings → Agent profiles UI.
  * Used in afterAll cleanup to restore the default agent for subsequent tests.
  */
 export async function resetToOpenHandsAgentViaUI(page: Page) {
@@ -1034,6 +1034,6 @@ export async function resetToOpenHandsAgent(request: APIRequestContext) {
     },
   });
   if (!resp.ok()) {
-    console.warn(`[cleanup] Reset to EXELYN-1P failed: ${resp.status()}`);
+    console.warn(`[cleanup] Reset to EXELYN AI failed: ${resp.status()}`);
   }
 }

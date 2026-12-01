@@ -238,9 +238,9 @@ export function LlmSettingsScreen({
       const showOpenHandsApiKeyHelp = isOpenHandsProviderModel(modelValue);
       const authType = resolveLlmAuthType(values[LLM_AUTH_TYPE_KEY]);
       const isSubscriptionAuth = authType === LLM_AUTH_TYPE_SUBSCRIPTION;
-      // On cloud the EXELYN-1P provider is backed by a server-minted LLM key,
+      // On cloud the EXELYN AI provider is backed by a server-minted LLM key,
       // so the inline API key / base URL inputs are not user-supplied. Local
-      // mode still collects an api_key (the EXELYN-1P provider can run against
+      // mode still collects an api_key (the EXELYN AI provider can run against
       // a self-hosted endpoint there).
       const hideInlineCredentials =
         isCloud && showOpenHandsApiKeyHelp && !isSubscriptionAuth;
@@ -335,7 +335,7 @@ export function LlmSettingsScreen({
             }
           />
 
-          {/* The EXELYN-1P provider's key lives in the EXELYN-1P Cloud "API
+          {/* The EXELYN AI provider's key lives in the EXELYN AI Cloud "API
               Keys" tab, so point users there instead of the generic docs page
               that covers both LLM and regular API keys. */}
           {showOpenHandsApiKeyHelp ? (
@@ -604,7 +604,7 @@ export function LlmSettingsScreen({
         if (context.view === "basic" && llm.model !== undefined) {
           llm.base_url = getSchemaFieldDefaultValue(schema, "llm.base_url");
         }
-        // On cloud the EXELYN-1P provider uses a server-minted LLM key, so
+        // On cloud the EXELYN AI provider uses a server-minted LLM key, so
         // never send an inline api_key / base_url — let the backend attach its
         // own credential. (Local mode still collects an inline key.)
         if (

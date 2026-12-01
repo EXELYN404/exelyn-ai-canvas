@@ -39,7 +39,7 @@ function getActiveCloudBackend(): Backend {
 }
 
 /**
- * Fetch `GET /api/license/status`: the license state an EXELYN-1P Enterprise
+ * Fetch `GET /api/license/status`: the license state an EXELYN AI Enterprise
  * instance shows in its license banner. An instance that predates the route
  * answers with its web app's HTML instead of JSON; that is `null` here.
  */

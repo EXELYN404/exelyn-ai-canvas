@@ -144,7 +144,7 @@ vi.mock("#/components/features/backends/device-flow-auth", async () => {
           "data-testid": `${testIdRoot}-login-button`,
           onClick: () => onSuccess("cloud-session-key"),
         },
-        "Login with EXELYN-1P Cloud",
+        "Login with EXELYN AI Cloud",
       ),
   };
 });
@@ -266,7 +266,7 @@ async function createSlideOffsetAssertion() {
 function seedCloudBackend() {
   const backend = {
     id: "cloud-backend",
-    name: "EXELYN-1P Cloud",
+    name: "EXELYN AI Cloud",
     host: "https://app.all-hands.dev",
     apiKey: "cloud-session-key",
     kind: "cloud" as const,
@@ -458,7 +458,7 @@ describe("OnboardingModal", () => {
 
   it("dismisses the onboarding modal immediately after Cloud login in locked-to-Cloud mode without showing the next step", async () => {
     // Regression for hieptl's flicker report on PR #1389: after logging
-    // into EXELYN-1P Cloud in locked-to-Cloud mode, the onboarding modal
+    // into EXELYN AI Cloud in locked-to-Cloud mode, the onboarding modal
     // used to advance to the Choose Agent slide (the "next window"),
     // then get torn down by the root first-run gate, then briefly
     // remounted by OnboardingHost — producing a visible flicker. Cloud
@@ -632,7 +632,7 @@ describe("OnboardingModal", () => {
     vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://app.all-hands.dev");
     const lockedCloud = {
       id: "locked-cloud",
-      name: "EXELYN-1P Cloud",
+      name: "EXELYN AI Cloud",
       host: "https://app.all-hands.dev/",
       apiKey: "cloud-token",
       kind: "cloud" as const,
@@ -796,7 +796,7 @@ describe("OnboardingModal", () => {
     );
   });
 
-  it("pre-fills the LLM step with the EXELYN-1P default model", async () => {
+  it("pre-fills the LLM step with the EXELYN AI default model", async () => {
     renderModal();
 
     await waitFor(() =>
@@ -810,7 +810,7 @@ describe("OnboardingModal", () => {
     );
   });
 
-  it("pre-fills the LLM step with the DB-selected EXELYN-1P default", async () => {
+  it("pre-fills the LLM step with the DB-selected EXELYN AI default", async () => {
     useFreeModelsStore.getState().setFlags({
       freeModels: new Set(["openhands/gpt-5.2"]),
       defaultModel: "openhands/gpt-5.2",

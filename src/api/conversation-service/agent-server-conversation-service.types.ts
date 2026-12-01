@@ -9,7 +9,7 @@ import type {
 } from "#/constants/acp-providers";
 
 /**
- * Lifecycle state of a cloud sandbox. Mirrors EXELYN-1P' V1SandboxStatus.
+ * Lifecycle state of a cloud sandbox. Mirrors EXELYN AI' V1SandboxStatus.
  * Local agent-server conversations do not carry this field (null).
  */
 export type SandboxStatus =
@@ -75,7 +75,7 @@ export interface AppConversationStartRequest {
   // Re-provision an EXISTING conversation (waking a recycled sandbox) instead
   // of minting a new one. The backend keys the rebuilt conversation on this id
   // and, for ACP, resumes it from the durable event store with a bootstrap
-  // prompt (EXELYN-1P#14640). Omit/null to create a fresh conversation.
+  // prompt (EXELYN AI#14640). Omit/null to create a fresh conversation.
   conversation_id?: string | null;
   initial_message?: SendMessageRequest | null;
   // Appended to the started agent's system message by the app-server.
@@ -100,7 +100,7 @@ export interface AppConversationStartRequest {
   client_tools?: ClientToolSpec[] | null; // Browser/client-handled tools registered with the runtime
   tags?: Record<string, string> | null; // Conversation tags to persist at start
   // One-off launch from a saved AgentProfile, resolved server-side (#3727).
-  // Accepted by the cloud app-server (EXELYN-1P #15060) on
+  // Accepted by the cloud app-server (EXELYN AI #15060) on
   // POST /api/v1/app-conversations; the local path uses the encrypted
   // agent_settings builder instead, which threads its own agentProfileId.
   agent_profile_id?: string | null;
@@ -184,7 +184,7 @@ export interface AppConversation {
    * ``"gemini-cli"``). Populated from ``info.tags.acpserver`` — see
    * ``ACP_SERVER_TAG_KEY`` in ``agent-server-adapter.ts`` for the wire
    * format and the rationale behind the snake_case-incompatible
-   * ``acpserver`` form. ``null`` for EXELYN-1P conversations and for ACP
+   * ``acpserver`` form. ``null`` for EXELYN AI conversations and for ACP
    * conversations whose tag wasn't stamped (e.g. created via an older
    * client or via the raw API). Consumers resolve the display name via
    * ``getAcpProviderDisplayName(acp_server)`` and fall back to a generic
@@ -226,7 +226,7 @@ export interface AppConversation {
   updated_at: string;
   execution_status: ExecutionStatus | null;
   /**
-   * Cloud-only sandbox lifecycle status. Mirrors EXELYN-1P' V1SandboxStatus.
+   * Cloud-only sandbox lifecycle status. Mirrors EXELYN AI' V1SandboxStatus.
    * Absent / null for local agent-server conversations.
    */
   sandbox_status?: SandboxStatus | null;

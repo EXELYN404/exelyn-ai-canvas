@@ -332,7 +332,7 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 
 export type MarsAttachFailureReason =
-  /** The sandbox answers, but not with an EXELYN-1P agent-server on :8000. */
+  /** The sandbox answers, but not with an EXELYN AI agent-server on :8000. */
   | "not-openhands"
   /** DigitalOcean refused the tunnel for this token or session. */
   | "refused";

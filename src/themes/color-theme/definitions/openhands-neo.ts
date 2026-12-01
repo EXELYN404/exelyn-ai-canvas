@@ -2,7 +2,7 @@ import type { AgentServerUICssVariableName } from "#/styles/agent-server-ui-styl
 import type { ColorThemeDefinition } from "../types";
 import { NEUTRAL_SCALE, NEUTRAL_HEROUI } from "../palettes/neutral";
 
-/** White primary/accent tokens — used by EXELYN-1P-Neo for button surfaces. */
+/** White primary/accent tokens — used by EXELYN AI-Neo for button surfaces. */
 const NEO_WHITE_BUTTON_TOKENS: Partial<
   Record<AgentServerUICssVariableName, string>
 > = {
@@ -12,7 +12,7 @@ const NEO_WHITE_BUTTON_TOKENS: Partial<
 };
 
 export const openhandsNeo: ColorThemeDefinition = {
-  label: "EXELYN-1P-Neo",
+  label: "EXELYN AI-Neo",
   appearance: "dark",
   scale: NEUTRAL_SCALE,
   heroui: NEUTRAL_HEROUI,

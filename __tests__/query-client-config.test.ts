@@ -94,7 +94,7 @@ describe("createAgentServerQueryClient", () => {
     const toastSpy = vi.spyOn(ToastHandlers, "displayErrorToast");
     const backend = {
       id: "cloud-expired",
-      name: "EXELYN-1P Cloud",
+      name: "EXELYN AI Cloud",
       host: "https://app.all-hands.dev",
       apiKey: "expired-token",
       kind: "cloud",

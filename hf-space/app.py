@@ -1,4 +1,4 @@
-"""EXELYN-1P — Hugging Face Space runtime.
+"""EXELYN AI — Hugging Face Space runtime.
 
 The Space is the always-on home of the agent server that the Vercel-hosted
 canvas talks to. It exposes:
@@ -38,7 +38,7 @@ HOP_BY_HOP = {
     "upgrade",
 }
 
-app = FastAPI(title="EXELYN-1P Space", docs_url=None, redoc_url=None)
+app = FastAPI(title="EXELYN AI Space", docs_url=None, redoc_url=None)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS or ["*"],
@@ -148,10 +148,10 @@ async def http_proxy(path: str, request: Request) -> Response:
 
 
 def _status_page() -> gr.Blocks:
-    with gr.Blocks(title="EXELYN-1P") as demo:
+    with gr.Blocks(title="EXELYN AI") as demo:
         gr.Markdown(
             """
-# EXELYN-1P — Space runtime
+# EXELYN AI — Space runtime
 
 This Space hosts the agent server behind the EXELYN canvas.
 

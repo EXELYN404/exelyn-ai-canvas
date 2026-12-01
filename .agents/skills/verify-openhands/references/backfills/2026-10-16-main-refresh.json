@@ -25,7 +25,7 @@
   "baseline_advanced_by_backfill": false,
   "historical_snapshot": "2026-10-12-open-bugs.json",
   "inventory_snapshots": {
-    "EXELYN-1P/EXELYN-1P": {
+    "EXELYN-1P/EXELYN AI": {
       "captured_at": "2026-10-15T23:27:24.888074+00:00",
       "count": 211
     },
@@ -39,7 +39,7 @@
     }
   },
   "counts": {
-    "EXELYN-1P/EXELYN-1P": {
+    "EXELYN-1P/EXELYN AI": {
       "open_bugs": 211,
       "mapped": 177,
       "not-reproduced": 11,
@@ -117,7 +117,7 @@
   "verification_scope": "Current source/pinned-consumer reconciliation plus the explicitly recorded live checks. Historical notes keep their original dates; no whole-map live audit or baseline/fix proof is claimed. No real model credentials or paid inference.",
   "issues": [
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18480,
       "title": "[Bug]: Repository picker shows only one Azure DevOps organization's repositories",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18480",
@@ -143,7 +143,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18461,
       "title": "[Bug]: Switching an automation schedule to Custom drops the chosen preset (always 0 9 * * *)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18461",
@@ -183,7 +183,7 @@
       "verification_detail": "verified-current-failure"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18445,
       "title": "[Bug]: Completed conversation opens with empty history on cloud \u2014 silent empty-page fallback on events/search",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18445",
@@ -210,7 +210,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18434,
       "title": "[Bug]: DigitalOcean sign-in always fails with \"session key required\" when the session key was typed on the API key screen (LAN bind, Docker)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18434",
@@ -233,7 +233,7 @@
       "verification_detail": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18432,
       "title": "[Bug]: The agent's secret request dialog is wider than a phone screen, cutting off its title, fields and Cancel",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18432",
@@ -254,14 +254,14 @@
         ".agents/skills/verify-openhands/references/feature-map/F14-secrets.md"
       ],
       "source_target": "b34ac59e691d16354c14291325d5bd44b37226c5",
-      "prerequisite": "A genuine request_secret client-tool invocation on a new EXELYN-1P conversation; needs an approved model turn unless another real client-tool trigger is provided.",
+      "prerequisite": "A genuine request_secret client-tool invocation on a new EXELYN AI conversation; needs an approved model turn unless another real client-tool trigger is provided.",
       "map_note_status": "already-linked-main",
       "current_map_refs": [],
       "map_note_present": false,
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18421,
       "title": "[Bug]: Chat attachment upload fails with 422 \"path must be inside the conversation workspace\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18421",
@@ -283,7 +283,7 @@
       ],
       "issue_state": "open",
       "fresh_live_outcome": {
-        "repository": "EXELYN-1P/EXELYN-1P",
+        "repository": "EXELYN-1P/EXELYN AI",
         "number": 18421,
         "result": "fail",
         "actual": "Actual Home New Worktree send posted attachment to original repository path and returned422 path must be inside conversation workspace; created runtime workspace is /tmp/conversation-worktrees/<id>/qa-surface-attachment. Same file sent inside that existing conversation uploaded to worktree path200. Only dummy refused-loopback profile used.",
@@ -388,7 +388,7 @@
       "verification_status": "reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18418,
       "title": "[Bug]: Creating a conversation always fails: the sandbox agent cannot find the plugin schema.",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18418",
@@ -414,7 +414,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18390,
       "title": "[Bug]: Activating a newly added backend from a conversation page sometimes asks it for the old backend's conversation id",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18390",
@@ -438,7 +438,7 @@
       "verification_detail": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18362,
       "title": "[Bug]: Fail Canvas startup when the automation backend exits before readiness",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18362",
@@ -461,7 +461,7 @@
       "verification_detail": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18341,
       "title": "Automation Edit shows starter Python instead of the saved custom automation bundle",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18341",
@@ -486,7 +486,7 @@
       "verification_detail": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18324,
       "title": "Use readable theme focus and valid legacy scrim opacity",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18324",
@@ -510,13 +510,13 @@
       "secondary_consumer": "Public exported legacy SettingsNavigation \u2192 SettingsMobileDrawer; current route uses SettingsMobileHub. Compiled-CSS/build contract, not current phone navigation.",
       "verification_status": "resolved-after-snapshot",
       "prerequisite": "At the original b34ac59 snapshot, backend tabs/guidance use outline-blue-300. F25 retains Oct13 focus evidence. F09 secondary consumer is the exported legacy SettingsNavigation/SettingsMobileDrawer build path; the current route uses SettingsMobileHub, so that consumer needs compiled-CSS/export evidence rather than a claimed live phone route.",
-      "post_snapshot_update": "EXELYN-1P/EXELYN-1P#18324 closure is recorded separately; original open snapshot state preserved.",
+      "post_snapshot_update": "EXELYN-1P/EXELYN AI#18324 closure is recorded separately; original open snapshot state preserved.",
       "post_snapshot_issue_state": "closed",
       "post_snapshot_disposition": "Resolved in later main; obsolete issue note removed from the current map.",
       "post_snapshot_closed_at": "2026-10-16T04:12:07Z"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18302,
       "title": "[Bug]: Onboarding's LLM step overwrites an existing LLM profile that has the model-derived name",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18302",
@@ -544,7 +544,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18301,
       "title": "[Bug]: Preserve Automation KV encryption across session-key rotation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18301",
@@ -576,7 +576,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18299,
       "title": "[Bug]: migration 029 errors with `duplicate column name: consecutive_auth_failures` on SQLite",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18299",
@@ -607,7 +607,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18287,
       "title": "[Bug]: Repeated cards for the same skill source when local and bundled skill names collide",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18287",
@@ -668,7 +668,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18234,
       "title": "[Bug]: Pinned automation card on Home hides the run's task summary when the run has a conversation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18234",
@@ -696,7 +696,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18233,
       "title": "[Bug]: Escape on the closed backend selector clears it: the backend name becomes a placeholder and the status dot disappears",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18233",
@@ -727,7 +727,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18210,
       "title": "[Bug]: Home shows dead automation link and manifest errors when automation interface is absent",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18210",
@@ -758,7 +758,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18204,
       "title": "[Bug]: Provider connection menu does not focus its first action",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18204",
@@ -858,7 +858,7 @@
       "verification_status": "reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18196,
       "title": "[Bug]: Canvas App trust confirmation lets keyboard focus activate background Update",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18196",
@@ -903,7 +903,7 @@
       "body_sha256": "a64eab8f9d1f214ead0613ad8ae90736f4ed048ad58afebac271b18793fe79eb"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18161,
       "title": "[Bug]: Slack MCP credential probe reports any failed tool call (e.g. \"fetch failed\") as \"Credential check failed\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18161",
@@ -958,7 +958,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18160,
       "title": "[Bug]: Recovery gate (stored backend answers 503) shows two generic \"An error occurred\" toasts from the free-models hydrator",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18160",
@@ -989,7 +989,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18155,
       "title": "[Bug]: Missing-runtime conversations shown as Archived but never hidden, chipped, or unarchivable",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18155",
@@ -1018,7 +1018,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18136,
       "title": "[Bug]: Connect Repo on a cloud conversation does not save the repository on the server",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18136",
@@ -1047,7 +1047,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18123,
       "title": "[Bug]: Mock-LLM cross-connect test: the sidebar cmd-click sometimes opens no tab, and the test hangs for 6 minutes (2 of 9 main runs)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18123",
@@ -1066,7 +1066,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18117,
       "title": "[Bug]: Inline thinking leaks into the agent chat bubble",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18117",
@@ -1095,7 +1095,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18108,
       "title": "[Bug]: Files tab shows \"No files in workspace\" on cloud when the agent writes outside /workspace/project",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18108",
@@ -1124,7 +1124,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18063,
       "title": "[Bug]: Composer \"More input actions\" Model submenu runs off the right and bottom edges at narrow widths (third profile and LLM Profiles link can't be clicked or tapped)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18063",
@@ -1153,7 +1153,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18062,
       "title": "[Bug]: Automations: a deleted automation stays on the dashboard, home page and detail page after Run now fails with \"Automation not found\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18062",
@@ -1185,7 +1185,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18029,
       "title": "[Bug]: Locked-to-cloud Agent Canvas shows 'No backend configured' after onboarding despite a healthy configured backend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18029",
@@ -1217,7 +1217,7 @@
       "prerequisite": "Affected locked-to-cloud deployment, authenticated Cloud session and stale-document/alternate-origin evidence are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17959,
       "title": "[Bug]: Automation templates: a search with no matches shows a blank page, and cards say \"1 MCPs to connect\" for optional integrations",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17959",
@@ -1250,7 +1250,7 @@
       "prerequisite": "See the issue-specific prerequisite in the linked Known issue note."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17953,
       "title": "[Bug]: Backends and Cloud sign-in: Escape closes the whole Manage backends stack, raw 404 toast on shared pages, stray about:blank pop-ups",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17953",
@@ -1283,7 +1283,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17949,
       "title": "[Bug]: Launcher: --allow-lan-session-key is ignored, the port-in-use error prints twice with a stack trace, and backend-only runtime_services lists a frontend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17949",
@@ -1316,7 +1316,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17948,
       "title": "[Bug]: Automation detail and edit: schedule edit silently dropped, wrong run label, slow not-found page, tarball saved as .tar",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17948",
@@ -1350,7 +1350,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17946,
       "title": "[Bug]: Launcher never creates TMUX_TMPDIR, so local Agent Canvas instances share one tmux server and reset each other's terminals",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17946",
@@ -1382,7 +1382,7 @@
       "prerequisite": "See the issue-specific prerequisite in the linked Known issue note."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17941,
       "title": "[Bug]: Skill and MCP card toggles can swallow the first click, and keep the new state after a failed save",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17941",
@@ -1434,7 +1434,7 @@
       "verification_status": "not-run"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17932,
       "title": "[Bug]: Settings save retries a 422 validation error three times before showing it",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17932",
@@ -1481,7 +1481,7 @@
       "verification_status": "not-run"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17927,
       "title": "[Bug]: A failed Save on Settings > Application discards the user's unsaved edits",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17927",
@@ -1534,7 +1534,7 @@
       "verification_status": "not-run"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17922,
       "title": "[Bug]: MCP library lists entries that cannot be installed on a local backend; their install dialog is empty and Install does nothing",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17922",
@@ -1594,7 +1594,7 @@
       "verification_status": "not-run"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17919,
       "title": "[Bug]: \"Delete all\" conversations deletes only the loaded first page and states a smaller count",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17919",
@@ -1623,7 +1623,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17899,
       "title": "[Bug]: Git user name and email from Settings > Application are never applied to agent commits",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17899",
@@ -1676,7 +1676,7 @@
       "verification_status": "not-run"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17898,
       "title": "[Bug]: VITE_DO_NOT_TRACK=1 still initializes PostHog and loads remote scripts from the telemetry host",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17898",
@@ -1821,7 +1821,7 @@
       "verification_status": "not-reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17872,
       "title": "[Bug]: Mock-LLM E2E Tests have failed on every main run since at least 2026-09-22 (five tests fail every run)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17872",
@@ -1839,7 +1839,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17871,
       "title": "[Bug]: live ACP e2e harness crashes: __EXTENSIONS_SKILLS_DIR__ is not defined in tests/e2e/live-acp/vite-node.config.mts",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17871",
@@ -1857,7 +1857,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17806,
       "title": "[Bug]: Changing LLM model without re-typing the API key wipes the stored key (auth errors on profile switch)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17806",
@@ -2139,7 +2139,7 @@
       "verification_detail": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17803,
       "title": "[Bug]: Editing provider-connection base_url does not take effect on next conversation (stale snapshot in settings.json)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17803",
@@ -2194,7 +2194,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17801,
       "title": "[Bug]: Adding or Editing an LLM does not always take you to the Basic tab",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17801",
@@ -2254,7 +2254,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17788,
       "title": "[Bug] Cloud attachment upload rejects valid runtime data when cached fields are empty strings",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17788",
@@ -2283,7 +2283,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17785,
       "title": "[Bug]: Windows Desktop v1.24.0 - Saving DeepSeek-v4-flash LLM config throws AttributeError: 'PromptTokensDetailsWrapper' object has no attribute 'cache_creation_tokens'",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17785",
@@ -2343,7 +2343,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17783,
       "title": "[Bug]: Canvas App install form throws on malformed percent escapes in tree URLs",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17783",
@@ -2375,7 +2375,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17774,
       "title": "[Bug]: Planner tab fails with \"Conversation file path must stay inside the workspace\" on Windows local backend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17774",
@@ -2408,7 +2408,7 @@
       "prerequisite": "Native Windows local Agent Server and drive-letter workspace fixtures are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17773,
       "title": "[Bug]:  Files tab always shows \"No files in workspace\" on Windows local backend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17773",
@@ -2437,7 +2437,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17763,
       "title": "[Bug]: Self-hosted LOCAL_BACKEND_API_KEY is not exported to OH_SESSION_API_KEYS_0 in entrypoint.sh, causing agent-server auth bypass",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17763",
@@ -2469,7 +2469,7 @@
       "prerequisite": "An owned Docker container/daemon is unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17710,
       "title": "[Bug]: Secret edit/deletion leads to duplicate secret being created and none being deleted",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17710",
@@ -2531,7 +2531,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17706,
       "title": "[Bug]: Canvas conversations on openhands/claude-* fail with 400 on prompt_cache_key (uvx resolves litellm>=1.99)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17706",
@@ -2591,7 +2591,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17704,
       "title": "[Bug]: A non-ASCII file name in a script bundle shows garbled (caf\u00e9.py as caf\u00c3\u00a9.py) and loses its Entrypoint badge",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17704",
@@ -2622,7 +2622,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17657,
       "title": "fix(ci): repair release ready workflow startup failures",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17657",
@@ -2640,7 +2640,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17623,
       "title": "[Feature]: Helm chart should not automount the ServiceAccount token in the agent pod by default",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17623",
@@ -2672,7 +2672,7 @@
       "prerequisite": "Helm and a disposable Kubernetes cluster are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17622,
       "title": "[Bug]: Node.js version in README/SELF_HOSTING docs (22.12.x) contradicts engines.node >=24 and CI (24.15)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17622",
@@ -2690,7 +2690,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17621,
       "title": "[Bug]: Compact context always fails after exactly 60s \u2014 client-side timeout aborts a condensation the server then completes",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17621",
@@ -2719,7 +2719,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17620,
       "title": "[Bug]: Fresh-clone npm run typecheck fails with TS2307 for #/i18n/declaration (make-i18n not chained)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17620",
@@ -2737,7 +2737,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17619,
       "title": "[Bug]: WebSocket reconnect resubscribes from a stale `after_timestamp`, replaying the whole session",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17619",
@@ -2827,7 +2827,7 @@
       "verification_status": "not-reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17577,
       "title": "[Bug]: Basic LLM form cannot use a model the provider catalog does not list (ready-for-dev companion to #17233)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17577",
@@ -2886,7 +2886,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17567,
       "title": "[Bug]: Switching from expanded Git diff to Planner raises a Monaco disposed-model exception",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17567",
@@ -2915,7 +2915,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17566,
       "title": "[Bug]: Terminal tab loses command history after page reload while chat retains it",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17566",
@@ -2946,7 +2946,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17564,
       "title": "[Bug]: Mobile automation dashboard actions squeeze the heading to about 52px",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17564",
@@ -3001,7 +3001,7 @@
       "body_sha256": "dcd13cc95622a8c02bbb65a834abff54daf77e109212786d190d1805278e5f9a"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17563,
       "title": "[Bug]: Mobile automation edit dialog clips its header and footer",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17563",
@@ -3055,7 +3055,7 @@
       "body_sha256": "714eda6cff64eafc8081cc0261ba8d904c51ddacddea45caba82a27da887097e"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17559,
       "title": "[Bug]: History pagination can show both an action and its observation (ready-for-dev companion to #16947)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17559",
@@ -3084,7 +3084,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17546,
       "title": "[Bug]: detect ports automatically instead of always using 3001",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17546",
@@ -3115,7 +3115,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17520,
       "title": "[Bug]: Deleting the title LLM profile leaves a stale row when settings cleanup fails",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17520",
@@ -3174,7 +3174,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17508,
       "title": "Agent Canvas update banner keeps showing 1.19.0 after npm install -g @openhands/agent-canvas@latest (installed package is 1.20.0)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17508",
@@ -3203,7 +3203,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17497,
       "title": "[Bug]: Corrupted conversation data breaks the entire conversation history list instead of handling individual broken conversations",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17497",
@@ -3232,7 +3232,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17494,
       "title": "[Bug]: Transcript export leaks raw i18n template for ACP tool calls without a title",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17494",
@@ -3261,7 +3261,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17492,
       "title": "Failed browser, glob, grep, and file editor tool calls render as successful in chat",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17492",
@@ -3290,7 +3290,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17490,
       "title": "Terminal commands that fail with an ordinary non-zero exit render as successful in chat",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17490",
@@ -3319,7 +3319,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17476,
       "title": "Planning socket stats overwrite the main conversation's context meter",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17476",
@@ -3348,7 +3348,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17471,
       "title": "[Bug]: Chat attachment picker silently ignores re-picking the same file after removing it",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17471",
@@ -3389,7 +3389,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17470,
       "title": "Agent server crashes with SIGILL on Apple Silicon under Colima (OpenSSL ARM capability misdetection)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17470",
@@ -3421,7 +3421,7 @@
       "prerequisite": "Affected Apple Silicon Colima ARM container environment and Docker daemon are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17436,
       "title": "Prompt-preset automations created on agent-canvas 1.17.0 fail every run with 500 on /api/conversations/{id}/events (preset template finish-tool wiring vs. pinned agent-server 1.46.0)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17436",
@@ -3453,7 +3453,7 @@
       "prerequisite": "A real LLM key and the reported legacy release/template pair are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17429,
       "title": "[Bug]: 500 error with /btw",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17429",
@@ -3482,7 +3482,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17426,
       "title": "[Bug]: Nit: agent profile says \"set as active\" instead of \"set as default\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17426",
@@ -3545,7 +3545,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17391,
       "title": "[Bug]: ChatGPT Business Subscriptions",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17391",
@@ -3605,7 +3605,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17390,
       "title": "HELP: CLOUD",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17390",
@@ -3637,7 +3637,7 @@
       "prerequisite": "Affected authenticated Cloud account/session and token-provisioning reproduction are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17386,
       "title": "[Bug]: Workspace grouping disappears across browsers or after clearing site data",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17386",
@@ -3677,7 +3677,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17384,
       "title": "[Bug]: File-based subagents use encrypted provider API key without decrypting it",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17384",
@@ -3709,7 +3709,7 @@
       "prerequisite": "A real encrypted provider connection/profile, reviewed file-based worker fixture and authorized model key are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17383,
       "title": "[Bug]: Browser tooling fails due to incompatible MCP dependency version",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17383",
@@ -3741,7 +3741,7 @@
       "prerequisite": "Actual pinned runtime browser-use 0.11.13/mcp 1.30.0/fastmcp 3.4.8 BrowserToolExecutor constructs. The report\u2019s supported Canvas/global browser operation still needs a genuine browser-enabled agent launch and authorized LLM to issue a browser_* operation; a constructor probe alone does not establish that user flow."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17371,
       "title": "[Bug]: rotated session key isn't reconciled into openhands-backends \u2192 silent permanent 401 loop",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17371",
@@ -3773,7 +3773,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17271,
       "title": "[Bug]: New chat retains context/state from the previous conversation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17271",
@@ -3802,7 +3802,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17263,
       "title": "[Bug]: Context meter stays pinned after a successful compaction once the condenser has its own usage entry",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17263",
@@ -3831,7 +3831,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17261,
       "title": "[Bug]: Cannot add LLM profile with advanced settings",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17261",
@@ -3891,7 +3891,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17257,
       "title": "useStartTasks returns a hardcoded empty array \u2014 in-progress start-task cards have not rendered since #278",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17257",
@@ -3920,7 +3920,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17239,
       "title": "[Bug]: model picker and LLM-profile picker clipped at top of viewport",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17239",
@@ -3949,7 +3949,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17233,
       "title": "[Bug]: Openrouter custom model support",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17233",
@@ -4008,9 +4008,9 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17213,
-      "title": "Rootless Podman without subuid/subgid cannot build EXELYN-1P runtime image",
+      "title": "Rootless Podman without subuid/subgid cannot build EXELYN AI runtime image",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17213",
       "issue_state_at_snapshot": "open",
       "ready_for_dev_at_snapshot": false,
@@ -4022,12 +4022,12 @@
         "outcome": "out-of-scope"
       },
       "feature_ids": [],
-      "reason": "The report is EXELYN-1P 0.54.0 runtime-image construction through ToolShield/rootless Podman, including its legacy runtime Docker template; those runtime-builder paths and UI are absent from this Agent Canvas frontend/Agent Server launcher checkout.",
+      "reason": "The report is EXELYN AI 0.54.0 runtime-image construction through ToolShield/rootless Podman, including its legacy runtime Docker template; those runtime-builder paths and UI are absent from this Agent Canvas frontend/Agent Server launcher checkout.",
       "basis": "retained-scope-review",
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17198,
       "title": "[Bug]: Agent can't access terminal / file system properly: [Command finished execution with no output]",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17198",
@@ -4059,7 +4059,7 @@
       "prerequisite": "Affected Windows desktop installation, project definitions and a deterministic failing command fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17195,
       "title": "[Bug]: Unable to use 9Router as a custom LLM connection proxying Ollama",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17195",
@@ -4119,7 +4119,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17163,
       "title": "[Bug] [Website]: Access denied to model in Cloud (online) - Free account",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17163",
@@ -4151,7 +4151,7 @@
       "prerequisite": "Affected Free Cloud account, model entitlements and organization history are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17162,
       "title": "[Bug]: /launch trust prompt shows an attacker-controlled source as a GitHub repo coordinate",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17162",
@@ -4205,7 +4205,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17161,
       "title": "[Bug]: markdown sanitizer lets untrusted content set rel=\"opener\" and any target on links",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17161",
@@ -4234,7 +4234,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17148,
       "title": "test-and-build (windows) reports green while lint, typecheck and the test suite are gated off",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17148",
@@ -4252,7 +4252,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17135,
       "title": "Agent Canvas subscription profile editor falls back model and preflight skips subscription auth",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17135",
@@ -4306,7 +4306,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17128,
       "title": "[Bug]: automation menu is cut off and some options are unreachable",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17128",
@@ -4362,7 +4362,7 @@
       "body_sha256": "b4ec1cefee549ee4f87a9cd0e983ac7de40bcef02af532f190917be010efedd0"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17121,
       "title": "[Bug]: Live run phases never render against automation 1.9.0+ (current_phase)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17121",
@@ -4395,7 +4395,7 @@
       "prerequisite": "See the issue-specific prerequisite in the linked Known issue note."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17112,
       "title": "[Bug]: Electron windows can navigate off the loopback app (main window, redirects, nested popups)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17112",
@@ -4428,7 +4428,7 @@
       "prerequisite": "A runnable owned Electron shell and repeatable popup/redirect fixtures are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17108,
       "title": "[Bug]: The repository picker lists a search result for input the user has already cleared",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17108",
@@ -4457,7 +4457,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17094,
       "title": "docs: stale openhands-dev persistence paths in DEVELOPMENT.md",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17094",
@@ -4475,7 +4475,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17092,
       "title": "docs: stale session-api-key.txt path in AGENTS.md and helm NOTES",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17092",
@@ -4493,7 +4493,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17069,
       "title": "[Bug]: .env.sample comments disagree with local launchers",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17069",
@@ -4511,7 +4511,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17061,
       "title": "[Bug]: Renaming a conversation to whitespace only saves an empty title",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17061",
@@ -4550,7 +4550,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17051,
       "title": "[Bug]: Codex work in chat but not in the issue",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17051",
@@ -4614,7 +4614,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17026,
       "title": "agent-canvas: final-reply thinking block missing for text-only turns (reasoning_content not read for MessageEvents)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17026",
@@ -4643,7 +4643,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16995,
       "title": "[Bug]: Pin as Home is missing from Canvas Extension pages",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16995",
@@ -4674,7 +4674,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16988,
       "title": "[Bug]: mock-LLM E2E reports success when the global timeout cut the run short",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16988",
@@ -4692,7 +4692,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16977,
       "title": "[Bug]: DoneMarkerReporter counts retry attempts as tests, so one flaky retry ends the mock-LLM Docker E2E run early and fails it",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16977",
@@ -4710,7 +4710,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16954,
       "title": "[Bug]: Scope MCP server health by backend and connection revision",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16954",
@@ -4770,7 +4770,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16951,
       "title": "[Bug]: Centralize effective configuration for the next Home conversation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16951",
@@ -4805,7 +4805,7 @@
       "prerequisite": "Current source still gates a named agent on its pinned LLM while launch follows the pill. The older payload fallback symptom is superseded: per-launch LLM override preserves named profile identity/settings, as the fresh F13 check confirms. Map keeps only the unresolved readiness mismatch and the current launch contract. No new credential-presence mismatch trial is claimed."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16950,
       "title": "[Bug]: Scope Home launch targets and recent repositories by backend and organization",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16950",
@@ -4834,7 +4834,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16949,
       "title": "[Bug]: Keep Files and Changes views source-driven after refresh",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16949",
@@ -4863,7 +4863,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16948,
       "title": "[Bug]: Preserve unsaved SDK settings edits across background refetches",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16948",
@@ -4915,7 +4915,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16947,
       "title": "[Bug]: Make UI event projection order-independent across history pages",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16947",
@@ -4944,7 +4944,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16927,
       "title": "[Bug]: Launcher stays alive after a required service dies with EADDRINUSE",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16927",
@@ -4975,7 +4975,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16905,
       "title": "[Bug]: Claude Code via ACP can't see built-in skills",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16905",
@@ -5039,7 +5039,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16893,
       "title": "[Bug]: Skills list is reused after switching registered backends",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16893",
@@ -5095,7 +5095,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16877,
       "title": "[Bug]: Untitled terminal-status conversations fast-poll every 3 seconds indefinitely \u2014 no give-up for autotitle that never lands",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16877",
@@ -5124,7 +5124,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16876,
       "title": "[Bug]: Planning-agent history flag stays true forever when sub-conversations fetch fails \u2014 infinite chat loading skeleton",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16876",
@@ -5153,7 +5153,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16874,
       "title": "[Bug]: Failed cloud sandbox resume is never retried \u2014 one-shot ref guard is claimed before the await and cleared on no path",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16874",
@@ -5185,7 +5185,7 @@
       "prerequisite": "An authenticated Cloud account, paused sandbox and controlled single-request failure are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16872,
       "title": "[Bug]: Electron main process opens arbitrary URI schemes via shell.openExternal without a protocol allowlist",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16872",
@@ -5217,7 +5217,7 @@
       "prerequisite": "A runnable owned Electron shell and inert OAuth authorization URI fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16871,
       "title": "[Bug]: Reverse tabnabbing in conversation card's VS Code action \u2014 window.open without noopener plus scheme-agnostic URL transformer",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16871",
@@ -5256,7 +5256,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16851,
       "title": "[Bug]: wrong model is displayed when loading existing conversation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16851",
@@ -5285,7 +5285,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16844,
       "title": "[Bug]: Workspace lists are reused after switching registered backends",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16844",
@@ -5314,7 +5314,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16842,
       "title": "[Bug]: A late close from a replaced WebSocket marks the active connection disconnected",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16842",
@@ -5343,7 +5343,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16839,
       "title": "[Bug]: Proxy timeout listeners accumulate on keep-alive connections",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16839",
@@ -5374,7 +5374,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16835,
       "title": "[Bug]: Agent Canvas sidebar shows \"Cache Hit: 0\" while backend correctly records nonzero cache_read_tokens",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16835",
@@ -5403,7 +5403,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16802,
       "title": "[Bug]: Codeblocks in markdown \"rich\" render are ugly",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16802",
@@ -5442,7 +5442,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16801,
       "title": "[Bug]: Agent starts by looking in workspace, even when started with \"no workspace\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16801",
@@ -5471,7 +5471,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16774,
       "title": "[Bug]: Mac Installer Produces Damaged Binary",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16774",
@@ -5504,7 +5504,7 @@
       "prerequisite": "The reported signed/notarized/quarantined macOS release DMG and an owned installation fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16752,
       "title": "[Bug]: Idle conversations show up the same as actively working conversations",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16752",
@@ -5544,7 +5544,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16750,
       "title": "[Bug]: Conversation list does not load while automation is running",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16750",
@@ -5573,7 +5573,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16735,
       "title": "[Bug]: Plugin launch payload corrupts Unicode parameter values",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16735",
@@ -5627,7 +5627,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16727,
       "title": "[Bug]: Conversation corrupted after VM restart: \"Missing event file\"",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16727",
@@ -5656,7 +5656,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16726,
       "title": "[Bug]: Missing BaseUrl for adding LLM Profile for Azure provider",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16726",
@@ -5715,7 +5715,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16724,
       "title": "[Bug]: vercel-install.sh overwrites its first insteadOf rule, so the ssh:// rewrite never applies",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16724",
@@ -5733,7 +5733,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16720,
       "title": "[Bug]: Agent commands should run with lower priority (higher number)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16720",
@@ -5765,7 +5765,7 @@
       "prerequisite": "A bounded reproducible CPU-heavy workload, affected resource envelope and model key are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16719,
       "title": "[Bug]: Agent status always says \"thinking\" even when nothing is happening",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16719",
@@ -5794,7 +5794,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16716,
       "title": "[Bug]: Diff view is regularly out of sync",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16716",
@@ -5823,7 +5823,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16690,
       "title": "Agent Canvas EXTREMELY slow and unusable >3 conversations and ECONN REFUSED error",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16690",
@@ -5856,7 +5856,7 @@
       "prerequisite": "Affected Windows-host Docker setup and persisted conversation/workload fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16689,
       "title": "[Bug]: When `workspace/` paths throw a 401, call the workspace-session endpoint",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16689",
@@ -5885,7 +5885,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16686,
       "title": "[Bug]: LLM errors not propagated to the frontend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16686",
@@ -5914,7 +5914,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16611,
       "title": "Plugin-preset automations fail with 500 on agent-server conversation/events path (prompt presets work)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16611",
@@ -5946,7 +5946,7 @@
       "prerequisite": "Authenticated Cloud account, model key and reviewed no-op plugin fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16601,
       "title": "[Bug]: Analytics consent reappears sporadically",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16601",
@@ -5975,7 +5975,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16583,
       "title": "[Bug]: Readiness and PR-description checks count fenced example text as real content",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16583",
@@ -5993,7 +5993,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16582,
       "title": "use-handle-ws-events: send missing from useEffect deps \u2014 stale WebSocket closure after reconnect silently drops AgentState.PAUSED message",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16582",
@@ -6022,7 +6022,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16581,
       "title": "use-terminal: persistentLastCommandIndex is a module-level singleton \u2014 concurrent Terminal instances share one counter, second terminal renders no commands",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16581",
@@ -6054,7 +6054,7 @@
       "prerequisite": "A supported host fixture with simultaneous independent Terminal consumers and real command histories is unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16578,
       "title": "[Bug]:  litellm.APIConnectionError: No module named 'boto3'",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16578",
@@ -6274,7 +6274,7 @@
       "verification_status": "not-reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16551,
       "title": "[Bug]: [Windows] Browser tool prioritizes system Chrome over bundled Playwright Chromium, causing silent CDP hang in headless mode",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16551",
@@ -6306,7 +6306,7 @@
       "prerequisite": "Native Windows with both system Chrome and Playwright Chromium plus a model key is unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16530,
       "title": "IMP: Security issue is disclosed but still not fixed",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16530",
@@ -6325,7 +6325,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16526,
       "title": "403 error when selecting an agent in the onboarding agent selection modal",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16526",
@@ -6354,7 +6354,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16511,
       "title": "[Bug]: Docker quickstart fails: bind-mount permission error kills agent-server and automation silently",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16511",
@@ -6386,7 +6386,7 @@
       "prerequisite": "An owned Docker daemon/image and disposable mount ownership fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16506,
       "title": "[Bug]: Flaky CI failure \u2014 ReferenceError: ProgressEvent is not defined",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16506",
@@ -6404,7 +6404,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16492,
       "title": "Backend API keys live in origin-readable localStorage \u2014 any same-origin script can read all of them",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16492",
@@ -6436,7 +6436,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16455,
       "title": "[Bug]: Duplicate messages from the agent in 1.12.0",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16455",
@@ -6465,7 +6465,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16454,
       "title": "[Bug]: Diff list is showing duplicate entries",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16454",
@@ -6494,7 +6494,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16430,
       "title": "[Bug]: File upload does not have an indication of progress",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16430",
@@ -6523,7 +6523,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16399,
       "title": "[Bug]: Pinned conversations from later pages are removed after reload",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16399",
@@ -6563,7 +6563,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16383,
       "title": "Session API key passed as plaintext CLI arg to static-server.mjs (visible via ps/proc)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16383",
@@ -6594,7 +6594,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16374,
       "title": "RemoteSandboxService: extend dedicated read-session fix to remaining read paths (follow-up to #14769, finding #1)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16374",
@@ -6620,7 +6620,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16360,
       "title": "Agent status text overflows vertically on mobile",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16360",
@@ -6646,7 +6646,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16356,
       "title": "Conversation LLM config is frozen at creation time \u2014 resuming after API key rotation fails permanently with LLMAuthenticationError",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16356",
@@ -6675,7 +6675,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16341,
       "title": "[Bug]: Code-explorer subagent frequently errors",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16341",
@@ -6704,7 +6704,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16339,
       "title": "[Bug] Agent not informed of file location for files uploaded via canvas in cloud",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16339",
@@ -6733,7 +6733,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16331,
       "title": "[Bug]: file preview panel stops working during streaming",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16331",
@@ -6762,7 +6762,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16300,
       "title": "[Bug]: litellm build fails with rustc version mismatch on macOS/Linux",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16300",
@@ -6794,7 +6794,7 @@
       "prerequisite": "An uncached isolated reproduction of the reported LiteLLM/Rust dependency toolchain is unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16298,
       "title": "[Bug]: slack-monitor skill is not available in 1.9.0",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16298",
@@ -6851,7 +6851,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16297,
       "title": "[Bug]: Default \"Local\" backend name is confusing when on a VM",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16297",
@@ -6882,7 +6882,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16296,
       "title": "[Bug]: Hide claude code config fields if connected",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16296",
@@ -6946,7 +6946,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16277,
       "title": "Automate tab crashes on catalog entry with missing `requires` (guard getIntegrationIds)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16277",
@@ -6978,7 +6978,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16263,
       "title": "Fix LLM selector reverting to 'Select a model' for failed conversations",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16263",
@@ -7018,7 +7018,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16257,
       "title": "dev launch scripts install signal handlers as import-time side effects",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16257",
@@ -7037,7 +7037,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16226,
       "title": "[Bug]: FIXED frontend port results in port conflict",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16226",
@@ -7068,7 +7068,7 @@
       "verification_detail": "historical-only-no-current-replay"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16217,
       "title": "[Bug]: npm run dev can launch Uvicorn outside the automation environment",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16217",
@@ -7129,7 +7129,7 @@
       "body_sha256": "427b257cfce37d202f6ba57e94677467081f4ad4c6d39c1df89b348291e3719b"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16210,
       "title": "[Cloud Backends] Plugins not available when starting a new conversation",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16210",
@@ -7158,7 +7158,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16208,
       "title": "[Bug]: Agent Canvas 1.7.2: POST /api/conversations returns 500 on Fedora Rawhide (Python 3.14, local npm install)",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16208",
@@ -7190,7 +7190,7 @@
       "prerequisite": "Fedora Rawhide/Python 3.14.6 environment, reported SDK/runtime and model key are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16161,
       "title": "CI stability audit: unpinned/floating dependencies that can flip CI from green to red",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16161",
@@ -7208,7 +7208,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16155,
       "title": "[Bug]: \"Run now\" button renders incorrectly when the automation title is long",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16155",
@@ -7262,7 +7262,7 @@
       "body_sha256": "c05aef06ef313ae4e9972405c661db2017e49e3a5e5045dac93832d9cd07dfe2"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15946,
       "title": "Show conversations hidden by active/stale agent-server leases",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15946",
@@ -7291,7 +7291,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15833,
       "title": "[Bug]: Missing text chat when Create Automation button is clicked in modal",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15833",
@@ -7345,7 +7345,7 @@
       "body_sha256": "19661c775c488c4fdc32a067a2916ce5499d43376bfb0449afe4c114da429c77"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15822,
       "title": "Bug: Cloud-proxy calls continue after switching to local backend",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15822",
@@ -7379,7 +7379,7 @@
       "prerequisite": "A real registered authenticated Cloud backend/account/organization is unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15813,
       "title": "[Bug]: Condenser Max Number of Events indicator can go under 0",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15813",
@@ -7431,7 +7431,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15811,
       "title": "[Bug]: Verification Settings Base/Advanced are the same",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15811",
@@ -7484,7 +7484,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15782,
       "title": "[Bug]: Prompt disappears when a conversation is stopped",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15782",
@@ -7513,7 +7513,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15778,
       "title": "LLM config accepts invalid data.",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15778",
@@ -7572,7 +7572,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15701,
       "title": "[Bug]: Creating Conversation toast stuck visible",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15701",
@@ -7601,7 +7601,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15694,
       "title": "Bug: Enable/disable skills toggle resets to enabled state unexpectedly",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15694",
@@ -7752,7 +7752,7 @@
       "verification_status": "not-reproduced"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15692,
       "title": "[Bug]: Diff still shows after agent has committed and pushed",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15692",
@@ -7781,7 +7781,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15676,
       "title": "[Bug]: Refreshing stale Cloud conversation on Vercel fails",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15676",
@@ -7813,7 +7813,7 @@
       "prerequisite": "Affected Vercel Cloud session, aged sandbox and exact error/deployment revision are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15662,
       "title": "[Bug]: Cannot select existing conversation from collapsed side nav bar",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15662",
@@ -7843,7 +7843,7 @@
         "browser click testid=sidebar-collapse-toggle",
         "browser snapshot => Search commands, New Chat, Customize, Automate, Settings, Manage Backends; no conversation chooser.",
         "browser count testid=conversation-panel => 0.",
-        "Restore: browser hover role=link[name=\"EXELYN-1P Logo\"], then click testid=sidebar-collapse-toggle."
+        "Restore: browser hover role=link[name=\"EXELYN AI Logo\"], then click testid=sidebar-collapse-toggle."
       ],
       "reviewed_at": "2026-10-16",
       "issue_state": "open",
@@ -7853,7 +7853,7 @@
       "verification_status": "historical-reproduction"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15626,
       "title": "[Bug]: Conversation can fail with LiteLLM auth error when database server at 127.0.0.1:5432 is unreachable",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15626",
@@ -7882,7 +7882,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15606,
       "title": "[Bug]: When re-loading ACP conversations, messages disappear or move",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15606",
@@ -7911,7 +7911,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15599,
       "title": "Agent creates redundant refs when working with PRs instead of using the PR source branch",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15599",
@@ -7937,7 +7937,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15567,
       "title": "Workspace file preview returns 401 Unauthorized on non-HTTPS non-loopback hosts",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15567",
@@ -7966,7 +7966,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15543,
       "title": "[Bug]: Bad parsing for branch retrieval",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15543",
@@ -7995,7 +7995,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15527,
       "title": "[Bug]: Canvas briefly shows \"disconnected\" when coming back to an idle tab",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15527",
@@ -8024,7 +8024,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15519,
       "title": "[Bug]: \"files\" tab in Files side panel throws 401 Unauthorized",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15519",
@@ -8053,7 +8053,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15509,
       "title": "[Bug]: Automation fails on Windows local-mode: \"Path must be absolute\" during tarball upload",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15509",
@@ -8085,7 +8085,7 @@
       "prerequisite": "Native Windows stack and controlled event/webhook delivery fixture are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15501,
       "title": "[Bug]: allow-scripts inside iframe",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15501",
@@ -8114,7 +8114,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15495,
       "title": "[Bug]: Bedrock documentation is lacking",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15495",
@@ -8143,7 +8143,7 @@
       "verification_status": "out-of-scope"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15465,
       "title": "[Bug]: Event based Automation doesn't seem to work",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15465",
@@ -8176,7 +8176,7 @@
       "prerequisite": "Externally reachable responder, authorized webhook/release repository and controlled real event delivery are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15458,
       "title": "[Bug]: Customize > Skills is showing agent.md files inside of conversation worktrees from automation-runs",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15458",
@@ -8234,7 +8234,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15434,
       "title": "Embedded VS Code button unreachable in self-hosted mode \u2014 advertised URL uses page origin while the server binds a separate port, with no config to reconcile them",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15434",
@@ -8266,7 +8266,7 @@
       "prerequisite": "Affected non-localhost HTTPS reverse proxy deployment and functioning editor binary are unavailable."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15430,
       "title": "OAuth MCP callback fails in Docker: localhost redirect port not exposed",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15430",
@@ -8327,7 +8327,7 @@
       "verification_status": "blocked"
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15421,
       "title": "[Bug]: Configured MCP servers not being picked up by the agent",
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15421",
@@ -15775,7 +15775,7 @@
           "automation": "1.20.0"
         },
         "steps": [
-          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
           "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
           "Move only this run-owned skill into <run>/private/skills",
           "control-openhands browser goto /skills",
@@ -15833,7 +15833,7 @@
       "body_sha256": "90c89c378e08f9648c87e145b2a1b9c5afbed0ae0f0edf6b9a898bf0250e72fd",
       "run_id": "backfill-18334-settings-root",
       "steps": [
-        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
         "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
         "Move only this run-owned skill into <run>/private/skills",
         "control-openhands browser goto /skills",
@@ -16570,7 +16570,7 @@
           "automation": "1.20.0"
         },
         "steps": [
-          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
           "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
           "Move only this run-owned skill into <run>/private/skills",
           "control-openhands browser goto /skills",
@@ -16628,7 +16628,7 @@
       "body_sha256": "4e17b0ef2232e3ad3dd28f3ac414b8ee35d107a4fab3f5312283dc26f24e7f7e",
       "run_id": "backfill-18334-settings-root",
       "steps": [
-        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
         "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
         "Move only this run-owned skill into <run>/private/skills",
         "control-openhands browser goto /skills",
@@ -16901,7 +16901,7 @@
     {
       "repository": "EXELYN-1P/software-agent-sdk",
       "number": 4252,
-      "title": "[Bug]: New added Global Skills dont get loaded into EXELYN-1P (CLI install) and not available in WebUI",
+      "title": "[Bug]: New added Global Skills dont get loaded into EXELYN AI (CLI install) and not available in WebUI",
       "url": "https://github.com/EXELYN-1P/software-agent-sdk/issues/4252",
       "issue_state_at_snapshot": "open",
       "ready_for_dev_at_snapshot": false,
@@ -17024,7 +17024,7 @@
           "automation": "1.20.0"
         },
         "steps": [
-          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+          "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
           "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
           "Move only this run-owned skill into <run>/private/skills",
           "control-openhands browser goto /skills",
@@ -17082,7 +17082,7 @@
       "body_sha256": "21584678fb205b869949eadaf7c77fd318618a3843cc02daefadf4489b5e541c",
       "run_id": "backfill-18334-settings-root",
       "steps": [
-        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN-1P agent",
+        "Arrange QA_ROOT_BASE dummy profile with base_url127.0.0.1:1/v1; activate the seeded default EXELYN AI agent",
         "control-openhands fixture skill --name qa-root-legacy --trigger qa-root-legacy-ping",
         "Move only this run-owned skill into <run>/private/skills",
         "control-openhands browser goto /skills",
@@ -17431,7 +17431,7 @@
       "feature_ids": [],
       "map_file": null,
       "basis": "current-source",
-      "reason": "Current ACP composer offers ACP model choices and not an EXELYN-1P LLM-profile switcher; it cannot request the cross-agent-kind switch_profile described by the old1.4.0 report. Local EXELYN-1P profile switching now uses fresh switchLLM configs, while ACP remains a separate picker.",
+      "reason": "Current ACP composer offers ACP model choices and not an EXELYN AI LLM-profile switcher; it cannot request the cross-agent-kind switch_profile described by the old1.4.0 report. Local EXELYN AI profile switching now uses fresh switchLLM configs, while ACP remains a separate picker.",
       "source_refs": [
         "src/hooks/use-chat-input-model-state.ts",
         "src/components/features/chat/components/chat-input-actions.tsx:234",
@@ -17504,7 +17504,7 @@
   ],
   "closed_issue_reconciliation": [
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18303,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18303",
       "title": "[Bug]: \"Subscription models are not loaded yet.\" is shown untranslated",
@@ -17554,7 +17554,7 @@
       "current_map_disposition": "Resolved issue history removed; normal current expectations retained. Acceptance/source evidence remains in this dated report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17955,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17955",
       "title": "[Bug]: Add LLM Profile shows the agent's current LLM options (such as temperature) but saves the new profile without them",
@@ -17604,7 +17604,7 @@
       "current_map_disposition": "Resolved issue history removed; normal current expectations retained. Acceptance/source evidence remains in this dated report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17920,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17920",
       "title": "[Bug]: A rejected (Cancel) action leaves its event group spinning as \"k/N actions completed\" after the conversation is idle",
@@ -17630,7 +17630,7 @@
       ]
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17900,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17900",
       "title": "[Bug]: Settings switches are skipped by Tab and invisible to screen readers (SettingsSwitch renders <input hidden>)",
@@ -17692,7 +17692,7 @@
       ]
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17485,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17485",
       "title": "Git info probe on the shared bash-events socket can resolve with another client's command output",
@@ -17713,7 +17713,7 @@
       "verification_limit": "October12 evidence is historical, not a runtime verdict on SDK1.55.0/automation1.20.0."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17096,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17096",
       "title": "docs: DEVELOPMENT.md claims agent-server defaults to latest PyPI",
@@ -17733,7 +17733,7 @@
       "verification_limit": "No Canvas runtime fix is claimed for this repository/tooling-only or unsupported consumer report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16748,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16748",
       "title": "[Bug]: CI red on main while every test passes \u2014 a late mock XHR throws ProgressEvent ReferenceError",
@@ -17793,7 +17793,7 @@
       "verification_limit": "No Canvas runtime fix is claimed for this repository/tooling-only or unsupported consumer report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16580,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16580",
       "title": "use-drag-resize: touchmove/touchend listeners registered with capture:true but removed without it \u2014 permanent listener accumulation on mobile after each drag",
@@ -17819,7 +17819,7 @@
       ]
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16579,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16579",
       "title": "use-load-older-events: stale conversationId closure after await injects wrong conversation events and permanently disables load-older for new conversation",
@@ -17845,7 +17845,7 @@
       ]
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16429,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16429",
       "title": "fix: grant release-ready contents write permission",
@@ -17870,7 +17870,7 @@
       "verification_limit": "No Canvas runtime fix is claimed for this repository/tooling-only or unsupported consumer report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15433,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/15433",
       "title": "[Bug]: user messages can split streaming text",
@@ -18543,7 +18543,7 @@
       "repository": "EXELYN-1P/software-agent-sdk",
       "number": 4265,
       "url": "https://github.com/EXELYN-1P/software-agent-sdk/issues/4265",
-      "title": "EXELYN-1P Fork Audit - MEDIUM: Fork-delta maintenance risk \u2014 carried patches must survive upstream merges",
+      "title": "EXELYN AI Fork Audit - MEDIUM: Fork-delta maintenance risk \u2014 carried patches must survive upstream merges",
       "issue_state_at_snapshot": "closed",
       "state_reason": "completed",
       "closed_at": "2026-10-12T14:12:22Z",
@@ -18557,7 +18557,7 @@
       "repository": "EXELYN-1P/software-agent-sdk",
       "number": 4264,
       "url": "https://github.com/EXELYN-1P/software-agent-sdk/issues/4264",
-      "title": "EXELYN-1P Fork Audit - HIGH: Stale duplicate build/lib/ directories under vendor/ could be shipped",
+      "title": "EXELYN AI Fork Audit - HIGH: Stale duplicate build/lib/ directories under vendor/ could be shipped",
       "issue_state_at_snapshot": "closed",
       "state_reason": "completed",
       "closed_at": "2026-10-12T14:12:07Z",
@@ -18571,7 +18571,7 @@
       "repository": "EXELYN-1P/software-agent-sdk",
       "number": 4263,
       "url": "https://github.com/EXELYN-1P/software-agent-sdk/issues/4263",
-      "title": "EXELYN-1P Fork Audit - HIGH: get_litellm_model_info makes unvalidated httpx.get call at LLM init",
+      "title": "EXELYN AI Fork Audit - HIGH: get_litellm_model_info makes unvalidated httpx.get call at LLM init",
       "issue_state_at_snapshot": "closed",
       "state_reason": "completed",
       "closed_at": "2026-10-12T14:50:38Z",
@@ -18633,7 +18633,7 @@
       "prior_review_reason": "Existing Oct10 verified encryption-key re-export note is already historical successful behavior, not an active known failure. Keep its date until rechecked on1.20; original closure is automationPR563. Do not infer a new fix verdict from that old run."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18181,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18181",
       "title": "[Bug]: A failed MCP server save, toggle or delete shows two identical error toasts",
@@ -18682,7 +18682,7 @@
       "current_map_disposition": "Resolved issue history removed; normal current expectations retained. Acceptance/source evidence remains in this dated report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17958,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17958",
       "title": "[Bug]: Custom MCP server editor reports a malformed header as an environment-variable error",
@@ -18729,7 +18729,7 @@
       "current_map_disposition": "Resolved issue history removed; normal current expectations retained. Acceptance/source evidence remains in this dated report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17957,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/17957",
       "title": "[Bug]: Skill detail modal ignores Escape while its '+N' tag popover trigger has focus",
@@ -18772,7 +18772,7 @@
       "current_map_disposition": "Resolved issue history removed; normal current expectations retained. Acceptance/source evidence remains in this dated report."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18481,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/18481",
       "title": "[Bug]: Automation setup error pill is below 4.5:1 on Solarized Light (4.33:1) and DeepSea (4.48:1)",
@@ -18805,8 +18805,8 @@
       "state": "not-reproduced",
       "steps": [
         "Create a disposable setup draft named QA_18334_invalid_cron_contrast, prompt \"QA disposable draft. Do not run any tools.\", and Custom cron \"every day\". Save it; for an exact isolated fixture, PATCH /api/automation/v1/drafts/<id> with that draft via control-openhands api --write --data JSON. Validation must say Invalid cron expression and dispatchable=false.",
-        "Open /automations/setup?draftId=<id>. Via Settings \u2192 Application \u2192 Color Theme choose each of EXELYN-1P-DeepSea, EXELYN-1P-Neutral, EXELYN-1P-Neo, Light+, Solarized Light and return to the draft. Read computed foreground, pill background alpha and parent surface; composite 5% red(#fb2c36) over the surface and calculate WCAG contrast.",
-        "Screenshot each theme. Restore EXELYN-1P-Neutral; do not press Test or dispatch."
+        "Open /automations/setup?draftId=<id>. Via Settings \u2192 Application \u2192 Color Theme choose each of EXELYN AI-DeepSea, EXELYN AI-Neutral, EXELYN AI-Neo, Light+, Solarized Light and return to the draft. Read computed foreground, pill background alpha and parent surface; composite 5% red(#fb2c36) over the surface and calculate WCAG contrast.",
+        "Screenshot each theme. Restore EXELYN AI-Neutral; do not press Test or dispatch."
       ],
       "artifacts": [
         "evidence/F28.error-contrast/current-deepsea.png",
@@ -18823,7 +18823,7 @@
       "map_cleanup": "Resolved issue/history reference removed from the current feature map. Dated evidence remains in this backfill ledger; current expected behavior and distinct open issue prerequisites are retained."
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16559,
       "url": "https://github.com/EXELYN-1P/EXELYN-1P/issues/16559",
       "title": "Automation view takes ~30 seconds to load due to parallel run-history requests",
@@ -18851,7 +18851,7 @@
   ],
   "post_snapshot_updates": [
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18324,
       "title": "Use readable theme focus and valid legacy scrim opacity",
       "snapshot_issue_state": "open",
@@ -18903,7 +18903,7 @@
   "checks": [
     {
       "kind": "static-main-css",
-      "issue": "EXELYN-1P/EXELYN-1P#18324",
+      "issue": "EXELYN-1P/EXELYN AI#18324",
       "consumer": "legacy exported SettingsNavigation/SettingsMobileDrawer (F09 secondary; integrations owns canonical row)",
       "target": "b34ac59e691d16354c14291325d5bd44b37226c5",
       "source_refs": [
@@ -19179,7 +19179,7 @@
       }
     },
     {
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18421,
       "result": "fail",
       "actual": "Actual Home New Worktree send posted attachment to original repository path and returned422 path must be inside conversation workspace; created runtime workspace is /tmp/conversation-worktrees/<id>/qa-surface-attachment. Same file sent inside that existing conversation uploaded to worktree path200. Only dummy refused-loopback profile used.",
@@ -19255,7 +19255,7 @@
       "feature_ids": [
         "F10.create-prefill"
       ],
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17955,
       "result": "pass",
       "basis": "live-current-acceptance",
@@ -19291,7 +19291,7 @@
       "feature_ids": [
         "F11.row-menu-focus"
       ],
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18204,
       "result": "fail",
       "run": "/var/folders/15/pyrd6jhs3tnd259qd39xsplm0000gn/T/openhands-verify/backfill-18334-refresh",
@@ -19758,14 +19758,14 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17564,
       "feature_ids": [
         "F21.phone"
       ],
       "feature": "F21.phone",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#17564 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#17564 current replay",
       "expected": "Heading remains readable without horizontal page overflow.",
       "actual": "Heading 347\u00d728 and 277\u00d728; no page overflow.",
       "steps": [
@@ -19793,7 +19793,7 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17128,
       "feature_ids": [
         "F21.kebab-menu",
@@ -19801,7 +19801,7 @@
       ],
       "feature": "F21.kebab-menu",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#17128 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#17128 current replay",
       "expected": "Every final-row action stays reachable in the viewport.",
       "actual": "Phone menu x196..356,y510..746; desktop x1248..1408,y666..902. Delete stays inside each.",
       "steps": [
@@ -19829,7 +19829,7 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16155,
       "feature_ids": [
         "F21.list-row",
@@ -19837,7 +19837,7 @@
       ],
       "feature": "F21.list-row",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#16155 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#16155 current replay",
       "expected": "Long title leaves Run now compact and readable.",
       "actual": "Run now is icon-only 32\u00d732 px; no document overflow.",
       "steps": [
@@ -19863,7 +19863,7 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 15833,
       "feature_ids": [
         "F21.add-menu",
@@ -19871,7 +19871,7 @@
       ],
       "feature": "F21.add-menu",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#15833 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#15833 current replay",
       "expected": "Create opens a usable automation setup interface.",
       "actual": "New Automation form and assistance input visible.",
       "steps": [
@@ -19929,7 +19929,7 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 17563,
       "feature_ids": [
         "F23.phone",
@@ -19937,7 +19937,7 @@
       ],
       "feature": "F23.phone",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#17563 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#17563 current replay",
       "expected": "Current edit entry keeps header Save/Close and Name reachable at 390\u00d7844.",
       "actual": "Name/Save/Close all in viewport, dialog count 0, document overflow 0; inner schedule-control overflow is outside this old header-clipping check.",
       "steps": [
@@ -19963,14 +19963,14 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18196,
       "feature_ids": [
         "F20.enable-confirm"
       ],
       "feature": "F20.enable-confirm",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#18196 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#18196 current replay",
       "expected": "Trust confirmation contains keyboard focus and restores it to the opener.",
       "actual": "Focus remains in the dialog in both directions; Escape/Cancel restore disabled Enable switch.",
       "steps": [
@@ -19997,14 +19997,14 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18461,
       "feature_ids": [
         "F28.schedule-presets"
       ],
       "feature": "F28.schedule-presets",
       "result": "fail",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#18461 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#18461 current replay",
       "expected": "Custom preserves Weekly Monday 10:30 as 30 10 * * 1.",
       "actual": "Custom shows 0 9 * * *.",
       "steps": [
@@ -20029,20 +20029,20 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 18481,
       "feature_ids": [
         "F28.error-contrast"
       ],
       "feature": "F28.error-contrast",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#18481 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#18481 current replay",
       "expected": "Invalid-draft pill contrast is at least 4.5:1 in all five themes.",
       "actual": "Minimum 4.623:1 on Solarized Light; every theme exceeds4.5:1.",
       "steps": [
         "Create a disposable setup draft named QA_18334_invalid_cron_contrast, prompt \"QA disposable draft. Do not run any tools.\", and Custom cron \"every day\". Save it; for an exact isolated fixture, PATCH /api/automation/v1/drafts/<id> with that draft via control-openhands api --write --data JSON. Validation must say Invalid cron expression and dispatchable=false.",
-        "Open /automations/setup?draftId=<id>. Via Settings \u2192 Application \u2192 Color Theme choose each of EXELYN-1P-DeepSea, EXELYN-1P-Neutral, EXELYN-1P-Neo, Light+, Solarized Light and return to the draft. Read computed foreground, pill background alpha and parent surface; composite 5% red(#fb2c36) over the surface and calculate WCAG contrast.",
-        "Screenshot each theme. Restore EXELYN-1P-Neutral; do not press Test or dispatch."
+        "Open /automations/setup?draftId=<id>. Via Settings \u2192 Application \u2192 Color Theme choose each of EXELYN AI-DeepSea, EXELYN AI-Neutral, EXELYN AI-Neo, Light+, Solarized Light and return to the draft. Read computed foreground, pill background alpha and parent surface; composite 5% red(#fb2c36) over the surface and calculate WCAG contrast.",
+        "Screenshot each theme. Restore EXELYN AI-Neutral; do not press Test or dispatch."
       ],
       "artifacts": [
         "evidence/F28.error-contrast/current-deepsea.png",
@@ -20067,14 +20067,14 @@
       "checked_at": "2026-10-16",
       "fresh_live_check": true,
       "kind": "live",
-      "repository": "EXELYN-1P/EXELYN-1P",
+      "repository": "EXELYN-1P/EXELYN AI",
       "number": 16217,
       "feature_ids": [
         "F26.runtime-services"
       ],
       "feature": "F26.runtime-services",
       "result": "pass",
-      "entry": "Issue EXELYN-1P/EXELYN-1P#16217 current replay",
+      "entry": "Issue EXELYN-1P/EXELYN AI#16217 current replay",
       "expected": "The current launcher uses the automation environment despite standalone Uvicorn first on PATH.",
       "actual": "Automation health 200 and doctor passes on fixture PATH and restored PATH.",
       "steps": [
@@ -20089,7 +20089,7 @@
       "note": "Current target only; no baseline/fix two-by-two proof claimed. No model requests."
     },
     {
-      "name": "EXELYN-1P/EXELYN-1P#17898",
+      "name": "EXELYN-1P/EXELYN AI#17898",
       "feature": "F16.analytics",
       "result": "pass",
       "actual": "Two real opt-in Save/reload cycles on the hard-DNT build produced zero PostHog/telemetry-host requests and no PostHog storage keys. The second reloaded form showed consent checked; consent was then restored off. This covers the hard VITE_DO_NOT_TRACK build, not a browser-only DNT preference.",
@@ -20117,7 +20117,7 @@
       "run_id": "backfill-18334-settings-root"
     },
     {
-      "name": "EXELYN-1P/EXELYN-1P#15694",
+      "name": "EXELYN-1P/EXELYN AI#15694",
       "feature": "F18.toggle",
       "result": "pass",
       "actual": "The owned skill stayed disabled through two eight-second samples and reloads (four aria-checked=false readbacks). This bounded sample does not settle every intermittent timing.",
@@ -20138,7 +20138,7 @@
       "run_id": "backfill-18334-settings-root"
     },
     {
-      "name": "EXELYN-1P/EXELYN-1P#16578",
+      "name": "EXELYN-1P/EXELYN AI#16578",
       "feature": "F10.validation",
       "result": "pass",
       "actual": "Two genuine Canvas Bedrock starts reached the missing named-profile failure instead of a missing boto3 import. AWS metadata was disabled and both runtime/base endpoints refused loopback. This covers current Local1.55 named-profile import, not AWS credentials, successful inference or Linux fresh installs.",
@@ -20181,7 +20181,7 @@
       "run_id": "backfill-18334-settings-root"
     },
     {
-      "name": "EXELYN-1P/EXELYN-1P#17619",
+      "name": "EXELYN-1P/EXELYN AI#17619",
       "feature": "F06.reconnect",
       "result": "pass",
       "actual": "Two current local trials retained the same open page across an owned backend restart. Each session advanced its after_seq cursor to the prior REST event count minus one, with an observed old-socket close, a new communicating connection and one visible recovery marker. Metadata only: no claim about payload replay, provider streams or Cloud.",
@@ -20272,7 +20272,7 @@
   "publication_inventory_read": {
     "head_sha": "dd08cc1f5e5a989eb1744a8949b1a1ee07153104",
     "head_ref": "docs/feature-map-bug-backfill",
-    "head_repo": "EXELYN-1P/EXELYN-1P",
+    "head_repo": "EXELYN-1P/EXELYN AI",
     "base_sha": "aa593c72103862d4f1851988ecacd30f514368dc",
     "main_sha": "d9ecec24181a0dd7b83b5d87561916abb2fe0e8c",
     "main_message": "chore(lint): remove context color spec bookkeeping (#18499)",
@@ -20280,7 +20280,7 @@
     "mergeable": true,
     "mergeable_state": "blocked",
     "issue_deltas": {
-      "EXELYN-1P": {
+      "EXELYN AI": {
         "open": 210,
         "added": [],
         "removed": [

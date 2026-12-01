@@ -21,7 +21,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 // Exercise the actual CLI and npm command in a disposable Git checkout. The
 // fixture launcher/build prove harness lifecycle and identity bookkeeping only;
-// they do not stand in for a product build or an EXELYN-1P UI verification.
+// they do not stand in for a product build or an EXELYN AI UI verification.
 async function fixture() {
   const root = mkdtempSync(join(tmpdir(), "ohv-rebuild-"));
   const repo = join(root, "repo");

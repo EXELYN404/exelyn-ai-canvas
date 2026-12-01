@@ -190,11 +190,11 @@ export function ChatMessage({
         "rounded-xl relative w-fit max-w-full flex flex-col",
         hasBubbleChildren && "gap-2",
         type === "user" &&
-          "mt-6 bg-tertiary scroll-fade-tertiary self-end px-4 py-2.5",
+          "mt-6 self-end rounded-2xl border border-white/[0.08] bg-surface-raised px-4 py-2.5",
         type === "agent" && "mt-6 w-full max-w-full bg-transparent",
         isFromPlanningAgent &&
           type === "agent" &&
-          "border border-[#597ff4] bg-tertiary scroll-fade-tertiary p-4 mt-2",
+          "border border-white/[0.12] bg-surface p-4 mt-2",
         pendingStatus === "error" && "border border-status-error/40",
       )}
     >
@@ -253,7 +253,7 @@ export function ChatMessage({
           aria-hidden={!showStopButton}
           tabIndex={showStopButton ? 0 : -1}
           className={cn(
-            "group absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-tertiary text-foreground transition-opacity duration-150",
+            "group absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-surface text-foreground transition-opacity duration-150",
             isSingleLinePendingMessage
               ? "right-3 top-1/2 -translate-y-1/2"
               : "right-3 bottom-2.5",

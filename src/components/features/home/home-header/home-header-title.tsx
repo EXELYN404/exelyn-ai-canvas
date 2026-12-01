@@ -9,7 +9,7 @@ export function HomeHeaderTitle() {
   return (
     <div className="flex w-full flex-col items-center gap-3 py-2">
       <div className="flex items-center justify-center pb-1">
-        <ExelynWordmark markSize={26} />
+        <ExelynWordmark markSize={30} />
       </div>
       <Typography.H1 className="w-full text-center leading-tight text-balance">
         {t(I18nKey.HOME$WHAT_TO_WORK_ON)}

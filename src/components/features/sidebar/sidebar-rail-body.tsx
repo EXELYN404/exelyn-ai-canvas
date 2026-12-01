@@ -54,8 +54,7 @@ import { NEW_PROJECT_PATH, PROJECTS_PATH } from "#/utils/project-paths";
 import { useNavigation } from "#/context/navigation-context";
 
 const ICON_SIZE = 18;
-const SIDEBAR_LOGO_WIDTH = 34;
-const SIDEBAR_LOGO_HEIGHT = Math.round((SIDEBAR_LOGO_WIDTH * 30) / 46);
+const SIDEBAR_LOGO_SIZE = 26;
 
 export interface SidebarRailBodyProps {
   collapsed: boolean;
@@ -109,7 +108,7 @@ export function SidebarRailBody({
   const { pages: canvasExtensionPages } = useCanvasExtensionsRuntime();
   const backendCloseTimerRef = collapsedBackendCloseTimer;
   const { isPinnedRoute, togglePinnedRoute } = usePinnedHomeRoute();
-  const [backendMenuOpen, setBackendMenuOpen] = React.useState(false);
+  const [, setBackendMenuOpen] = React.useState(false);
   const { isSupported: isFactoriesSupported } = useFactoriesSupported();
   // Setup and detail pages opened from a factory keep Factories selected.
   const inFactoryFlow = useFactoryContext() !== null && isFactoriesSupported;
@@ -159,8 +158,8 @@ export function SidebarRailBody({
             )}
           >
             <OpenHandsLogoButton
-              logoWidth={SIDEBAR_LOGO_WIDTH}
-              logoHeight={SIDEBAR_LOGO_HEIGHT}
+              logoWidth={SIDEBAR_LOGO_SIZE}
+              logoHeight={SIDEBAR_LOGO_SIZE}
               logoClassName="max-w-none"
               className={cn(SIDEBAR_ICON_SLOT_CLASS, "overflow-visible")}
             />

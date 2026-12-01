@@ -1,0 +1,36 @@
+# EXELYN AI canvas + agent server on a single VPS.
+#   DOMAIN=app.example.com docker compose up -d --build
+services:
+  agent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.agent
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PORT=8000
+    volumes:
+      - workspace:/workspace
+    expose:
+      - "8000"
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - agent
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:?set DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../build:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  workspace:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,17 @@
+{$DOMAIN} {
+encode zstd gzip
+
+# Agent server: REST + websocket streams.
+@agent path /api/* /socket/* /v1/* /health
+handle @agent {
+reverse_proxy agent:8000
+}
+
+# Canvas SPA (hasil `npm run build`).
+handle {
+root * /srv
+try_files {path} /index.html
+file_encode
+file_server
+}
+}

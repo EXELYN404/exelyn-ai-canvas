@@ -16,6 +16,7 @@ import { waitForI18n } from "./i18n";
 import { shouldStartMockWorker } from "./mocks/should-start-mock-worker";
 import { withBasePathSlash } from "./utils/base-path-url";
 import { ExelynSessionProvider } from "./extensions/exelyn";
+import { installTransientRetry } from "./api/transient-retry";
 
 // Sign-in lands on the bare base path; the router only matches it with a
 // trailing slash, so add the slash before hydrating.
@@ -23,6 +24,8 @@ const slashedUrl = withBasePathSlash(window.location, import.meta.env.BASE_URL);
 if (slashedUrl) {
   window.history.replaceState(window.history.state, "", slashedUrl);
 }
+
+installTransientRetry();
 
 async function prepareApp() {
   // DigitalOcean Managed Agents in the browser: present only when the server

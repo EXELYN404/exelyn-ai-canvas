@@ -31,7 +31,6 @@ import { BackendStatusDot } from "#/components/features/backends/backend-status-
 import { CommandMenuTrigger } from "#/components/features/command-menu/command-menu-trigger";
 import { AgentCanvasVersionTile } from "#/components/features/settings/agent-canvas-version-tile";
 import { SidebarConversationList } from "./sidebar-conversation-list";
-import { SidebarOnboardingChecklist } from "./sidebar-onboarding-checklist";
 import AutomationsIcon from "#/icons/automations.svg?react";
 import {
   SIDEBAR_COLLAPSE_TOGGLE_OVERLAY_CLASS,
@@ -451,16 +450,6 @@ export function SidebarRailBody({
 
       {!collapsed ? (
         <>
-          {/* Keep the card's space while the backend menu covers it, so the
-              list above doesn't jump when the menu opens on hover. */}
-          <div
-            className={cn(
-              "mb-2 shrink-0 pr-2.5",
-              backendMenuOpen && "invisible",
-            )}
-          >
-            <SidebarOnboardingChecklist collapsed={collapsed} />
-          </div>
           <div
             className={cn(
               "flex flex-col items-stretch max-w-none box-border shrink-0 gap-2",

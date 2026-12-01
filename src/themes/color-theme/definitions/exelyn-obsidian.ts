@@ -9,18 +9,18 @@ import { openhandsDeepsea } from "./openhands-deepsea";
  * styles; the accent tokens carry the brand. HeroUI channels are inherited
  * from the DeepSea theme with their lightness compressed toward black.
  */
-const compressLightness = (hsl: string): string => {
+/** Compress toward black and drop the hue: the canvas is monochrome. */
+const neutralChannel = (hsl: string): string => {
   const parts = hsl.trim().split(/\s+/);
   if (parts.length !== 3) return hsl;
-  const [h, s, l] = parts;
-  const lightness = Math.max(2, Math.min(96, Number.parseFloat(l) * 0.82));
-  return `${h} ${s} ${lightness.toFixed(2)}%`;
+  const lightness = Math.max(2, Math.min(96, Number.parseFloat(parts[2]) * 0.82));
+  return `0 0% ${lightness.toFixed(2)}%`;
 };
 
 const heroui = Object.fromEntries(
   Object.entries(openhandsDeepsea.heroui).map(([name, value]) => [
     name,
-    compressLightness(value),
+    neutralChannel(value),
   ]),
 );
 
@@ -51,8 +51,8 @@ export const exelynObsidian: ColorThemeDefinition = {
     "--oh-color-content": "#F4F4F5",
     "--oh-color-danger": "#F87171",
     "--oh-color-success": "#34D399",
-    "--oh-color-tertiary": "#22D3EE",
-    "--oh-color-tertiary-light": "#67E8F9",
+    "--oh-color-tertiary": "#1F1F23",
+    "--oh-color-tertiary-light": "#A1A1AA",
     "--oh-color-logo": "#F4F4F5",
   },
 };

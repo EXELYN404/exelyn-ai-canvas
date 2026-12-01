@@ -169,13 +169,13 @@ export function ChangeAgentButton() {
           formControlTransitionClassName,
           isExecutionAgent
             ? "border border-transparent text-muted"
-            : "border border-[#597FF4] bg-[#4A67BD] text-white",
+            : "border border-white/15 bg-surface-raised text-contrast",
           !isButtonDisabled &&
             isExecutionAgent &&
             cn("cursor-pointer", formControlMutedHoverClassName),
           !isButtonDisabled &&
             !isExecutionAgent &&
-            "cursor-pointer hover:bg-[#597FF4]",
+            "cursor-pointer hover:bg-surface",
           isButtonDisabled &&
             cn(
               "opacity-50 cursor-not-allowed",

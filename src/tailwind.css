@@ -52,7 +52,7 @@
 
   /* Preserve existing absolute control geometry, independent of root font size. */
   --radius-pill: 100px;
-  --radius-composer: 15px;
+  --radius-composer: 16px;
   --radius-file-action: 7px;
   --radius-facet-control: 3px;
 
@@ -267,13 +267,10 @@
   --oh-border-width: 1px;
   --oh-field-border-width: 1px;
   --oh-border: var(--cool-grey-700);
-  --oh-border-input: var(
-    --cool-grey-700
-  ); /* unified with --oh-border; same stroke weight everywhere */
-  --oh-border-subtle: var(
-    --cool-grey-800
-  ); /* within-panel separators, list dividers */
-  --oh-separator: rgba(113, 120, 136, 0.5);
+  --oh-border-input: rgba(255, 255, 255, 0.12);
+  --oh-border-subtle: rgba(255, 255, 255, 0.08); /* hairline separators */
+  --oh-border: rgba(255, 255, 255, 0.1);
+  --oh-separator: rgba(255, 255, 255, 0.1);
   --oh-divider: var(--oh-border-subtle);     /* rules between rows inside a card or panel */
   --oh-focus: #ffffff;
   --oh-status-success: #1fbd53;

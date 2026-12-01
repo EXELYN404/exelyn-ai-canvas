@@ -33,30 +33,30 @@
   /* ── EXELYN obsidian scale (13 shades + 2 pure anchors) ─────────────────
      Mirrors `exelyn-obsidian` in themes/color-theme/definitions so the first
      paint, before the theme bootstrap script runs, is already on-brand. */
-  --cool-grey-50: #f2f7f5;
-  --cool-grey-100: #e2ede9;
-  --cool-grey-200: #c4d8d2;
-  --cool-grey-300: #9bb5af;
-  --cool-grey-400: #6f8a85;
-  --cool-grey-500: #516763;
-  --cool-grey-600: #3b4c49;
-  --cool-grey-700: #2a3735;
-  --cool-grey-800: #1b2322;
-  --cool-grey-900: #121718;
-  --cool-grey-925: #0c1011;
-  --cool-grey-950: #07080b;
-  --cool-grey-975: #040507;
+  --cool-grey-50: #FAFAFA;
+  --cool-grey-100: #F4F4F5;
+  --cool-grey-200: #E4E4E7;
+  --cool-grey-300: #D4D4D8;
+  --cool-grey-400: #A1A1AA;
+  --cool-grey-500: #71717A;
+  --cool-grey-600: #52525B;
+  --cool-grey-700: #3F3F46;
+  --cool-grey-800: #1F1F23;
+  --cool-grey-900: #141417;
+  --cool-grey-925: #121215;
+  --cool-grey-950: #09090B;
+  --cool-grey-975: #050507;
   /* ─────────────────────────────────────────────────────────────────────── */
 
   /* ── EXELYN brand tokens ──────────────────────────────────────────────── */
-  --exelyn-obsidian: #07080b;
+  --exelyn-obsidian: #09090b;
   --exelyn-emerald: #34d399;
   --exelyn-emerald-soft: rgba(52, 211, 153, 0.14);
   --exelyn-cyan: #22d3ee;
   --exelyn-cyan-soft: rgba(34, 211, 238, 0.12);
-  --exelyn-glass: rgba(12, 16, 17, 0.62);
-  --exelyn-glass-strong: rgba(9, 12, 13, 0.82);
-  --exelyn-glass-border: rgba(226, 237, 233, 0.09);
+  --exelyn-glass: rgba(18, 18, 21, 0.72);
+  --exelyn-glass-strong: rgba(9, 9, 11, 0.88);
+  --exelyn-glass-border: rgba(255, 255, 255, 0.08);
   --exelyn-glass-highlight: rgba(255, 255, 255, 0.06);
   --exelyn-glow:
     0 0 0 1px var(--exelyn-glass-border),
@@ -87,20 +87,8 @@
 body {
   margin: 0;
   background-color: var(--oh-color-base);
-  /* Obsidian canvas with two faint brand auroras: the glass panels read as
-     translucent only when there is something behind them. */
-  background-image:
-    radial-gradient(
-      60rem 32rem at 12% -10%,
-      var(--exelyn-emerald-soft),
-      transparent 70%
-    ),
-    radial-gradient(
-      48rem 28rem at 92% 4%,
-      var(--exelyn-cyan-soft),
-      transparent 72%
-    );
-  background-attachment: fixed;
+  /* Flat obsidian canvas: the glass panels carry the only depth cue. */
+  background-image: none;
   font-family: var(--font-exelyn-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -18,9 +18,24 @@ export function installTransientRetry() {
     ).toUpperCase();
     const idempotent = method === "GET" || method === "HEAD";
 
+    // The agent server authenticates with the session key header, never with
+    // cookies, and its host answers preflights without
+    // Access-Control-Allow-Credentials - a credentialed cross-origin read is
+    // rejected outright, so drop credentials for those calls.
+    const url = input instanceof Request ? input.url : String(input);
+    const crossOrigin =
+      new URL(url, window.location.href).origin !== window.location.origin;
+    const request = crossOrigin
+      ? new Request(input instanceof Request ? input : url, {
+          ...(init ?? {}),
+          credentials: "omit",
+        })
+      : input;
+    const requestInit = crossOrigin ? undefined : init;
+
     for (let attempt = 0; ; attempt += 1) {
       try {
-        const response = await originalFetch(input, init);
+        const response = await originalFetch(request, requestInit);
         if (
           !idempotent ||
           !RETRYABLE_STATUS.has(response.status) ||

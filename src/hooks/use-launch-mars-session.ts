@@ -100,7 +100,7 @@ export function useLaunchMarsSession() {
   );
 
   /**
-   * Create an EXELYN AI agent and wait for the list to include it, so the
+   * Create an EXELYN-1P agent and wait for the list to include it, so the
    * caller can launch its first session from a row that is already visible.
    */
   const createAgent = React.useCallback(

@@ -64,7 +64,7 @@ export function ProfileRow({
         {displayModel && displayModel !== profileLabel ? (
           <span
             className="min-w-0 max-w-full truncate text-sm text-muted"
-            title={profile.model ?? undefined}
+            title={displayModel ?? undefined}
           >
             {displayModel}
           </span>

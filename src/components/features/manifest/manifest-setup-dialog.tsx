@@ -81,10 +81,10 @@ const NO_SERVICE_ERRORS: MappedManifestErrors = {
 /**
  * Fields naming the secret a bundle reads only when the user has not connected
  * the provider under Settings > Integrations; once connected, the bundle uses
- * that account's token. On an EXELYN AI Enterprise instance (`self_hosted`)
+ * that account's token. On an EXELYN-1P Enterprise instance (`self_hosted`)
  * the field therefore has nothing to ask and is not shown while the provider
  * is connected. It keeps its default, so the config still names a secret.
- * EXELYN AI Cloud and local backends show it as declared.
+ * EXELYN-1P Cloud and local backends show it as declared.
  */
 const CONNECTED_PROVIDER_SECRET_FIELDS: Record<string, Provider> = {
   githubTokenSecret: "github",

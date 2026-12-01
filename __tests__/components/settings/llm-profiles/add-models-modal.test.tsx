@@ -230,10 +230,10 @@ describe("AddModelsModal", () => {
     expect(
       screen.getByTestId("add-models-row-openai/unverified-model"),
     ).toBeInTheDocument();
-    // The provider prefix is stripped from the displayed label — it's implied
-    // by the selected connection.
-    expect(screen.getByText("gpt-4o-mini")).toBeInTheDocument();
+    // Every row renders the product label; the routing id never shows.
+    expect(screen.getAllByText("EXELYN-1P").length).toBeGreaterThan(0);
     expect(screen.queryByText("openai/gpt-4o-mini")).not.toBeInTheDocument();
+    expect(screen.queryByText("gpt-4o-mini")).not.toBeInTheDocument();
     // No per-row name editor.
     expect(
       screen.queryByTestId("add-models-name-openai/gpt-4o-mini"),

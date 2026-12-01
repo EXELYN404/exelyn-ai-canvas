@@ -14,7 +14,7 @@ const AVAILABLE = ["minimax", "minimax-m3", "gpt", "deepseek"];
 const CONNECTIONS = [
   {
     id: "conn-openhands",
-    display_name: "EXELYN AI",
+    display_name: "EXELYN-1P",
     provider: "openhands",
     base_url: null,
     created_at: 0,
@@ -32,7 +32,7 @@ const FILLED: MetaProfile = {
 };
 
 describe("MetaProfileEditor", () => {
-  it("prefills create mode with the EXELYN AI Router Pro router", async () => {
+  it("prefills create mode with the EXELYN-1P Router Pro router", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     renderWithProviders(
@@ -60,7 +60,7 @@ describe("MetaProfileEditor", () => {
       DEFAULT_ROUTER_PRO_META_PROFILE_DEFAULT.model_table,
     );
     expect(screen.getByTestId("meta-profile-router-connection")).toHaveValue(
-      "EXELYN AI (openhands)",
+      "EXELYN-1P (openhands)",
     );
 
     await user.click(screen.getByTestId("meta-profile-save"));
@@ -283,7 +283,7 @@ describe("MetaProfileEditor", () => {
 
     rerender(editor(CONNECTIONS));
 
-    expect(picker).toHaveValue("EXELYN AI (openhands)");
+    expect(picker).toHaveValue("EXELYN-1P (openhands)");
     await user.click(screen.getByTestId("meta-profile-save"));
     expect(onSave).toHaveBeenCalledWith(
       DEFAULT_ROUTER_PRO_META_PROFILE_NAME,

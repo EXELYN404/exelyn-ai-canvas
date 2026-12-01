@@ -25,7 +25,7 @@ describe("PluginsModal", () => {
       git_provider: null,
       plugins: [
         {
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
           ref: "main",
           repo_path: "plugins/city-weather",
         },
@@ -37,7 +37,7 @@ describe("PluginsModal", () => {
     expect(
       screen.getByTestId("active-plugin-city-weather"),
     ).toBeInTheDocument();
-    expect(screen.getByText("EXELYN AI/extensions @ main")).toBeInTheDocument();
+    expect(screen.getByText("EXELYN-1P/extensions @ main")).toBeInTheDocument();
   });
 
   it("shows the plugin's name when the source is not a useful label", () => {

@@ -13,6 +13,9 @@ export interface SlashCommandItem {
   skill: SlashCommandSkill;
   /** The slash command string, e.g. "/random-number" */
   command: string;
+  /** Extra text matched by the filter but never rendered (e.g. the raw model
+   * id behind a branded profile label). */
+  searchText?: string;
 }
 
 type SlashCompletionKind = "command" | "model-profile";
@@ -95,6 +98,7 @@ export const useSlashCommand = (
             : "Switch to this LLM profile",
           triggers: [command],
         },
+        searchText: [profile.name, profile.model].filter(Boolean).join(" "),
       };
     });
   }, [profilesData?.profiles, freeModels]);
@@ -109,6 +113,7 @@ export const useSlashCommand = (
       (item) =>
         item.command.toLowerCase().includes(lower) ||
         item.skill.name.toLowerCase().includes(lower) ||
+        item.searchText?.toLowerCase().includes(lower) ||
         item.skill.content?.toLowerCase().includes(lower),
     );
   }, [completionKind, modelProfileItems, slashItems, filterText]);

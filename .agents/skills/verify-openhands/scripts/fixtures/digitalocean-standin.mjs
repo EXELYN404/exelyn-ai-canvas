@@ -65,7 +65,7 @@ const sessionRecord = (session_id, name, config_id, status) => {
 };
 
 /**
- * The seeded team: one EXELYN AI agent with a ready and a paused session, and
+ * The seeded team: one EXELYN-1P agent with a ready and a paused session, and
  * an agent of another kind that Canvas must not list.
  */
 export function seedState() {

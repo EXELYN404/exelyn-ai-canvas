@@ -24,7 +24,7 @@ import { Messages } from "#/components/conversation-events/chat/messages";
 // render the real <Messages> tree to assert the text shows exactly once.
 
 const THOUGHT =
-  "I'll create a webpage explaining what EXELYN AI can do. " +
+  "I'll create a webpage explaining what EXELYN-1P can do. " +
   "Let me first gather accurate information from the official documentation.";
 
 const countOccurrences = (haystack: string, needle: string): number =>

@@ -19,7 +19,7 @@ describe("SettingsForm", () => {
   const saveSettingsSpy = vi.spyOn(SettingsService, "saveSettings");
 
   // The persisted llm.model is "openhands/<m>"; ModelSelector splits it into
-  // provider ("openhands" → "EXELYN AI") and model name ("<m>") and feeds
+  // provider ("openhands" → "EXELYN-1P") and model name ("<m>") and feeds
   // them into two autocompletes. extractSettings reconstructs llm.model
   // from those two FormData entries on submit, so we wait for the model
   // autocomplete to be populated before triggering submission — otherwise
@@ -44,9 +44,8 @@ describe("SettingsForm", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId("llm-model-input")).toHaveValue(
-        expectedModelName,
-      );
+      // The picker shows the product label; the routing id stays in the form.
+      expect(screen.getByTestId("llm-model-input")).toHaveValue("EXELYN-1P");
     });
 
     // The Autocomplete popover may be open at this point; click on the save
@@ -84,9 +83,8 @@ describe("SettingsForm", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId("llm-model-input")).toHaveValue(
-        expectedModelName,
-      );
+      // The picker shows the product label; the routing id stays in the form.
+      expect(screen.getByTestId("llm-model-input")).toHaveValue("EXELYN-1P");
     });
 
     fireEvent.submit(screen.getByTestId("settings-form"));
@@ -127,9 +125,8 @@ describe("SettingsForm", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId("llm-model-input")).toHaveValue(
-        expectedModelName,
-      );
+      // The picker shows the product label; the routing id stays in the form.
+      expect(screen.getByTestId("llm-model-input")).toHaveValue("EXELYN-1P");
     });
 
     fireEvent.submit(screen.getByTestId("settings-form"));

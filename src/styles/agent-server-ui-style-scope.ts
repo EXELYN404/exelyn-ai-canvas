@@ -27,7 +27,7 @@ export const AGENT_SERVER_UI_DEFAULT_CSS_VARIABLES = {
   // @spec MCP-004 — Form feedback follows readable theme text roles
   "--oh-feedback-error": "var(--oh-color-danger)",
   "--oh-feedback-success": "var(--oh-color-success)",
-  "--oh-markdown-alert-note": "#8EC5FF",
+  "--oh-markdown-alert-note": "#D4D4D8",
   "--oh-markdown-alert-tip": "#5EE9B5",
   "--oh-markdown-alert-important": "#D8B4FE",
   "--oh-markdown-alert-warning": "#FFE02A",
@@ -87,7 +87,7 @@ export const AGENT_SERVER_UI_DEFAULT_CSS_VARIABLES = {
   "--oh-status-success": "#1FBD53",
   "--oh-status-error": "#FF684E",
   "--oh-link": "var(--cool-grey-100)",
-  "--oh-info": "oklch(62.3% 0.214 259.815)",
+  "--oh-info": "#D4D4D8",
   "--oh-success-soft":
     "color-mix(in srgb, var(--oh-color-success) 10%, transparent)",
   "--oh-success-soft-foreground":

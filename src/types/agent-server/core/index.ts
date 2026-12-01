@@ -6,5 +6,5 @@ export * from "./base";
 // Event types (main events that extend BaseEvent)
 export * from "./events";
 
-// Union type for all EXELYN AI events
+// Union type for all EXELYN-1P events
 export * from "./openhands-event";

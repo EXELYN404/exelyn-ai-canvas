@@ -50,7 +50,7 @@ interface DeviceFlowAuthProps {
 /**
  * Device Flow authentication UI component.
  *
- * Shows a "Connect to EXELYN AI" button that initiates OAuth 2.0 Device Flow
+ * Shows a "Connect to EXELYN-1P" button that initiates OAuth 2.0 Device Flow
  * authentication. Displays status during the auth process and auto-opens
  * the browser for user authorization.
  */

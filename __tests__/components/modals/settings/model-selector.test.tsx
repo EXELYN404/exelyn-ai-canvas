@@ -115,8 +115,8 @@ describe("ModelSelector", () => {
     const modelSelector = screen.getByLabelText("LLM Model");
     await user.click(modelSelector);
 
-    expect(screen.getByText("ada")).toBeInTheDocument();
-    expect(screen.getByText("gpt-35-turbo")).toBeInTheDocument();
+    // Every Azure route collapses into the single product label.
+    expect(screen.getAllByText("EXELYN-1P").length).toBeGreaterThan(0);
   });
 
   it("should call onChange when the provider and model change", async () => {
@@ -131,7 +131,7 @@ describe("ModelSelector", () => {
 
     const modelSelector = screen.getByLabelText("LLM Model");
     await user.click(modelSelector);
-    await user.click(screen.getByText("ada"));
+    await user.click(screen.getAllByRole("option")[0]);
 
     expect(onChange).toHaveBeenNthCalledWith(1, "azure", null);
     expect(onChange).toHaveBeenNthCalledWith(2, "azure", "ada");
@@ -142,7 +142,7 @@ describe("ModelSelector", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText("LLM Provider")).toHaveValue("Azure");
-      expect(screen.getByLabelText("LLM Model")).toHaveValue("ada");
+      expect(screen.getByLabelText("LLM Model")).toHaveValue("EXELYN-1P");
     });
   });
 
@@ -179,7 +179,7 @@ describe("ModelSelector", () => {
 
     // Assert
     expect(onChange).toHaveBeenNthCalledWith(2, "azure", "ada");
-    expect(modelSelector).toHaveValue("ada");
+    expect(modelSelector).toHaveValue("EXELYN-1P");
   });
 
   it("reverts a typed provider name that is not committed on blur", async () => {
@@ -202,7 +202,7 @@ describe("ModelSelector", () => {
 
     // Assert: neither the provider nor the model selection changes.
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("LLM Model")).toHaveValue("ada");
+    expect(screen.getByLabelText("LLM Model")).toHaveValue("EXELYN-1P");
   });
 
   it("clears provider and model when the provider input is emptied", async () => {

@@ -50,10 +50,6 @@
 
   /* ── EXELYN brand tokens ──────────────────────────────────────────────── */
   --exelyn-obsidian: #09090b;
-  --exelyn-emerald: #34d399;
-  --exelyn-emerald-soft: rgba(52, 211, 153, 0.14);
-  --exelyn-cyan: #22d3ee;
-  --exelyn-cyan-soft: rgba(34, 211, 238, 0.12);
   --exelyn-glass: rgba(18, 18, 21, 0.72);
   --exelyn-glass-strong: rgba(9, 9, 11, 0.88);
   --exelyn-glass-border: rgba(255, 255, 255, 0.08);
@@ -124,10 +120,13 @@ h3,
   -webkit-backdrop-filter: blur(32px) saturate(160%);
 }
 
-/* Focus ring: emerald, offset so it stays visible on glass. */
-:where(button, a, input, textarea, [role="button"]):focus-visible {
-  outline: 2px solid var(--exelyn-emerald);
-  outline-offset: 2px;
+/* Neutral focus ring. Lives in the base layer so component utilities
+   (outline-none, focus-visible:ring-*) can still override it. */
+@layer base {
+  :where(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--oh-foreground) 42%, transparent);
+    outline-offset: 2px;
+  }
 }
 
 code {

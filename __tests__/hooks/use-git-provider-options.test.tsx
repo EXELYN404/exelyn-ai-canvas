@@ -20,7 +20,7 @@ vi.mock("#/api/cloud/proxy", () => ({
 
 const cloudBackend: Backend = {
   id: "cloud-ohe",
-  name: "EXELYN AI Enterprise",
+  name: "EXELYN-1P Enterprise",
   host: "https://ohe.example.com",
   apiKey: "cloud-key",
   kind: "cloud",

@@ -86,7 +86,7 @@ vi.mock("#/hooks/mutation/sync-agent-profiles", async (importOriginal) => ({
   updateAgentProfile: updateAgentProfileMock,
 }));
 // The instance config a cloud backend reports, mocked at the service: it is
-// what tells a self-hosted instance with Agent Profiles off from EXELYN AI Cloud.
+// what tells a self-hosted instance with Agent Profiles off from EXELYN-1P Cloud.
 const fetchCloudIntegrationsConfigMock = vi.hoisted(() => vi.fn());
 vi.mock("#/api/cloud/settings-service.api", async (importOriginal) => ({
   ...(await importOriginal<
@@ -137,7 +137,7 @@ describe("useChatInputLlmProfileState", () => {
     useAgentProfilesMock.mockReturnValue({ data: undefined });
     updateAgentProfileMock.mockReset();
     fetchCloudIntegrationsConfigMock.mockReset();
-    // EXELYN AI Cloud, which runs agent profiles.
+    // EXELYN-1P Cloud, which runs agent profiles.
     fetchCloudIntegrationsConfigMock.mockResolvedValue({
       deploymentMode: "cloud",
       isAgentProfilesEnabled: false,

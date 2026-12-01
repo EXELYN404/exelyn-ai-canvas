@@ -453,7 +453,7 @@ describe("createMarsTunnelBridge", () => {
     }
   });
 
-  it("createOpenHandsAgent creates a config from the EXELYN AI manifest and lists it without re-reading", async () => {
+  it("createOpenHandsAgent creates a config from the EXELYN-1P manifest and lists it without re-reading", async () => {
     // Arrange
     const { api, ipcMain } = setup();
     await ipcMain.invoke(MARS_TUNNEL_IPC.savePat, { token: VALID_PAT });

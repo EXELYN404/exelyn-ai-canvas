@@ -51,7 +51,7 @@ interface DigitalOceanNewAgentFormProps {
   onCancel: () => void;
 }
 
-/** Name and sandbox size for a new EXELYN AI agent on DigitalOcean. */
+/** Name and sandbox size for a new EXELYN-1P agent on DigitalOcean. */
 export function DigitalOceanNewAgentForm({
   isCreating,
   error,

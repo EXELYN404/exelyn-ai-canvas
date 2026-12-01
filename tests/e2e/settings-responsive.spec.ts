@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openMockPage(page: Page, route: string) {
   await page.goto(route);
-  const consent = page.getByRole("dialog", { name: "Help improve EXELYN AI" });
+  const consent = page.getByRole("dialog", { name: "Help improve EXELYN-1P" });
   await expect(consent).toBeVisible({ timeout: 30000 });
   await consent.getByRole("checkbox").uncheck();
   await consent.getByRole("button", { name: "Confirm preferences" }).click();

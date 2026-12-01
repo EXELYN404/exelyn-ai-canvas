@@ -262,7 +262,7 @@ describe("buildStartConversationRequest", () => {
     expect(payload).not.toHaveProperty("title_llm_profile");
   });
 
-  it("derives confirmation and security settings the same way as EXELYN AI", () => {
+  it("derives confirmation and security settings the same way as EXELYN-1P", () => {
     const payload = buildStartConversationRequest({
       ...PROFILE,
       settings: {
@@ -525,7 +525,7 @@ describe("buildStartConversationRequest", () => {
       expect(payload.client_tools).toEqual([]);
     });
 
-    it("sends the client tool for an EXELYN AI profile", () => {
+    it("sends the client tool for an EXELYN-1P profile", () => {
       const payload = buildStartConversationRequest({
         settings: DEFAULT_SETTINGS,
         agentProfileId: "profile-openhands",
@@ -801,13 +801,13 @@ describe("toAppConversation", () => {
       const result = toAppConversation({
         ...baseInfo,
         tags: {
-          repository: "EXELYN AI/EXELYN AI",
+          repository: "EXELYN-1P/EXELYN-1P",
           selectedbranch: "main",
           gitprovider: "github",
         },
       });
 
-      expect(result.selected_repository).toBe("EXELYN AI/EXELYN AI");
+      expect(result.selected_repository).toBe("EXELYN-1P/EXELYN-1P");
       expect(result.selected_branch).toBe("main");
       expect(result.git_provider).toBe("github");
     });
@@ -1160,11 +1160,11 @@ describe("toAppConversation", () => {
     expect(result.acp_server).toBeNull();
   });
 
-  it("ignores tags.acpserver on EXELYN AI conversations to prevent stray-tag bleed", () => {
+  it("ignores tags.acpserver on EXELYN-1P conversations to prevent stray-tag bleed", () => {
     // The agent-server's pydantic model doesn't enforce that ``acpserver``
     // is only stamped on ACP conversations. Defensively gating on
     // ``agent.kind === "ACPAgent"`` keeps a misconfigured tag from
-    // turning the sidebar of an EXELYN AI conversation into "Claude
+    // turning the sidebar of an EXELYN-1P conversation into "Claude
     // Code". Pairs with the ``llm_model`` null-out for ACP.
     const result = toAppConversation({
       ...baseInfo,
@@ -1395,7 +1395,7 @@ describe("profile launch additions", () => {
   );
 
   it.each([
-    ["an EXELYN AI setup conversation", "openhands", true, true],
+    ["an EXELYN-1P setup conversation", "openhands", true, true],
     ["an ordinary conversation", "openhands", false, false],
     ["an ACP setup conversation, which gets no form tool", "acp", true, false],
   ] as const)(
@@ -1596,7 +1596,7 @@ describe("buildStartConversationRequestWithEncryptedSettings", () => {
       vi.mocked(AgentProfilesService.getProfile).mockRestore();
     });
 
-    it("follows the EXELYN AI default profile that owns the Skills page", async () => {
+    it("follows the EXELYN-1P default profile that owns the Skills page", async () => {
       vi.spyOn(AgentProfilesService, "getProfile").mockResolvedValue({
         profile: {
           agent_kind: "openhands",

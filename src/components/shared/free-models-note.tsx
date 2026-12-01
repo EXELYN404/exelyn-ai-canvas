@@ -1,9 +1,11 @@
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
+import { PRODUCT_MODEL_LABEL } from "#/extensions/exelyn/branding";
 
+/** `modelIds` stays in the signature for callers; the UI only names the product model. */
 export function FreeOpenHandsModelsNote({
-  modelIds,
+  modelIds: _modelIds,
 }: {
   modelIds: Iterable<string>;
 }) {
@@ -17,7 +19,7 @@ export function FreeOpenHandsModelsNote({
       <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
       <span>
         {t(I18nKey.SETTINGS$OPENHANDS_FREE_MODELS_NOTE, {
-          ids: [...modelIds].join(", "),
+          ids: PRODUCT_MODEL_LABEL,
         })}
       </span>
     </p>

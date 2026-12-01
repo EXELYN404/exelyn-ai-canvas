@@ -97,7 +97,7 @@ async function openConversation(page: Page, path: string) {
   });
   await page.goto(path);
   const consent = page.getByRole("dialog", {
-    name: "Help improve EXELYN AI",
+    name: "Help improve EXELYN-1P",
   });
   await expect(consent).toBeVisible({ timeout: 30_000 });
   await consent.getByRole("checkbox").uncheck();

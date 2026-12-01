@@ -15,8 +15,8 @@ import type {
  * fields must NOT be carried over — the server's `extra="forbid"` profile
  * union rejects a payload mixing openhands and acp fields — so a kind switch
  * stays a clean variant replacement built from the edited fields alone. A new
- * EXELYN AI variant selects the recommended catalog skills, not the server's
- * default of all of them (EXELYN AI#16302).
+ * EXELYN-1P variant selects the recommended catalog skills, not the server's
+ * default of all of them (EXELYN-1P#16302).
  *
  * Identity (`id` / `name` / `revision`) is stripped from the merge: the path
  * name is authoritative on save, and the server preserves the namesake's id

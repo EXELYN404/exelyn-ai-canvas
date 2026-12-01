@@ -28,7 +28,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => {
 
 const cloudBackend: Backend = {
   id: "cloud-ohe",
-  name: "EXELYN AI Cloud",
+  name: "EXELYN-1P Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "cloud-key",
   kind: "cloud",

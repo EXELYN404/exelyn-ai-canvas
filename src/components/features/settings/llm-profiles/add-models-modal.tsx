@@ -10,6 +10,7 @@ import type { SaveProfileRequest } from "#/api/profiles-service/profiles-service
 import type { ProviderConnection } from "#/api/provider-connections-service/provider-connections-service.api";
 import { mapProvider } from "#/utils/map-provider";
 import { deriveProfileNameFromModel } from "#/utils/derive-profile-name";
+import { formatModelNameForDisplay } from "#/utils/format-model-name";
 import {
   displayErrorToast,
   displaySuccessToast,
@@ -478,10 +479,8 @@ export function AddModelsModal({
             <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
               {visibleRows.map((row) => {
                 const disabled = submitting || row.status === "saved";
-                // Show the model name without the provider prefix — the
-                // prefix is implied by the selected connection and just adds
-                // visual noise to every row.
-                const shortName = row.model.split("/").pop() ?? row.model;
+                const shortName =
+                  formatModelNameForDisplay(row.model) ?? row.model;
                 return (
                   <li
                     key={row.model}
@@ -499,7 +498,7 @@ export function AddModelsModal({
                     />
                     <span
                       className="min-w-0 flex-1 truncate text-sm text-contrast"
-                      title={row.model}
+                      title={shortName}
                     >
                       {shortName}
                     </span>

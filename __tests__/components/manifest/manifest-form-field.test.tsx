@@ -30,7 +30,7 @@ const LOCAL_BACKEND: Backend = {
 
 const CLOUD_BACKEND: Backend = {
   id: "cloud-1",
-  name: "EXELYN AI Cloud",
+  name: "EXELYN-1P Cloud",
   host: "https://app.all-hands.dev",
   apiKey: "bearer-token",
   kind: "cloud",
@@ -189,13 +189,13 @@ describe("SetupFormField repo-picker", () => {
     // Act
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/agent-server-gui",
+      "EXELYN-1P/agent-server-gui",
     );
 
     // Assert — the required field is answerable, in the `owner/repo` shape the
     // create payload sends as `repos[0].url`.
     expect(onValueChange).toHaveBeenLastCalledWith(
-      "EXELYN AI/agent-server-gui",
+      "EXELYN-1P/agent-server-gui",
     );
   });
 
@@ -209,19 +209,19 @@ describe("SetupFormField repo-picker", () => {
     // Act
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/automation",
+      "EXELYN-1P/automation",
     );
     await user.click(screen.getByTestId("setup-list-repository-add"));
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/extensions",
+      "EXELYN-1P/extensions",
     );
     await user.click(screen.getByTestId("setup-list-repository-add"));
 
     // Assert — one automation polling both, which is what the entry supports.
     expect(onValueChange).toHaveBeenLastCalledWith([
-      "EXELYN AI/automation",
-      "EXELYN AI/extensions",
+      "EXELYN-1P/automation",
+      "EXELYN-1P/extensions",
     ]);
   });
 
@@ -235,24 +235,24 @@ describe("SetupFormField repo-picker", () => {
     // Act
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/automation{Enter}",
+      "EXELYN-1P/automation{Enter}",
     );
 
     // Assert
-    expect(onValueChange).toHaveBeenLastCalledWith(["EXELYN AI/automation"]);
+    expect(onValueChange).toHaveBeenLastCalledWith(["EXELYN-1P/automation"]);
   });
 
   it("does not add a repository already in the list", async () => {
     // Arrange — adding it twice polls it twice per run for one result.
     const { onValueChange, user } = renderRepositoryField(LOCAL_BACKEND, {
       field: REPOSITORIES_FIELD,
-      initialValue: ["EXELYN AI/automation"],
+      initialValue: ["EXELYN-1P/automation"],
     });
 
     // Act
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/automation{Enter}",
+      "EXELYN-1P/automation{Enter}",
     );
 
     // Assert
@@ -263,16 +263,16 @@ describe("SetupFormField repo-picker", () => {
     // Arrange
     const { onValueChange, user } = renderRepositoryField(LOCAL_BACKEND, {
       field: REPOSITORIES_FIELD,
-      initialValue: ["EXELYN AI/automation", "EXELYN AI/extensions"],
+      initialValue: ["EXELYN-1P/automation", "EXELYN-1P/extensions"],
     });
 
     // Act
     await user.click(
-      screen.getByTestId("setup-list-repository-remove-EXELYN AI/automation"),
+      screen.getByTestId("setup-list-repository-remove-EXELYN-1P/automation"),
     );
 
     // Assert
-    expect(onValueChange).toHaveBeenLastCalledWith(["EXELYN AI/extensions"]);
+    expect(onValueChange).toHaveBeenLastCalledWith(["EXELYN-1P/extensions"]);
   });
 
   it("names the input the entry's own label for a screen reader", () => {
@@ -294,20 +294,20 @@ describe("SetupFormField repo-picker", () => {
     // user saying they answered it.
     const { onValueChange, user } = renderRepositoryField(LOCAL_BACKEND, {
       field: REPOSITORIES_FIELD,
-      initialValue: ["EXELYN AI/automation"],
+      initialValue: ["EXELYN-1P/automation"],
     });
 
     // Act
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN AI/extensions",
+      "EXELYN-1P/extensions",
     );
     await user.tab();
 
     // Assert
     expect(onValueChange).toHaveBeenLastCalledWith([
-      "EXELYN AI/automation",
-      "EXELYN AI/extensions",
+      "EXELYN-1P/automation",
+      "EXELYN-1P/extensions",
     ]);
   });
 

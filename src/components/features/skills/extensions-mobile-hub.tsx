@@ -19,7 +19,7 @@ import { EXTENSIONS_NAV_ITEMS } from "./extensions-navigation";
 
 /**
  * The Skills item points to a cloud-hosted page; so does the MCP Servers item
- * on an EXELYN AI Enterprise instance with organization MCP servers on.
+ * on an EXELYN-1P Enterprise instance with organization MCP servers on.
  */
 const CLOUD_LINKED_EXTENSION_PATH = "/skills";
 /**

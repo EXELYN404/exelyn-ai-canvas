@@ -179,12 +179,12 @@ describe("useTaskPolling", () => {
     vi.mocked(AgentServerConversationService.getStartTask).mockResolvedValue({
       ...readyTask,
       request: {
-        selected_repository: "EXELYN AI/agent-canvas",
+        selected_repository: "EXELYN-1P/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
         plugins: [
           {
-            source: "github:EXELYN AI/extensions",
+            source: "github:EXELYN-1P/extensions",
             ref: "v1",
             repo_path: "plugins/weather",
             parameters: { apiKey: "secret" },
@@ -204,12 +204,12 @@ describe("useTaskPolling", () => {
       );
     });
     expect(getStoredConversationMetadata("conversation-1")).toEqual({
-      selected_repository: "EXELYN AI/agent-canvas",
+      selected_repository: "EXELYN-1P/agent-canvas",
       selected_branch: "main",
       git_provider: "github",
       plugins: [
         {
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
           ref: "v1",
           repo_path: "plugins/weather",
         },

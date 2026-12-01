@@ -736,10 +736,10 @@ export const eventsToHtml = (
     h2 { margin: 0; font-size: 1rem; }
     .model { margin: 8px 0 32px; color: #9ca3af; }
     .message, details, .tool-summary, .note { margin: 16px 0; border: 1px solid #374151; border-radius: 10px; padding: 16px; background: #1f2937; }
-    .user { border-left: 4px solid #60a5fa; }
+    .user { border-left: 4px solid #d4d4d8; }
     .assistant { border-left: 4px solid #34d399; }
     .error { border-left: 4px solid #f87171; }
-    .note { border-left: 4px solid #a78bfa; }
+    .note { border-left: 4px solid #a1a1aa; }
     header, summary, .tool-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
     summary { cursor: pointer; }
     time { flex: none; color: #9ca3af; font-size: .75rem; font-weight: 400; }

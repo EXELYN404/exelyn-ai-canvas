@@ -64,7 +64,7 @@ const WORKLOGS_URL = `/api/organizations/${ORG_ID}/factories/${FACTORY_ID}/workl
 
 const cloudBackend: Backend = {
   id: "cloud-1",
-  name: "EXELYN AI Enterprise",
+  name: "EXELYN-1P Enterprise",
   host: CLOUD_HOST,
   apiKey: "token",
   kind: "cloud",

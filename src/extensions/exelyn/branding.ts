@@ -1,18 +1,19 @@
-// LiteLLM keeps the upstream ids; EXELYN AI is what the product shows.
-const BRANDED_MODELS: Record<string, string> = {
-  "openai/kilo-auto/free": "EXELYN AI",
-  "kilo-auto/free": "EXELYN AI",
-  "openai/exelyn-auto/free": "EXELYN AI",
-};
+/**
+ * The only model label the product exposes. Upstream routing ids (LiteLLM,
+ * Kilo, provider slugs) stay server-side; every surface renders this instead.
+ */
+export const PRODUCT_MODEL_LABEL = "EXELYN-1P";
 
-/** Model label for EXELYN-branded routes, or null when the model is not ours. */
-export function brandModelLabel(model: string | null | undefined): string | null {
+/** Model label for a routed model: EXELYN never shows upstream ids. */
+export function brandModelLabel(
+  model: string | null | undefined,
+): string | null {
   if (!model) return null;
-  return BRANDED_MODELS[model] ?? null;
+  return PRODUCT_MODEL_LABEL;
 }
 
-/** The seeded default profile is the EXELYN AI one; keep its id, brand the label. */
+/** The seeded default profile is the EXELYN-1P one; keep its id, brand the label. */
 export function brandProfileName(name: string | null | undefined): string {
   if (!name) return "";
-  return name === "default" ? "EXELYN AI" : name;
+  return name === "default" ? PRODUCT_MODEL_LABEL : name;
 }

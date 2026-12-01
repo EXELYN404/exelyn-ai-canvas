@@ -51,8 +51,8 @@ const OPENHANDS_TEMPLATE = "openhands";
 const SANDBOX_SIZE_SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
 /**
- * Flat agents.yaml for an EXELYN AI agent. `template` must stay explicit:
- * harness-api has no agent kind that derives an EXELYN AI sandbox template,
+ * Flat agents.yaml for an EXELYN-1P agent. `template` must stay explicit:
+ * harness-api has no agent kind that derives an EXELYN-1P sandbox template,
  * so omitting it would boot a sandbox with no agent-server on :8000. No LLM
  * key goes here: the agent's LLM is configured in the session's own
  * agent-server (Settings → LLM) once connected.

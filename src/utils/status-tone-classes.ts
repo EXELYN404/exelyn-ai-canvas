@@ -1,6 +1,6 @@
 /**
  * Theme-aware status colors for the light palettes. Call sites retain their
- * established `dark:` classes so EXELYN AI Neutral remains visually stable.
+ * established `dark:` classes so EXELYN-1P Neutral remains visually stable.
  * The unprefixed semantic classes repair Light+ and Solarized Light without
  * turning this accessibility follow-up into a dark-theme redesign.
  */

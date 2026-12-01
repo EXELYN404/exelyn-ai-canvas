@@ -356,7 +356,7 @@ describe("LlmSettingsLocalView", () => {
   });
 
   describe("create mode form initialization", () => {
-    it("prefills the free EXELYN AI default when creating a new profile", async () => {
+    it("prefills the free EXELYN-1P default when creating a new profile", async () => {
       const user = userEvent.setup();
       renderWithProviders(<LlmSettingsLocalView />);
 
@@ -375,7 +375,7 @@ describe("LlmSettingsLocalView", () => {
       );
     });
 
-    it("prefills the DB-selected EXELYN AI default when creating a new profile", async () => {
+    it("prefills the DB-selected EXELYN-1P default when creating a new profile", async () => {
       useFreeModelsStore.getState().setFlags({
         freeModels: new Set(["openhands/gpt-5.2"]),
         defaultModel: "openhands/gpt-5.2",
@@ -919,7 +919,7 @@ describe("LlmSettingsLocalView", () => {
   });
 
   describe("Basic tab save", () => {
-    it("preserves hidden base_url for EXELYN AI models without a model change", async () => {
+    it("preserves hidden base_url for EXELYN-1P models without a model change", async () => {
       // Arrange — a profile has an actual advanced base_url value. Switching to
       // Basic hides it, but saving without changing the model must not wipe it.
       const user = userEvent.setup();
@@ -1142,7 +1142,7 @@ describe("LlmSettingsLocalView", () => {
       const { displayErrorToast } =
         await import("#/utils/custom-toast-handlers");
       const reason =
-        "The configured model has a context window of 16,000 tokens, which is below the minimum of 16,384 tokens required for EXELYN AI to function properly.";
+        "The configured model has a context window of 16,000 tokens, which is below the minimum of 16,384 tokens required for EXELYN-1P to function properly.";
       vi.mocked(ProfilesService.validateProfile).mockResolvedValue(null);
       mockSaveMutateAsync.mockRejectedValueOnce(
         new HttpError(
@@ -1219,7 +1219,7 @@ describe("shouldReapplyProfileAfterSave", () => {
   });
 });
 
-describe("LlmSettingsLocalView - EXELYN AI provider on cloud", () => {
+describe("LlmSettingsLocalView - EXELYN-1P provider on cloud", () => {
   const mockSaveMutateAsync = vi.fn();
 
   beforeEach(() => {
@@ -1247,7 +1247,7 @@ describe("LlmSettingsLocalView - EXELYN AI provider on cloud", () => {
         ReturnType<typeof useSaveLlmProfileHook.useSaveLlmProfile>
       >(mockSaveMutateAsync),
     );
-    // Cloud backend: the EXELYN AI provider is backed by a server-minted key.
+    // Cloud backend: the EXELYN-1P provider is backed by a server-minted key.
     vi.spyOn(activeBackendContext, "useActiveBackend").mockReturnValue({
       backend: mockCloudBackend,
     } as ReturnType<typeof activeBackendContext.useActiveBackend>);
@@ -1257,14 +1257,14 @@ describe("LlmSettingsLocalView - EXELYN AI provider on cloud", () => {
     mockSaveMutateAsync.mockResolvedValue({ success: true });
   });
 
-  it("strips api_key and base_url when saving an EXELYN AI provider profile", async () => {
+  it("strips api_key and base_url when saving an EXELYN-1P provider profile", async () => {
     const user = userEvent.setup();
     renderWithProviders(<LlmSettingsLocalView />);
 
     await user.click(screen.getByTestId("add-llm-profile"));
 
     // The mocked LlmSettingsScreen seeds an openai model by default; switch to
-    // an EXELYN AI provider model and enter an api_key the save must drop.
+    // an EXELYN-1P provider model and enter an api_key the save must drop.
     const modelInput = screen.getByTestId("mock-basic-model-input");
     await user.clear(modelInput);
     await user.type(modelInput, "openhands/kimi-k3");

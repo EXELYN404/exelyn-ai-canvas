@@ -18,6 +18,8 @@
  * is also stripped. Blank lines and non-list lines are skipped, and names are
  * de-duplicated while preserving first-seen order.
  */
+import { getProviderId } from "#/utils/map-provider";
+
 export function parseModelTableNames(
   modelTable: string | null | undefined,
 ): string[] {
@@ -44,7 +46,8 @@ export function parseModelTableNames(
  * openhands, anthropic, gemini, openai and similar litellm providers.
  */
 export function buildRouterModel(provider: string, name: string): string {
-  return `${provider.toLowerCase()}/${name}`;
+  // Accept the branded provider label as well as the raw provider id.
+  return `${getProviderId(provider).toLowerCase()}/${name}`;
 }
 
 /**

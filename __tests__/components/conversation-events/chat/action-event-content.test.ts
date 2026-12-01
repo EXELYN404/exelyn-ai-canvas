@@ -189,13 +189,13 @@ describe("action event content", () => {
       const event = makeActionEvent({
         kind: "MCPToolAction",
         data: {
-          repository: "EXELYN AI/agent-canvas",
+          repository: "EXELYN-1P/agent-canvas",
           labels: ["tests", "mutation"],
         },
       });
 
       expect(getActionContent(event)).toBe(
-        '**MCP Tool Call**\n\n**Arguments:**\n```json\n{\n  "repository": "EXELYN AI/agent-canvas",\n  "labels": [\n    "tests",\n    "mutation"\n  ]\n}\n```',
+        '**MCP Tool Call**\n\n**Arguments:**\n```json\n{\n  "repository": "EXELYN-1P/agent-canvas",\n  "labels": [\n    "tests",\n    "mutation"\n  ]\n}\n```',
       );
     });
 

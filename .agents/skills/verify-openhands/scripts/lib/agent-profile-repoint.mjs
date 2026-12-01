@@ -8,7 +8,7 @@
 // uses it, and deleting the onboarding profile answers 409 ("referenced by
 // 1 agent profile(s)").
 //
-// Only `default` moves, and only when it is an EXELYN AI profile whose
+// Only `default` moves, and only when it is an EXELYN-1P profile whose
 // reference names another LLM profile that exists. Named agent profiles are
 // deliberate picks. `llm set` never moves it: recipes activate throwaway
 // profiles with it and delete them afterwards. A reference to a missing

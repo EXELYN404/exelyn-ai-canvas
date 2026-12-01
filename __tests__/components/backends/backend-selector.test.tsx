@@ -361,7 +361,7 @@ describe("BackendSelector", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN AI Cloud",
+            name: "EXELYN-1P Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "",
             kind: "cloud",
@@ -377,15 +377,15 @@ describe("BackendSelector", () => {
     await waitFor(() => {
       const wrapper = screen.getByTestId("backend-selector");
       const input = wrapper.querySelector("input") as HTMLInputElement;
-      expect(input.value).toBe("EXELYN AI Cloud – Acme Inc");
+      expect(input.value).toBe("EXELYN-1P Cloud – Acme Inc");
     });
 
     await openDropdown();
 
     await waitFor(() => {
-      expect(menuRow("EXELYN AI Cloud – Personal")).toBeInTheDocument();
+      expect(menuRow("EXELYN-1P Cloud – Personal")).toBeInTheDocument();
     });
-    expect(menuRow("EXELYN AI Cloud – Acme Inc")).toBeInTheDocument();
+    expect(menuRow("EXELYN-1P Cloud – Acme Inc")).toBeInTheDocument();
     expect(getCurrentCloudApiKey).not.toHaveBeenCalled();
   });
 
@@ -910,7 +910,7 @@ describe("BackendSelector", () => {
       <TestSeed
         onMount={(ctx) => {
           ctx.addBackend({
-            name: "EXELYN AI Cloud",
+            name: "EXELYN-1P Cloud",
             host: "https://app.all-hands.dev",
             apiKey: "",
             kind: "cloud",
@@ -925,7 +925,7 @@ describe("BackendSelector", () => {
     await waitFor(() => {
       const wrapper = screen.getByTestId("backend-selector");
       const input = wrapper.querySelector("input") as HTMLInputElement;
-      expect(input.value).toBe("EXELYN AI Cloud – Acme Inc");
+      expect(input.value).toBe("EXELYN-1P Cloud – Acme Inc");
     });
 
     // Act
@@ -933,7 +933,7 @@ describe("BackendSelector", () => {
 
     // Assert: the org rows render, but no footer actions do.
     await waitFor(() => {
-      expect(menuRow("EXELYN AI Cloud – Acme Inc")).toBeInTheDocument();
+      expect(menuRow("EXELYN-1P Cloud – Acme Inc")).toBeInTheDocument();
     });
     expect(
       screen.queryByTestId("manage-backends-menu-item"),

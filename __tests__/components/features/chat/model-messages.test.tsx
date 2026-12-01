@@ -78,7 +78,7 @@ describe("ModelMessages", () => {
     expect(profileToggle).toHaveAttribute("aria-expanded", "true");
 
     expect(
-      screen.getByText(/model:\s+anthropic\/claude-haiku-4-5/),
+      screen.getByText(/model:\s+EXELYN-1P/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/base_url:\s+https:\/\/llm\.example\.test/),
@@ -166,7 +166,7 @@ describe("ModelMessages", () => {
     expect(screen.queryByText("Agent’s reason:")).not.toBeInTheDocument();
   });
 
-  it("labels a DB-flagged free EXELYN AI route in expanded profile diagnostics", async () => {
+  it("labels a DB-flagged free EXELYN-1P route in expanded profile diagnostics", async () => {
     const user = userEvent.setup();
     useFreeModelsStore.getState().setFlags({
       freeModels: new Set(["openhands/glm-5.2"]),
@@ -194,7 +194,7 @@ describe("ModelMessages", () => {
     );
 
     expect(
-      screen.getByText(/model:\s+openhands\/glm-5\.2 \(free\)/),
+      screen.getByText(/model:\s+EXELYN-1P \(free\)/),
     ).toBeInTheDocument();
   });
 

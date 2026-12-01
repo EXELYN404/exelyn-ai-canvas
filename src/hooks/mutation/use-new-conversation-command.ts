@@ -31,7 +31,7 @@ export const useNewConversationCommand = () => {
         throw new Error("No active conversation");
       }
 
-      // /new reuses the parent conversation's sandbox (matches EXELYN AI
+      // /new reuses the parent conversation's sandbox (matches EXELYN-1P
       // cloud behavior); it is NOT a sub-conversation, so parent_conversation_id
       // and agent_type stay undefined.
       const startTask = await launchConversation(

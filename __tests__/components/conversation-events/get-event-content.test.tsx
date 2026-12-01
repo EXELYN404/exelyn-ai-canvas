@@ -64,7 +64,7 @@ const terminalObservationEvent: ObservationEvent = {
       hostname: "runtime",
       prefix: "",
       suffix: "",
-      working_dir: "/workspace/project/EXELYN AI",
+      working_dir: "/workspace/project/EXELYN-1P",
       py_interpreter_path: null,
     },
   },

@@ -167,12 +167,12 @@ describe("ChatInputProfileMenuContent", () => {
 
   it("preserves repository and plugin context when changing a blank conversation profile", () => {
     setStoredConversationMetadata("conv-repo", {
-      selected_repository: "EXELYN AI/agent-canvas",
+      selected_repository: "EXELYN-1P/agent-canvas",
       selected_branch: "feature",
       git_provider: "github",
       plugins: [
         {
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
           ref: "v1",
           repo_path: "plugins/weather",
         },
@@ -181,7 +181,7 @@ describe("ChatInputProfileMenuContent", () => {
     useActiveConversationMock.mockReturnValue({
       data: {
         id: "conv-repo",
-        selected_repository: "EXELYN AI/agent-canvas",
+        selected_repository: "EXELYN-1P/agent-canvas",
         selected_branch: "feature",
         git_provider: "github",
         launched_agent_profile: {
@@ -201,13 +201,13 @@ describe("ChatInputProfileMenuContent", () => {
       expect.objectContaining({
         agentProfileId: "id-codex",
         repository: {
-          name: "EXELYN AI/agent-canvas",
+          name: "EXELYN-1P/agent-canvas",
           gitProvider: "github",
           branch: "feature",
         },
         plugins: [
           {
-            source: "github:EXELYN AI/extensions",
+            source: "github:EXELYN-1P/extensions",
             ref: "v1",
             repo_path: "plugins/weather",
           },

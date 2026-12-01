@@ -95,7 +95,7 @@ export function ChatInputActions({
     agentProfilesAvailable &&
     !(conversationId?.startsWith("task-") ?? false) &&
     (agentProfilesForStart.data?.profiles?.length ?? 0) > 0;
-  // Code/Plan mode switching is a cloud EXELYN AI feature — it doesn't apply
+  // Code/Plan mode switching is a cloud EXELYN-1P feature — it doesn't apply
   // to ACP conversations (which have no "plan" mode), so hide it when ACP.
   const showChangeAgentButton = isCloud && !modelState.isAcpContext;
   const webSocketStatus = useUnifiedWebSocketStatus();

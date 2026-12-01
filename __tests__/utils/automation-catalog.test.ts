@@ -397,7 +397,7 @@ describe("getAutomationAvailability", () => {
     expect(suggested.has("jira-dc-to-bitbucket-dc")).toBe(true);
   });
 
-  it("leaves EXELYN AI Cloud's catalog alone, Data Center templates included", () => {
+  it("leaves EXELYN-1P Cloud's catalog alone, Data Center templates included", () => {
     // Arrange
     const instance = {
       deploymentMode: "cloud",

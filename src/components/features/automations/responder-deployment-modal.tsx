@@ -16,7 +16,7 @@ interface ResponderDeploymentModalProps {
   onClose: () => void;
   /** Fired for the "Continue with local setup" action. */
   onContinueLocal: () => void;
-  /** Fired for an external-URL action (e.g. EXELYN AI Cloud integrations). */
+  /** Fired for an external-URL action (e.g. EXELYN-1P Cloud integrations). */
   onOpenUrl: (url: string) => void;
 }
 

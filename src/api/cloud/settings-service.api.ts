@@ -176,7 +176,7 @@ export async function saveCloudSettings(diff: {
     // OpenHandsAgentSettings, whose `agent_context` is a required
     // AgentContext (not Optional). A literal `agent_context: null` fails
     // backend validation, so drop it and let the backend keep/default it.
-    // See EXELYN AI/agent-canvas#981.
+    // See EXELYN-1P/agent-canvas#981.
     if (agentDiff.agent_context === null) {
       delete agentDiff.agent_context;
     }
@@ -243,8 +243,8 @@ export interface CloudIntegrationsConfig {
   /** Whether the built-in Slack integration is enabled. */
   isSlackEnabled: boolean;
   /**
-   * How the instance is deployed: `cloud` for EXELYN AI Cloud, `self_hosted`
-   * for an EXELYN AI Enterprise install, or null when it reports neither.
+   * How the instance is deployed: `cloud` for EXELYN-1P Cloud, `self_hosted`
+   * for an EXELYN-1P Enterprise install, or null when it reports neither.
    */
   deploymentMode: string | null;
   /**
@@ -255,7 +255,7 @@ export interface CloudIntegrationsConfig {
   /**
    * Whether the instance has Agent Profiles turned on
    * (`feature_flags.enable_agent_profiles_page`). Only meaningful on a
-   * self-hosted instance: EXELYN AI Cloud reports it false and still runs
+   * self-hosted instance: EXELYN-1P Cloud reports it false and still runs
    * profiles.
    */
   isAgentProfilesEnabled: boolean;

@@ -54,7 +54,7 @@ export function buildDefaultProfileMigration(
     disabled_skills: skills.disabled_skills,
   };
 
-  // Global settings left on an ACP agent carry no EXELYN AI behavior.
+  // Global settings left on an ACP agent carry no EXELYN-1P behavior.
   const agent: Record<string, unknown> = settings.agent_settings ?? {};
   if (agent.agent_kind === "acp") return migrated;
 
@@ -99,7 +99,7 @@ export function buildDefaultProfileMigration(
 }
 
 /**
- * Copy global agent behavior into an EXELYN AI `default`, once. It also gets
+ * Copy global agent behavior into an EXELYN-1P `default`, once. It also gets
  * every MCP server switched on, every secret, and the active LLM profile. An
  * ACP `default` already launched as stored, so it is left alone.
  */

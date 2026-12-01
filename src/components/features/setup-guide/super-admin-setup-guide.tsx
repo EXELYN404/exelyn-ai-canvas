@@ -74,7 +74,7 @@ function cloudPageUrl(
 
 /**
  * Floating lower-right setup guide for the enterprise Super Admin, matching
- * the guide in the EXELYN AI Enterprise app. Steps that live in the
+ * the guide in the EXELYN-1P Enterprise app. Steps that live in the
  * enterprise app link back to it; progress is read from the server.
  */
 export default function SuperAdminSetupGuide() {

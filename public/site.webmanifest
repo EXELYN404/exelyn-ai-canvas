@@ -1,7 +1,7 @@
 {
-    "name": "EXELYN AI",
+    "name": "EXELYN-1P",
     "short_name": "EXELYN",
-    "description": "EXELYN AI \u2014 agent workspace for building and shipping software.",
+    "description": "EXELYN-1P \u2014 agent workspace for building and shipping software.",
     "start_url": "./",
     "scope": "./",
     "categories": [

@@ -59,7 +59,7 @@ vi.mock("react-i18next", () => ({
 
     return (
       <>
-        Start a new conversation and tell EXELYN AI to{" "}
+        Start a new conversation and tell EXELYN-1P to{" "}
         {components?.example
           ? React.cloneElement(
               components.example,

@@ -83,7 +83,7 @@ vi.mock("#/api/agent-profiles-service/agent-profiles-service.api", () => ({
 
 // Service-level mock (not the hook): the instance config behind
 // useCloudIntegrationsConfig, which tells a self-hosted instance that turned
-// Agent Profiles off apart from EXELYN AI Cloud (OHE-3934).
+// Agent Profiles off apart from EXELYN-1P Cloud (OHE-3934).
 const saasInstanceConfig: CloudIntegrationsConfig = {
   providersConfigured: [],
   isJiraEnabled: false,
@@ -165,7 +165,7 @@ describe("ChatInputActions", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the LLM-profile picker inside a blank local EXELYN AI conversation", () => {
+  it("renders the LLM-profile picker inside a blank local EXELYN-1P conversation", () => {
     useActiveConversationMock.mockReturnValue({
       data: { conversation_id: "test-conversation-id", llm_model: null },
     });
@@ -183,7 +183,7 @@ describe("ChatInputActions", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the LLM-profile switcher inside a started local EXELYN AI conversation", () => {
+  it("renders the LLM-profile switcher inside a started local EXELYN-1P conversation", () => {
     useActiveConversationMock.mockReturnValue({
       data: { conversation_id: "test-conversation-id", llm_model: "gpt-4o" },
     });
@@ -269,9 +269,9 @@ describe("ChatInputActions", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the LLM-profile switcher inside a cloud EXELYN AI conversation", () => {
+  it("renders the LLM-profile switcher inside a cloud EXELYN-1P conversation", () => {
     // /switch_profile is a real endpoint on both backends (cloud proxies
-    // POST /api/v1/app-conversations/{id}/switch_profile) — cloud EXELYN AI
+    // POST /api/v1/app-conversations/{id}/switch_profile) — cloud EXELYN-1P
     // conversations get the same live-switch picker as local (#1571 review).
     setRegisteredBackends([cloudBackend]);
     setActiveSelection({ backendId: cloudBackend.id });
@@ -508,7 +508,7 @@ describe("ChatInputActions — Agent Profiles turned off on a self-hosted instan
       { navigation: { conversationId: null } },
     );
 
-    // Open until the instance config arrives, as on EXELYN AI Cloud.
+    // Open until the instance config arrives, as on EXELYN-1P Cloud.
     expect(
       await screen.findByTestId("agent-profile-pill-stub"),
     ).toBeInTheDocument();
@@ -536,7 +536,7 @@ describe("ChatInputActions — Agent Profiles turned off on a self-hosted instan
 
   it.each([
     [
-      "EXELYN AI Cloud, which reports the flag off",
+      "EXELYN-1P Cloud, which reports the flag off",
       { deploymentMode: "cloud", isAgentProfilesEnabled: false },
     ],
     [

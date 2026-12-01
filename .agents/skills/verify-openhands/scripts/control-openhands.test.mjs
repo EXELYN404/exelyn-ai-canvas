@@ -1391,7 +1391,7 @@ test("map baseline reads the index line, and map affected starts from it by defa
   });
   const json = JSON.parse(affected.stdout);
   if (recorded === null) {
-    // Until the index carries the line (EXELYN AI/EXELYN AI#18085), the
+    // Until the index carries the line (EXELYN-1P/EXELYN-1P#18085), the
     // default range cannot be computed and the usage error says so.
     assert.match(hint, /no `Maintenance baseline:` line/);
     assert.equal(affected.status, 2, affected.stdout);

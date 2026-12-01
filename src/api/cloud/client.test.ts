@@ -28,7 +28,7 @@ vi.mock("../backend-registry/active-store", () => ({
   getActiveBackend: () => ({
     backend: {
       id: "locked-cloud",
-      name: "EXELYN AI Cloud",
+      name: "EXELYN-1P Cloud",
       host: "https://cloud.example.test",
       apiKey: "",
       kind: "cloud",

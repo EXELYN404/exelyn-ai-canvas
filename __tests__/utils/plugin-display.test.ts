@@ -9,7 +9,7 @@ import {
 
 function buildPlugin(overrides: Partial<PluginSpec> = {}): PluginSpec {
   return {
-    source: "github:EXELYN AI/extensions",
+    source: "github:EXELYN-1P/extensions",
     ref: null,
     repo_path: null,
     parameters: null,
@@ -42,15 +42,15 @@ describe("getPluginDisplayName", () => {
   });
 
   it.each([
-    ["github:EXELYN AI/extensions", "EXELYN AI/extensions"],
+    ["github:EXELYN-1P/extensions", "EXELYN-1P/extensions"],
     ["github:", ""],
-    ["https://github.com/EXELYN AI/extensions.git", "extensions"],
-    ["https://github.com/EXELYN AI/extensions", "extensions"],
-    ["git+ssh://github.com/EXELYN AI/extensions.git", "extensions"],
-    ["git@github.com:EXELYN AI/extensions.git", "extensions"],
-    ["EXELYN AI/extensions.git", "extensions"],
-    ["EXELYN AI/extensions.GIT", "extensions.GIT"],
-    ["EXELYN AI/extensions.git.backup", "extensions.git.backup"],
+    ["https://github.com/EXELYN-1P/extensions.git", "extensions"],
+    ["https://github.com/EXELYN-1P/extensions", "extensions"],
+    ["git+ssh://github.com/EXELYN-1P/extensions.git", "extensions"],
+    ["git@github.com:EXELYN-1P/extensions.git", "extensions"],
+    ["EXELYN-1P/extensions.git", "extensions"],
+    ["EXELYN-1P/extensions.GIT", "extensions.GIT"],
+    ["EXELYN-1P/extensions.git.backup", "extensions.git.backup"],
     ["local-plugin", "local-plugin"],
     ["local-plugin.git", "local-plugin.git"],
     ["", ""],
@@ -58,7 +58,7 @@ describe("getPluginDisplayName", () => {
     expect(getPluginDisplayName(buildPlugin({ source }))).toBe(expectedName);
   });
 
-  it.each(["https://github.com/EXELYN AI/extensions/", "/", "///"])(
+  it.each(["https://github.com/EXELYN-1P/extensions/", "/", "///"])(
     "falls back to the full source when %j ends in an empty segment",
     (source) => {
       expect(getPluginDisplayName(buildPlugin({ source }))).toBe(source);
@@ -82,21 +82,21 @@ describe("getPluginDisplayName", () => {
       getPluginDisplayName(
         buildPlugin({
           repo_path: "///",
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
         }),
       ),
-    ).toBe("EXELYN AI/extensions");
+    ).toBe("EXELYN-1P/extensions");
   });
 });
 
 describe("isLocalPluginSource", () => {
   it.each([
-    "github:EXELYN AI/extensions",
+    "github:EXELYN-1P/extensions",
     "github:",
-    "https://github.com/EXELYN AI/extensions.git",
-    "HTTP://github.com/EXELYN AI/extensions.git",
-    "git+ssh://github.com/EXELYN AI/extensions.git",
-    "ssh://git@github.com/EXELYN AI/extensions.git",
+    "https://github.com/EXELYN-1P/extensions.git",
+    "HTTP://github.com/EXELYN-1P/extensions.git",
+    "git+ssh://github.com/EXELYN-1P/extensions.git",
+    "ssh://git@github.com/EXELYN-1P/extensions.git",
     "file:///tmp/local-plugin",
     "a://host/repository",
     "z9+.-://host/repository",
@@ -111,10 +111,10 @@ describe("isLocalPluginSource", () => {
     "../plugins/weather",
     "bare-plugin",
     "",
-    "GitHub:EXELYN AI/extensions",
-    "1https://github.com/EXELYN AI/extensions",
-    "git_ssh://github.com/EXELYN AI/extensions",
-    "ssh:git@github.com/EXELYN AI/extensions",
+    "GitHub:EXELYN-1P/extensions",
+    "1https://github.com/EXELYN-1P/extensions",
+    "git_ssh://github.com/EXELYN-1P/extensions",
+    "ssh:git@github.com/EXELYN-1P/extensions",
   ])("classifies the non-URL coordinate %j as local", (source) => {
     expect(isLocalPluginSource(buildPlugin({ source }))).toBe(true);
   });
@@ -125,41 +125,41 @@ describe("getPluginSourceLabel", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
           ref: "main",
         }),
       ),
-    ).toBe("EXELYN AI/extensions @ main");
+    ).toBe("EXELYN-1P/extensions @ main");
   });
 
   it.each([undefined, null, ""])("omits a missing or empty ref (%j)", (ref) => {
     expect(
       getPluginSourceLabel(
-        buildPlugin({ source: "github:EXELYN AI/extensions", ref }),
+        buildPlugin({ source: "github:EXELYN-1P/extensions", ref }),
       ),
-    ).toBe("EXELYN AI/extensions");
+    ).toBe("EXELYN-1P/extensions");
   });
 
   it("preserves non-GitHub source coordinates", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "https://github.com/EXELYN AI/extensions.git",
+          source: "https://github.com/EXELYN-1P/extensions.git",
           ref: "v1.2.3",
         }),
       ),
-    ).toBe("https://github.com/EXELYN AI/extensions.git @ v1.2.3");
+    ).toBe("https://github.com/EXELYN-1P/extensions.git @ v1.2.3");
   });
 
   it("only removes github: when it prefixes the source coordinate", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "mirror:github:EXELYN AI/extensions",
+          source: "mirror:github:EXELYN-1P/extensions",
           ref: "main",
         }),
       ),
-    ).toBe("mirror:github:EXELYN AI/extensions @ main");
+    ).toBe("mirror:github:EXELYN-1P/extensions @ main");
   });
 
   it.each([
@@ -181,12 +181,12 @@ describe("pluginReferenceKey", () => {
     expect(
       pluginReferenceKey(
         buildPlugin({
-          source: "github:EXELYN AI/extensions",
+          source: "github:EXELYN-1P/extensions",
           ref: "main",
           repo_path: "plugins/weather/",
         }),
       ),
-    ).toBe("github:EXELYN AI/extensions main plugins/weather/");
+    ).toBe("github:EXELYN-1P/extensions main plugins/weather/");
   });
 
   it("normalizes null, undefined, and empty optional coordinates", () => {
@@ -194,7 +194,7 @@ describe("pluginReferenceKey", () => {
       buildPlugin({ ref: undefined, repo_path: undefined }),
     );
 
-    expect(withoutOptionals).toBe("github:EXELYN AI/extensions  ");
+    expect(withoutOptionals).toBe("github:EXELYN-1P/extensions  ");
     expect(
       pluginReferenceKey(buildPlugin({ ref: null, repo_path: null })),
     ).toBe(withoutOptionals);
@@ -205,7 +205,7 @@ describe("pluginReferenceKey", () => {
 
   it("ignores display-only data and parameters", () => {
     const coordinates = {
-      source: "github:EXELYN AI/extensions",
+      source: "github:EXELYN-1P/extensions",
       ref: "main",
       repo_path: "plugins/weather",
     };

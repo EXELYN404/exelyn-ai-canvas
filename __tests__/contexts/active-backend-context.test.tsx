@@ -105,7 +105,7 @@ describe("ActiveBackendProvider", () => {
     let added: { id: string } | null = null;
     act(() => {
       added = result.current.addBackend({
-        name: "EXELYN AI Cloud",
+        name: "EXELYN-1P Cloud",
         host: "https://app.all-hands.dev",
         apiKey: "bearer-token",
         kind: "cloud",

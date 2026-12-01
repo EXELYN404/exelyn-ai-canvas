@@ -363,8 +363,8 @@ export function createMarsTunnelBridge({
     },
 
     /**
-     * Create an EXELYN AI Agent Config. The manifest is built here rather
-     * than accepted over IPC so the renderer can only ever create EXELYN AI
+     * Create an EXELYN-1P Agent Config. The manifest is built here rather
+     * than accepted over IPC so the renderer can only ever create EXELYN-1P
      * agents; it contributes just the name and an optional sandbox size slug
      * (validated by the manifest builder).
      */

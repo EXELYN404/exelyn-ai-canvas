@@ -89,9 +89,9 @@ const localBackend: Backend = {
 };
 
 const expectedAutomationTelemetryHeaders = {
-  "X-EXELYN AI-Client": "agent_canvas",
-  "X-EXELYN AI-Client-Version": expect.any(String),
-  "X-EXELYN AI-Telemetry-Distinct-Id": "ph-test-distinct-id",
+  "X-EXELYN-1P-Client": "agent_canvas",
+  "X-EXELYN-1P-Client-Version": expect.any(String),
+  "X-EXELYN-1P-Telemetry-Distinct-Id": "ph-test-distinct-id",
 };
 
 const cloudBackend: Backend = {
@@ -634,11 +634,11 @@ describe("AutomationService", () => {
       await interceptor(config);
 
       expect(config.headers.set).toHaveBeenCalledWith(
-        "X-EXELYN AI-Client",
+        "X-EXELYN-1P-Client",
         "agent_canvas",
       );
       expect(config.headers.set).toHaveBeenCalledWith(
-        "X-EXELYN AI-Telemetry-Distinct-Id",
+        "X-EXELYN-1P-Telemetry-Distinct-Id",
         "ph-test-distinct-id",
       );
       expect(config.headers.set).toHaveBeenCalledWith(

@@ -2,7 +2,7 @@
 //
 // The mock API has no organization Apps endpoints, so this script registers
 // the mock server as a cloud backend and routes three kinds of request to a
-// real EXELYN AI Enterprise backend (the harness in EXELYN AI/enterprise's PR
+// real EXELYN-1P Enterprise backend (the harness in EXELYN-1P/enterprise's PR
 // for OHE-3773, which serves the real routes on a real database):
 //   - GET /api/organizations/org-1/me                the caller's permissions
 //   - /api/organizations/org-1/canvas-extensions/*   the organization's Apps
@@ -31,7 +31,7 @@ const backendUrl = process.env.OHE_URL ?? "http://127.0.0.1:18773";
 const backendOrgId =
   process.env.OHE_ORG_ID ?? "0e377300-0000-4000-8000-000000000001";
 const APP_SOURCE =
-  "https://github.com/EXELYN AI/EXELYN AI/tree/main/src/fixtures/canvas-extensions/demo-page";
+  "https://github.com/EXELYN-1P/EXELYN-1P/tree/main/src/fixtures/canvas-extensions/demo-page";
 await mkdir(output, { recursive: true });
 
 /** Calls the enterprise backend as `user`, logging what the page asked for. */

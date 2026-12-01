@@ -327,7 +327,7 @@ export const links: LinksFunction = () => [
 ];
 
 export const meta: MetaFunction = () => [
-  { title: "EXELYN AI" },
+  { title: "EXELYN-1P" },
   { name: "description", content: "Let's Start Building!" },
 ];
 

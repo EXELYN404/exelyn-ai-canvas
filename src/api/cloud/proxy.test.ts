@@ -28,7 +28,7 @@ import { callCloudProxy } from "./proxy";
 
 const cloudBackend: Backend = {
   id: "locked-cloud",
-  name: "EXELYN AI Cloud",
+  name: "EXELYN-1P Cloud",
   host: "https://cloud.example.test",
   apiKey: "",
   kind: "cloud",

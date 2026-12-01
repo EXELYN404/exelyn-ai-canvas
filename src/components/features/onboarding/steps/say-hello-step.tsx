@@ -18,7 +18,7 @@ interface SayHelloStepProps {
 }
 
 /**
- * Step 3: a simple text input pre-filled with "hello EXELYN AI!" that
+ * Step 3: a simple text input pre-filled with "hello EXELYN-1P!" that
  * launches a brand-new conversation with no workspace and navigates
  * to it. Completing this step finishes the onboarding flow.
  */

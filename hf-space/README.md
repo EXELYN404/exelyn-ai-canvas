@@ -1,5 +1,5 @@
 ---
-title: EXELYN AI Space
+title: EXELYN-1P Space
 emoji: 🐈
 colorFrom: gray
 colorTo: green
@@ -9,7 +9,7 @@ app_port: 7860
 pinned: false
 ---
 
-# EXELYN AI — Space runtime
+# EXELYN-1P — Space runtime
 
 FastAPI + Gradio wrapper that fronts the agent server for the Vercel-hosted
 canvas. Port 7860, no Docker daemon required: the agent server runs as a local

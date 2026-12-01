@@ -50,7 +50,7 @@ function renderHost(initialEntry = "/") {
 function seedCloudBackend() {
   const backend = {
     id: "cloud-backend",
-    name: "EXELYN AI Cloud",
+    name: "EXELYN-1P Cloud",
     host: "https://app.all-hands.dev",
     apiKey: "cloud-session-key",
     kind: "cloud" as const,

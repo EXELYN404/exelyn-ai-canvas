@@ -23,7 +23,7 @@ export const MAP_PROVIDER = {
   replicate: "Replicate",
   voyage: "Voyage AI",
   openrouter: "OpenRouter",
-  openhands: "EXELYN AI",
+  openhands: "EXELYN-1P",
   lemonade: "Lemonade",
   clarifai: "Clarifai",
   moonshot: "Moonshot",

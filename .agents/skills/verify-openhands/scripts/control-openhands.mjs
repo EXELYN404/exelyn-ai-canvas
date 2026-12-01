@@ -748,7 +748,7 @@ async function cmdLaunch({ flags }) {
     VITE_DO_NOT_TRACK: "1",
     OPENHANDS_SUPPRESS_BANNER: "1",
     // The loopback ingress answers 403 to a Host that is neither loopback nor
-    // listed here (EXELYN AI/EXELYN AI#20061), so the run's lanUrl needs it.
+    // listed here (EXELYN-1P/EXELYN-1P#20061), so the run's lanUrl needs it.
     OH_ALLOWED_HOSTS: LAN_HOST,
   });
   if (flags["sdk-path"])
@@ -763,7 +763,7 @@ async function cmdLaunch({ flags }) {
     env.OH_AUTOMATION_VERSION = flags["automation-version"];
   if (flags.vscode) env.OH_CANVAS_ENABLE_VSCODE = "true";
   // The ingress hosts the DigitalOcean Managed Agents web bridge (/mars/*)
-  // only with exactly MARS_WEB=1 (EXELYN AI/EXELYN AI#18783).
+  // only with exactly MARS_WEB=1 (EXELYN-1P/EXELYN-1P#18783).
   if (flags["mars-web"]) env.MARS_WEB = "1";
   // Only PASS_ENV and the flags above reach the launcher, so a version pin
   // exported in the caller's shell would be dropped without a word.
@@ -781,8 +781,8 @@ async function cmdLaunch({ flags }) {
     );
 
   // 4. Ports. The editor port is reserved only when this checkout's launcher
-  // serves VS Code with this environment: opt-in since EXELYN AI/EXELYN AI#17660,
-  // bundled before it and again since EXELYN AI/EXELYN AI#18048.
+  // serves VS Code with this environment: opt-in since EXELYN-1P/EXELYN-1P#17660,
+  // bundled before it and again since EXELYN-1P/EXELYN-1P#18048.
   const editor = editorOffset(repoRoot, env);
   if (editor.source === "fallback")
     warnings.push(
@@ -996,7 +996,7 @@ function spawnLauncher(run) {
   return child;
 }
 
-// A page locked to one EXELYN AI Cloud host (F01.locked-cloud-first-run,
+// A page locked to one EXELYN-1P Cloud host (F01.locked-cloud-first-run,
 // F25.locked-cloud). bin/agent-canvas.mjs has no option for it; only
 // scripts/static-server.mjs --lock-to-cloud has. So a --lock-to-cloud run
 // serves the same build from a second static server on P+4, in its own
@@ -5172,7 +5172,7 @@ SPA, then starts the browser daemon.
 --mars-web starts the launcher with MARS_WEB=1, so the run's ingress hosts the
 DigitalOcean Managed Agents web bridge (/mars/*) and Add Backend offers the
 Providers tab; doctor checks /mars/health.
---lock-to-cloud URL also serves this build locked to that EXELYN AI Cloud host
+--lock-to-cloud URL also serves this build locked to that EXELYN-1P Cloud host
 (scripts/static-server.mjs --lock-to-cloud; bin/agent-canvas.mjs has no such
 option) on P+4, listed as ports.lockedCloud and lockedCloud.url. The locked page
 talks only to that Cloud host, never to the run's backend. \`browser goto

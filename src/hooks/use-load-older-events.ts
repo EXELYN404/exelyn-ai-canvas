@@ -39,7 +39,7 @@ interface UseLoadOlderEventsResult {
  * Prefer the server cursor so equal-timestamp boundary rows are included.
  * Cursorless backends retain the legacy timestamp fallback. The Cloud
  * EventService path also retains its empty-page fallback when pagination
- * params are unsupported (EXELYN AI/EXELYN AI#14399).
+ * params are unsupported (EXELYN-1P/EXELYN-1P#14399).
  */
 export const useLoadOlderEvents = (
   conversationId?: string | null,

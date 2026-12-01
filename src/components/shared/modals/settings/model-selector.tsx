@@ -13,11 +13,14 @@ import { HelpLink } from "#/ui/help-link";
 import { PRODUCT_URL } from "#/utils/constants";
 import { useSearchProviders } from "#/hooks/query/use-search-providers";
 import { useProviderModels } from "#/hooks/query/use-provider-models";
-import { FREE_MODEL_BADGE_LABEL } from "#/utils/format-model-name";
+import {
+  formatModelNameForDisplay,
+  FREE_MODEL_BADGE_LABEL,
+} from "#/utils/format-model-name";
 import { FreeOpenHandsModelsNote } from "#/components/shared/free-models-note";
 import type { LLMProvider } from "#/api/config-service/config-service.types";
 
-// Sorts by the label the picker shows, keeping the managed EXELYN AI provider
+// Sorts by the label the picker shows, keeping the managed EXELYN-1P provider
 // first as the backend does.
 const compareProviderLabels = (a: LLMProvider, b: LLMProvider) =>
   Number(b.name === "openhands") - Number(a.name === "openhands") ||
@@ -86,15 +89,6 @@ export function ModelSelector({
     [providers],
   );
 
-  const verifiedModels = React.useMemo(
-    () => providerModels.filter((m) => m.verified),
-    [providerModels],
-  );
-  const unverifiedModels = React.useMemo(
-    () => providerModels.filter((m) => !m.verified),
-    [providerModels],
-  );
-
   // DB-driven set of free model names for the selected provider. Mirrors the
   // `verified` flag: the frontend no longer hardcodes which models are free.
   const freeModelNames = React.useMemo(
@@ -104,6 +98,43 @@ export function ModelSelector({
   const freeModelNameSet = React.useMemo(
     () => new Set(freeModelNames),
     [freeModelNames],
+  );
+
+  // The row label stays the bare product name; the "Free" badge carries the
+  // free signal, so free and paid routes still collapse into one row.
+  const labelForModel = React.useCallback(
+    (name: string) => formatModelNameForDisplay(name) ?? name,
+    [],
+  );
+  // Every routed id renders as the single product label, so collapse each
+  // section to one row per label. The selected route wins (otherwise the
+  // ComboBox clears its input when the key is missing from the collection),
+  // then free models, then the provider default.
+  const collapseByLabel = React.useCallback(
+    (list: typeof providerModels) => {
+      const ordered = [...list].sort(
+        (a, b) =>
+          Number(b.name === selectedModel) - Number(a.name === selectedModel) ||
+          Number(Boolean(b.free)) - Number(Boolean(a.free)) ||
+          Number(Boolean(b.default)) - Number(Boolean(a.default)),
+      );
+      const seen = new Set<string>();
+      return ordered.filter((m) => {
+        const label = labelForModel(m.name);
+        if (seen.has(label)) return false;
+        seen.add(label);
+        return true;
+      });
+    },
+    [labelForModel, selectedModel],
+  );
+  const verifiedModels = React.useMemo(
+    () => collapseByLabel(providerModels.filter((m) => m.verified)),
+    [providerModels, collapseByLabel],
+  );
+  const unverifiedModels = React.useMemo(
+    () => collapseByLabel(providerModels.filter((m) => !m.verified)),
+    [providerModels, collapseByLabel],
   );
 
   React.useEffect(() => {
@@ -289,9 +320,11 @@ export function ModelSelector({
                 "focus-within:border-contrast/40 dark:focus-within:border-contrast/40 focus-within:ring-1 focus-within:ring-contrast/20",
               )}
             >
+              {/* The visible input shows the product label; the routing id
+                  travels in the hidden field below so saving keeps it. */}
               <OpenOnClickInput
                 testId="llm-model-input"
-                name="llm-model-input"
+                name="llm-model-display"
               />
               {isLoadingModels ? (
                 <Spinner
@@ -314,10 +347,12 @@ export function ModelSelector({
                     <ListBox.Item
                       key={model.name}
                       id={model.name}
-                      textValue={model.name}
+                      textValue={labelForModel(model.name)}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate">{model.name}</span>
+                        <span className="truncate">
+                          {labelForModel(model.name)}
+                        </span>
                         {model.free ? (
                           <span className={freeModelBadgeClassName}>
                             {FREE_MODEL_BADGE_LABEL}
@@ -337,9 +372,9 @@ export function ModelSelector({
                         data-testid={`model-item-${model.name}`}
                         key={model.name}
                         id={model.name}
-                        textValue={model.name}
+                        textValue={labelForModel(model.name)}
                       >
-                        {model.name}
+                        {labelForModel(model.name)}
                       </ListBox.Item>
                     ))}
                   </ListBox.Section>
@@ -347,6 +382,12 @@ export function ModelSelector({
               </ListBox>
             </ComboBox.Popover>
           </ComboBox>
+          <input
+            type="hidden"
+            name="llm-model-input"
+            value={selectedModel ?? ""}
+            readOnly
+          />
           {isSelectedModelFree && selectedModel ? (
             <>
               <span

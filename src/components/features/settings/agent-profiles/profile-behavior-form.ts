@@ -5,7 +5,7 @@ import {
   type SettingsFormValues,
 } from "#/utils/sdk-settings-schema";
 
-/** Agent-settings sections an EXELYN AI agent profile stores as its own. */
+/** Agent-settings sections an EXELYN-1P agent profile stores as its own. */
 export type ProfileBehaviorSection = "condenser" | "verification";
 
 /**

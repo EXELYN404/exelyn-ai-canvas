@@ -98,7 +98,7 @@ test("LAN bind strips the session key from GET / and writes a PNG", async ({
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>EXELYN AI #16879 bind policy</title>
+  <title>EXELYN-1P #16879 bind policy</title>
   <style>
     body { margin: 0; background: #0d1117; color: #c9d1d9; font: 14px/1.45 ui-monospace, Consolas, monospace; padding: 24px; }
     h1 { font-size: 16px; color: #8b949e; font-weight: 600; }
@@ -109,7 +109,7 @@ test("LAN bind strips the session key from GET / and writes a PNG", async ({
   </style>
 </head>
 <body>
-  <h1>EXELYN AI #16879 — GET / index.html (Playwright)</h1>
+  <h1>EXELYN-1P #16879 — GET / index.html (Playwright)</h1>
   <h2 class="before">BEFORE pattern: host 0.0.0.0 + session key (would leak on LAN)</h2>
   <pre>window.__AGENT_CANVAS_SESSION_API_KEY__="&lt;redacted&gt;"</pre>
   <h2 class="after">AFTER this branch: host 0.0.0.0 without --allow-lan-session-key</h2>

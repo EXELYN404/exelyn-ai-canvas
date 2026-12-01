@@ -67,7 +67,7 @@ const mockLlmProfiles = [
 const mockProviderConnections = [
   {
     id: "conn-openhands",
-    display_name: "EXELYN AI",
+    display_name: "EXELYN-1P",
     provider: "openhands",
     base_url: null,
     created_at: 0,
@@ -270,7 +270,7 @@ describe("MetaLlmSettingsView", () => {
     // The built-in templates pre-select the first provider connection so the
     // router's LLM profiles are created on save.
     expect(screen.getByTestId("meta-profile-router-connection")).toHaveValue(
-      "EXELYN AI (openhands)",
+      "EXELYN-1P (openhands)",
     );
   });
 
@@ -288,7 +288,7 @@ describe("MetaLlmSettingsView", () => {
     // Custom profiles default to "don't create profiles".
     expect(
       screen.getByTestId("meta-profile-router-connection"),
-    ).not.toHaveValue("EXELYN AI (openhands)");
+    ).not.toHaveValue("EXELYN-1P (openhands)");
   });
 
   it("creates missing router LLM profiles linked to the selected provider connection", async () => {

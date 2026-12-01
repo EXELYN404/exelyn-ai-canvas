@@ -80,9 +80,10 @@ describe("ProfilesBody", () => {
     render(<ProfilesBody {...defaultProps} />);
 
     expect(screen.getByText("gpt-4-profile")).toBeInTheDocument();
-    expect(screen.getByText("openai/gpt-4")).toBeInTheDocument();
     expect(screen.getByText("claude-profile")).toBeInTheDocument();
-    expect(screen.getByText("anthropic/claude-3")).toBeInTheDocument();
+    // Both rows render the single product label; routing ids stay hidden.
+    expect(screen.getAllByText("EXELYN-1P")).toHaveLength(2);
+    expect(screen.queryByText("anthropic/claude-3")).not.toBeInTheDocument();
   });
 
   it("renders profile rows for each profile", () => {

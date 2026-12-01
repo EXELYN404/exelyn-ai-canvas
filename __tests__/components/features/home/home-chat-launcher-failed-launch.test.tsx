@@ -159,7 +159,7 @@ describe("HomeChatLauncher failed launch", () => {
       profiles: [],
       active_profile: null,
     } as never);
-    // The seeded EXELYN AI `default` profile makes the launch path revalidate
+    // The seeded EXELYN-1P `default` profile makes the launch path revalidate
     // the profile detail before it posts the conversation.
     vi.spyOn(AgentProfilesService, "listProfiles").mockResolvedValue({
       profiles: [

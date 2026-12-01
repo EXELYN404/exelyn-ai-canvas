@@ -233,15 +233,15 @@ describe("ChatMessage", () => {
     render(<ChatMessage type="user" message="Hello" />);
     // The bubble sets the fade colour its Markdown tables inherit.
     expect(screen.getByTestId("user-message")).toHaveClass(
-      "bg-tertiary",
-      "scroll-fade-tertiary",
+      "bg-surface-raised",
+      "scroll-fade-raised",
     );
   });
 
   it("leaves agent replies on the page fade colour", () => {
     render(<ChatMessage type="agent" message="Hello" />);
     expect(screen.getByTestId("agent-message")).not.toHaveClass(
-      "scroll-fade-tertiary",
+      "scroll-fade-raised",
     );
   });
 

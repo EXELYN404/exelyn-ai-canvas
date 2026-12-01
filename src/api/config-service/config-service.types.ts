@@ -5,7 +5,7 @@ export interface LLMModel {
   name: string;
   verified: boolean;
   /**
-   * Whether the model is free to use on the EXELYN AI provider. Mirrors
+   * Whether the model is free to use on the EXELYN-1P provider. Mirrors
    * `verified`: it is populated by the backend model list (DB-driven on
    * cloud) and defaults to `false` where no free metadata exists (e.g. the
    * local agent-server reconstruction path, which has no model database).

@@ -231,7 +231,7 @@ export function enabledMcpServerRefs(
   return enabled.length === Object.keys(config).length ? null : enabled;
 }
 
-/** What an EXELYN AI `default` stores: every switched-on MCP server and every secret. */
+/** What an EXELYN-1P `default` stores: every switched-on MCP server and every secret. */
 export function sharedDefaultProfileFields(
   input: AgentProfileSaveInput,
 ): AgentProfileSaveInput {
@@ -242,7 +242,7 @@ export function sharedDefaultProfileFields(
   } as AgentProfileSaveInput;
 }
 
-/** Make the active LLM profile and the MCP page's switches match an edited EXELYN AI `default`. */
+/** Make the active LLM profile and the MCP page's switches match an edited EXELYN-1P `default`. */
 export async function applyDefaultAgentProfileToGlobal(
   queryClient: QueryClient,
   input: AgentProfileSaveInput,

@@ -7,7 +7,7 @@ const NOT_COPIED_FROM_DEFAULT = [
   "secret_refs",
 ] as const;
 
-/** The settings a new profile copies from an EXELYN AI `default`. */
+/** The settings a new profile copies from an EXELYN-1P `default`. */
 export function newProfileSeed(
   defaultProfile: AgentProfile | null | undefined,
 ): AgentProfile | null {

@@ -652,7 +652,8 @@ describe("observation titles", () => {
     {
       name: "model",
       fields: { base_url: 42, endpoint: "", model: "vision-model" },
-      expected: "vision-model",
+      // The vision model id is branded like every other routed model.
+      expected: "EXELYN-1P",
     },
   ])(
     "uses the vision $name when earlier labels are absent",

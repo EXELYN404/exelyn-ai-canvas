@@ -10,10 +10,10 @@ vi.mock("react-i18next", () => ({
         SETTINGS$TOP_P_LABEL: "Top P",
         SETTINGS$TOP_P_DESCRIPTION: "Controls nucleus sampling.",
         SCHEMA$VERIFICATION$CRITIC_API_KEY$HELP_TEXT:
-          "If EXELYN AI is selected as your active LLM provider, leave this empty because the Critic API Key is the same as your EXELYN AI Provider LLM Key, which you can find in the",
+          "If EXELYN-1P is selected as your active LLM provider, leave this empty because the Critic API Key is the same as your EXELYN-1P Provider LLM Key, which you can find in the",
         SCHEMA$VERIFICATION$CRITIC_API_KEY$HELP_SUFFIX:
-          "section of EXELYN AI Cloud; otherwise, enter a Critic API Key from that page.",
-        SETTINGS$OPENHANDS_API_KEY_HELP_LINK: "EXELYN AI LLM Key",
+          "section of EXELYN-1P Cloud; otherwise, enter a Critic API Key from that page.",
+        SETTINGS$OPENHANDS_API_KEY_HELP_LINK: "EXELYN-1P LLM Key",
       })[key] ?? key,
   }),
 }));
@@ -92,9 +92,9 @@ describe("SchemaField", () => {
     const help = screen.getByTestId("help-link-verification.critic_api_key");
 
     expect(help).toHaveTextContent(
-      "Critic API Key is the same as your EXELYN AI Provider LLM Key",
+      "Critic API Key is the same as your EXELYN-1P Provider LLM Key",
     );
-    expect(help).toHaveTextContent("EXELYN AI LLM Key");
+    expect(help).toHaveTextContent("EXELYN-1P LLM Key");
     expect(help).toHaveClass("text-sm");
     expect(help).toHaveClass("font-normal");
     expect(

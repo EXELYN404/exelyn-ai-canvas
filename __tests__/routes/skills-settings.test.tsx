@@ -128,7 +128,7 @@ describe("SkillsSettingsScreen", () => {
     navigateMock.mockReset();
     vi.spyOn(SettingsService, "getSettings").mockResolvedValue(buildSettings());
     migrationState = { isFetching: false, isSuccess: true, error: null };
-    // No EXELYN AI `default`: the page keeps its lists in settings.
+    // No EXELYN-1P `default`: the page keeps its lists in settings.
     vi.spyOn(AgentProfilesService, "getProfile").mockRejectedValue(
       new HttpError(404, "Not Found", {}, "missing"),
     );
@@ -559,7 +559,7 @@ Full skill body.`,
     const modal = await screen.findByTestId("add-skill-modal");
     expect(modal).toBeInTheDocument();
     expect(screen.getByTestId("add-skill-modal-example")).toHaveTextContent(
-      "/add-skill https://github.com/EXELYN AI/extensions/tree/main/skills/code-review",
+      "/add-skill https://github.com/EXELYN-1P/extensions/tree/main/skills/code-review",
     );
     expect(screen.getByTestId("add-skill-modal-docs-link")).toHaveAttribute(
       "href",

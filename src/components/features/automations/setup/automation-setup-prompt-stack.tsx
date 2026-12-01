@@ -35,7 +35,6 @@ import { extensionModuleCardPillClassName } from "#/utils/extension-module-card-
 import { chatInputPillButtonClassName } from "#/utils/form-control-classes";
 import { modalTitleLgClassName } from "#/utils/modal-classes";
 import { cn, getProviderName } from "#/utils/utils";
-import { formatModelNameForDisplay } from "#/utils/format-model-name";
 import {
   automationCloneProviders,
   automationRepositoryAddress,
@@ -254,7 +253,7 @@ export function SetupModelPill({
               key={item.name}
               testId={`automation-setup-model-option-${item.name}`}
               label={item.name}
-              detail={formatModelNameForDisplay(item.model)}
+              detail={item.model}
               isSelected={item.name === pinnedProfileName}
               onSelect={() => {
                 onChange(item.name);

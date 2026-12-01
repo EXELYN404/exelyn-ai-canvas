@@ -257,7 +257,7 @@ export default function LaunchRoute() {
     hasAutomationInterface() &&
     parseResult.plugins.length === 1;
 
-  // Preflight (EXELYN AI/automation#630): fetch the manifest's config schema
+  // Preflight (EXELYN-1P/automation#630): fetch the manifest's config schema
   // and suggested trigger so the modal renders typed fields and an editable
   // trigger. Any failure means the backend predates the endpoint — the modal
   // silently falls back to the free-text-parameter flow, and the create

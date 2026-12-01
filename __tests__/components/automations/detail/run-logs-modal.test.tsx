@@ -516,7 +516,7 @@ describe("RunLogsModal — run inspection summary", () => {
   });
 });
 
-describe("RunLogsModal — Debug with EXELYN AI button", () => {
+describe("RunLogsModal — Debug with EXELYN-1P button", () => {
   const makeRun = (status: AutomationRunStatus): AutomationRun => ({
     id: "run-1",
     status,

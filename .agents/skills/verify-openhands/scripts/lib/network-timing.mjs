@@ -1,6 +1,6 @@
 // Response timing for `browser network`. Request order alone cannot show a
 // race between two responses: the requests leave together and the page reads
-// whichever answers first (EXELYN AI/EXELYN AI#18810). So each entry also
+// whichever answers first (EXELYN-1P/EXELYN-1P#18810). So each entry also
 // records when its response headers arrived, when its body finished (or it
 // failed), and its place in the order of completion.
 

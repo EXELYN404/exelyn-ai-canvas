@@ -157,7 +157,7 @@ describe("getAcpProviderSecrets — containerized credentials", () => {
     }
   });
 
-  it("returns [] for EXELYN AI / custom / unknown / empty", () => {
+  it("returns [] for EXELYN-1P / custom / unknown / empty", () => {
     expect(getAcpProviderSecrets("openhands")).toEqual([]);
     expect(getAcpProviderSecrets(ACP_CUSTOM_PRESET_KEY)).toEqual([]);
     expect(getAcpProviderSecrets("future-acp-server")).toEqual([]);
@@ -187,7 +187,7 @@ describe("getAcpPreferredDefaultModel", () => {
     }
   });
 
-  it("returns null for EXELYN AI / custom / unknown", () => {
+  it("returns null for EXELYN-1P / custom / unknown", () => {
     expect(getAcpPreferredDefaultModel("openhands")).toBeNull();
     expect(getAcpPreferredDefaultModel(ACP_CUSTOM_PRESET_KEY)).toBeNull();
     expect(getAcpPreferredDefaultModel("future-acp-server")).toBeNull();

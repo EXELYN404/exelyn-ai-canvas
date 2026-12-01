@@ -78,7 +78,7 @@ vi.mock(
 
         return React.createElement(
           "div",
-          { role: "dialog", "aria-label": "Help improve EXELYN AI" },
+          { role: "dialog", "aria-label": "Help improve EXELYN-1P" },
           React.createElement(
             "form",
             {
@@ -143,7 +143,7 @@ vi.mock("#/components/features/onboarding/onboarding-modal", async () => {
         {
           "data-testid": "onboarding-modal",
           role: "dialog",
-          "aria-label": "Welcome to EXELYN AI",
+          "aria-label": "Welcome to EXELYN-1P",
         },
         React.createElement("div", {
           "data-testid": "onboarding-step-check-backend",
@@ -1013,7 +1013,7 @@ describe("App root agent-server availability guard", () => {
   it("shows the manage-backends recovery modal when the active cloud backend is logged out", async () => {
     const cloudBackend = {
       id: "cloud-expired",
-      name: "EXELYN AI Cloud",
+      name: "EXELYN-1P Cloud",
       host: "https://app.all-hands.dev",
       apiKey: "expired-token",
       kind: "cloud",
@@ -1057,7 +1057,7 @@ describe("App root agent-server availability guard", () => {
     vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://app.all-hands.dev");
     const cloudBackend = {
       id: "cloud-expired",
-      name: "EXELYN AI Cloud",
+      name: "EXELYN-1P Cloud",
       host: "https://app.all-hands.dev",
       apiKey: "expired-token",
       kind: "cloud",
@@ -1307,7 +1307,7 @@ describe("App root agent-server availability guard", () => {
       .__AGENT_CANVAS_SESSION_API_KEY__;
     const lockedCloud = {
       id: "locked-cloud",
-      name: "EXELYN AI Cloud",
+      name: "EXELYN-1P Cloud",
       host: "https://app.all-hands.dev",
       apiKey: "cloud-session-key",
       kind: "cloud",

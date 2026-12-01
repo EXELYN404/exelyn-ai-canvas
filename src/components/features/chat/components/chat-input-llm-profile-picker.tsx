@@ -37,7 +37,7 @@ interface ChatInputLlmProfileMenuContentProps {
 }
 
 /**
- * The in-conversation EXELYN AI LLM-profile switcher list. Selecting a profile
+ * The in-conversation EXELYN-1P LLM-profile switcher list. Selecting a profile
  * live-swaps the running conversation's LLM via `/switch_profile` (the ACP
  * analog is {@link ChatInputModelMenuContent}). Shared by the inline pill and
  * the chat-input overflow submenu.

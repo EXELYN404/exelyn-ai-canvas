@@ -40,7 +40,7 @@ const ORG_BUDGET_ERROR =
 
 const cloudBackend: Backend = {
   id: "ohe",
-  name: "EXELYN AI Enterprise",
+  name: "EXELYN-1P Enterprise",
   host: "https://ohe.example.com",
   apiKey: "bearer-token",
   kind: "cloud",

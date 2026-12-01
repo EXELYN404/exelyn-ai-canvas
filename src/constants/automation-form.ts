@@ -9,7 +9,7 @@ export const AUTOMATION_FORM_UPDATE_ACTION_KIND =
 
 /**
  * The capabilities feature flag the automation service advertises (see
- * `EXELYN AI/automation` PR #417) when server-backed automation drafts are
+ * `EXELYN-1P/automation` PR #417) when server-backed automation drafts are
  * available. The setup form gates the persisted-draft flow on this so a
  * deployment that predates the endpoints falls back to client-only state.
  */
@@ -25,6 +25,6 @@ export const SERVICE_ACCOUNT_RUN_AS_FEATURE = "serviceAccountRunAs";
 /**
  * The capabilities feature flag the automation service advertises when it
  * serves factories (`/v1/factories`, `factory_id` on automations;
- * `EXELYN AI/automation` PR #751).
+ * `EXELYN-1P/automation` PR #751).
  */
 export const FACTORIES_FEATURE = "factories";

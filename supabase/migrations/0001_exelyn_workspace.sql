@@ -1,4 +1,4 @@
--- EXELYN AI workspace: per-user conversation history and settings.
+-- EXELYN-1P workspace: per-user conversation history and settings.
 -- Every row is owned by auth.uid(); RLS makes the anon key safe in the browser.
 
 create table if not exists public.exelyn_conversations (

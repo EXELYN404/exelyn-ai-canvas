@@ -45,7 +45,7 @@ export function AgentProfileRow({
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Secondary label: the referenced LLM profile (EXELYN AI) or the "ACP" kind.
+  // Secondary label: the referenced LLM profile (EXELYN-1P) or the "ACP" kind.
   const secondary =
     profile.agent_kind === "openhands"
       ? profile.llm_profile_ref

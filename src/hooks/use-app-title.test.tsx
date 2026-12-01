@@ -39,7 +39,7 @@ describe("useAppTitle", () => {
   it("returns the OSS app title outside conversations", async () => {
     const { result } = renderAppTitleHook();
 
-    await waitFor(() => expect(result.current).toBe("EXELYN AI"));
+    await waitFor(() => expect(result.current).toBe("EXELYN-1P"));
   });
 
   it("returns the conversation title with the OSS app name", async () => {
@@ -52,7 +52,7 @@ describe("useAppTitle", () => {
     const { result } = renderAppTitleHook();
 
     await waitFor(() =>
-      expect(result.current).toBe("My Conversation | EXELYN AI"),
+      expect(result.current).toBe("My Conversation | EXELYN-1P"),
     );
   });
 
@@ -63,7 +63,7 @@ describe("useAppTitle", () => {
 
     const { result } = renderAppTitleHook();
 
-    await waitFor(() => expect(result.current).toBe("EXELYN AI"));
+    await waitFor(() => expect(result.current).toBe("EXELYN-1P"));
   });
 
   it.each([
@@ -85,7 +85,7 @@ describe("useAppTitle", () => {
     const { result } = renderAppTitleHook();
 
     await waitFor(() =>
-      expect(result.current).toBe("My Conversation | EXELYN AI"),
+      expect(result.current).toBe("My Conversation | EXELYN-1P"),
     );
   });
 
@@ -99,7 +99,7 @@ describe("useAppTitle", () => {
     const { result } = renderAppTitleHook();
 
     await waitFor(() =>
-      expect(result.current).toBe("My Conversation | EXELYN AI"),
+      expect(result.current).toBe("My Conversation | EXELYN-1P"),
     );
   });
 });

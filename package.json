@@ -1,17 +1,17 @@
 {
   "name": "@openhands/agent-canvas",
   "version": "1.47.0",
-  "description": "Agent Canvas UI for EXELYN AI - run AI coding agents with a visual interface",
+  "description": "Agent Canvas UI for EXELYN-1P - run AI coding agents with a visual interface",
   "license": "MIT",
   "private": false,
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/EXELYN AI/EXELYN AI"
+    "url": "https://github.com/EXELYN404/exelyn-ai-canvas"
   },
-  "homepage": "https://github.com/EXELYN AI/EXELYN AI#readme",
+  "homepage": "https://github.com/EXELYN404/exelyn-ai-canvas#readme",
   "bugs": {
-    "url": "https://github.com/EXELYN AI/EXELYN AI/issues"
+    "url": "https://github.com/EXELYN404/exelyn-ai-canvas/issues"
   },
   "bin": {
     "agent-canvas": "bin/agent-canvas.mjs"

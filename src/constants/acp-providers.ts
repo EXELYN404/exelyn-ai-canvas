@@ -395,7 +395,7 @@ export function getAcpPreferredDefaultModel(
  * a ``CLAUDE_CODE_OAUTH_TOKEN`` breaks the token's bearer auth, which the forms
  * surface via {@link getAcpCredentialConflicts}.
  *
- * Returns ``[]`` for EXELYN AI, the ``"custom"`` preset, any unknown key, and a
+ * Returns ``[]`` for EXELYN-1P, the ``"custom"`` preset, any unknown key, and a
  * future OAuth-only provider whose registry entry has no ``api_key_env_var`` —
  * callers treat an empty list as "no credentials step for this provider".
  */
@@ -562,7 +562,7 @@ export function buildAcpAgentSettingsDiff(
   providerKey: string,
 ): Record<string, unknown> | null {
   if (providerKey === "openhands") {
-    // Switching back to EXELYN AI. The agent-server's ``Settings.update``
+    // Switching back to EXELYN-1P. The agent-server's ``Settings.update``
     // applies a fresh ``{'agent_kind': ...}`` base whenever the kind
     // flips, so any ``acp_*`` fields would be discarded before
     // validation. Send the kind alone.

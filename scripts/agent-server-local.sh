@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EXELYN AI — jalankan agent server di mesin sendiri (Linux/macOS), tanpa kartu kredit.
+# EXELYN-1P — jalankan agent server di mesin sendiri (Linux/macOS), tanpa kartu kredit.
 set -euo pipefail
 PORT="${AGENT_PORT:-8000}"
 

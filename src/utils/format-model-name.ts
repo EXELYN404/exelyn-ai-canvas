@@ -1,21 +1,13 @@
-import { brandModelLabel } from "#/extensions/exelyn/branding";
+import { PRODUCT_MODEL_LABEL } from "#/extensions/exelyn/branding";
 
 export const FREE_MODEL_BADGE_LABEL = "Free";
 
-/** Suffix appended to a display name for a DB-flagged free EXELYN AI model. */
+/** Suffix appended to a display name for a DB-flagged free EXELYN-1P model. */
 export const FREE_MODEL_SUFFIX = " (free)";
 
 /**
- * Static pretty-print labels for EXELYN AI models known at build time. Free
- * status still comes only from the backend-provided `freeModels` set.
- */
-export const FREE_OPENHANDS_MODELS = {
-  "openhands/deepseek-v4-flash": "EXELYN AI DeepSeek V4 Flash",
-} as const;
-
-/**
  * Set of free ``provider/model`` ids. The frontend no longer hardcodes which
- * EXELYN AI models are free — the set is sourced from the backend model list
+ * EXELYN-1P models are free — the set is sourced from the backend model list
  * (DB-driven), the same channel that carries `verified`. See
  * {@link useFreeModels}. Callers that lack the set treat every model as paid.
  */
@@ -24,8 +16,8 @@ export type FreeModelSet = ReadonlySet<string>;
 const EMPTY_FREE_MODELS: FreeModelSet = new Set<string>();
 
 /**
- * Whether a model id routes through the EXELYN AI provider (the `openhands/`
- * prefix). On cloud the EXELYN AI provider is backed by a server-minted LLM
+ * Whether a model id routes through the EXELYN-1P provider (the `openhands/`
+ * prefix). On cloud the EXELYN-1P provider is backed by a server-minted LLM
  * key rather than a user-supplied one, so callers use this to hide the inline
  * API key / base URL inputs and strip those fields from the save payload.
  */
@@ -38,61 +30,42 @@ export const isFreeOpenHandsModel = (
   freeModels: FreeModelSet = EMPTY_FREE_MODELS,
 ): boolean => Boolean(model && freeModels.has(model));
 
-function appendFreeSuffix(display: string, isFree: boolean): string {
-  return isFree ? `${display}${FREE_MODEL_SUFFIX}` : display;
+/**
+ * Every routed model renders as the product label: upstream ids (provider
+ * slugs, LiteLLM routes, Kilo names) never reach the UI. The only remaining
+ * signal is the free suffix, which still comes from the backend `freeModels`
+ * set.
+ */
+function brandModel(
+  model: string | null | undefined,
+  freeModels: FreeModelSet,
+): string | null {
+  if (!model) return null;
+  const label = PRODUCT_MODEL_LABEL;
+  return isFreeOpenHandsModel(model, freeModels)
+    ? `${label}${FREE_MODEL_SUFFIX}`
+    : label;
 }
 
 export function formatModelNameForDisplay(
   model: string | null | undefined,
   freeModels: FreeModelSet = EMPTY_FREE_MODELS,
 ): string | null {
-  if (!model) return null;
-  const branded = brandModelLabel(model);
-  if (branded) return branded;
-  return appendFreeSuffix(model, isFreeOpenHandsModel(model, freeModels));
+  return brandModel(model, freeModels);
 }
 
-/**
- * Format a native (EXELYN AI-kind) routing model string for display, stripping
- * the provider route prefix (e.g. ``"anthropic/claude-sonnet-4-5-20250929"`` →
- * ``"claude-sonnet-4-5-20250929"``, ``"litellm_proxy/openai/gpt-4o"`` →
- * ``"gpt-4o"``) so a conversation chip shows a meaningful model name rather than
- * the full routing path.
- *
- * Returns ``null`` for an empty/nullish input, and falls back to the original
- * string when stripping the prefix would leave nothing (e.g. a trailing slash)
- * — never an empty string, which would collapse the chip text.
- *
- * A DB-flagged free model (matched against ``freeModels`` on its full id) keeps
- * the free suffix so the chip still signals it is free.
- *
- * Display-only: unlike {@link deriveProfileNameFromModel} this does not sanitize
- * to an identifier, so it keeps the real model id intact for the chip.
- */
+/** Native (EXELYN-1P-kind) model string for a conversation chip. */
 export function formatNativeModelName(
   model: string | null | undefined,
   freeModels: FreeModelSet = EMPTY_FREE_MODELS,
 ): string | null {
-  if (!model) return null;
-  const isFree = isFreeOpenHandsModel(model, freeModels);
-  const lastSegment = model.split("/").pop();
-  return appendFreeSuffix(lastSegment || model, isFree);
+  return brandModel(model, freeModels);
 }
 
-/**
- * Display label used by the LLM-profile picker sub-line. Looks up the model in
- * the static label table for a prettier name, but appends `(free)` only when the
- * backend-provided `freeModels` set marks the concrete model free.
- */
+/** Display label for the LLM-profile picker sub-line. */
 export function formatModelPillLabel(
   model: string | null | undefined,
   freeModels: FreeModelSet = EMPTY_FREE_MODELS,
 ): string | null {
-  if (!model) return null;
-  const display =
-    brandModelLabel(model) ??
-    (model in FREE_OPENHANDS_MODELS
-      ? FREE_OPENHANDS_MODELS[model as keyof typeof FREE_OPENHANDS_MODELS]
-      : model);
-  return appendFreeSuffix(display, isFreeOpenHandsModel(model, freeModels));
+  return brandModel(model, freeModels);
 }

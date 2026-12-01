@@ -236,7 +236,7 @@ interface DigitalOceanConnectPanelProps {
 
 /**
  * The "DigitalOcean" option in the connect chooser: sign in once, then pick
- * one of the team's EXELYN AI agents (or create one) to open. Each agent
+ * one of the team's EXELYN-1P agents (or create one) to open. Each agent
  * lists its sessions beneath it; opening the agent itself resumes its latest
  * session (or starts its first).
  */

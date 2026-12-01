@@ -51,7 +51,7 @@ function readSkillEnablement(
   };
 }
 
-/** The stored EXELYN AI profile with this id, read only on a local backend. */
+/** The stored EXELYN-1P profile with this id, read only on a local backend. */
 function useLocalOpenHandsProfile(
   agentProfileId: string | null | undefined,
 ): StoredOpenHandsProfile | null {
@@ -76,7 +76,7 @@ function useLocalOpenHandsProfile(
 }
 
 /**
- * A local EXELYN AI `default`'s lists, which the Skills page edits; `null`
+ * A local EXELYN-1P `default`'s lists, which the Skills page edits; `null`
  * where there is none and the page keeps the lists in settings.
  */
 function useDefaultProfileSkills(): {

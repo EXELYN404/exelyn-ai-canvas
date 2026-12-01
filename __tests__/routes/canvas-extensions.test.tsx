@@ -89,7 +89,7 @@ function buildExtension(
     name: "demo-page",
     version: "0.1.0",
     enabled: true,
-    source: "https://github.com/EXELYN AI/EXELYN AI",
+    source: "https://github.com/EXELYN-1P/EXELYN-1P",
     repo_path: "src/fixtures/canvas-extensions/demo-page",
     installed_at: "2026-10-01T00:00:00Z",
     install_path: "/home/.openhands/canvas-extensions/installed/demo-page",

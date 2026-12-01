@@ -20,19 +20,19 @@ describe("npm publish workflow", () => {
     const dockerWorkflow = read(".github/workflows/docker.yml");
 
     expect(packageJson.repository.url).toBe(
-      "https://github.com/EXELYN AI/EXELYN AI",
+      "https://github.com/EXELYN404/exelyn-ai-canvas",
     );
     expect(packageJson.homepage).toBe(
-      "https://github.com/EXELYN AI/EXELYN AI#readme",
+      "https://github.com/EXELYN404/exelyn-ai-canvas#readme",
     );
     expect(packageJson.bugs.url).toBe(
-      "https://github.com/EXELYN AI/EXELYN AI/issues",
+      "https://github.com/EXELYN404/exelyn-ai-canvas/issues",
     );
     expect(dockerfile).toContain(
-      'LABEL org.opencontainers.image.source="https://github.com/EXELYN AI/EXELYN AI"',
+      'LABEL org.opencontainers.image.source="https://github.com/EXELYN404/exelyn-ai-canvas"',
     );
     expect(dockerWorkflow).toContain(
-      "https://github.com/EXELYN AI/EXELYN AI/pkgs/container/agent-canvas",
+      "https://github.com/EXELYN404/exelyn-ai-canvas/pkgs/container/agent-canvas",
     );
   });
 

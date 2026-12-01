@@ -51,7 +51,7 @@ async function findAcpProfile(
 
 /**
  * Configure and activate the agent profile for the user's onboarding choice:
- * EXELYN AI lands on `default`, an ACP provider on its own profile.
+ * EXELYN-1P lands on `default`, an ACP provider on its own profile.
  *
  * Best-effort: a failure is swallowed so onboarding is never blocked; the
  * error shows when the user starts a conversation.

@@ -71,7 +71,7 @@ function classifyPresence(out: BashOutput): AcpAuthStatus {
 }
 
 // Per-provider login detection, keyed by ``acp_server`` / OnboardingAgentId.
-// Providers absent here (EXELYN AI, custom, unknown) report ``unknown``.
+// Providers absent here (EXELYN-1P, custom, unknown) report ``unknown``.
 const ACP_AUTH_PROBES: Record<string, AcpAuthProbe> = {
   "claude-code": {
     command: "claude auth status --json",

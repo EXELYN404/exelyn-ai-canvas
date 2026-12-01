@@ -39,7 +39,7 @@ function getAgentOptionIcon(id: string): AgentBrandIconKind {
 export function AgentOptionIcon({ id, muted }: { id: string; muted: boolean }) {
   const icon = getAgentOptionIcon(id);
 
-  // The EXELYN AI wordmark is wider than the square brand marks (24×16 vs
+  // The EXELYN-1P wordmark is wider than the square brand marks (24×16 vs
   // 18×18) and dims via opacity rather than a muted text colour — its paths
   // inherit ``currentColor`` so it stays white on the tile.
   if (icon === "openhands") {
@@ -71,13 +71,13 @@ interface AgentOption {
 
 // Onboarding tile list is *derived* from the ACP registry so adding a
 // new provider (or changing a display name) only needs one edit in
-// ``acp-providers.ts``. The EXELYN AI tile is the only synthetic
+// ``acp-providers.ts``. The EXELYN-1P tile is the only synthetic
 // entry — it isn't an ACP provider, just the canonical default.
 function getAgentOptions(backendKind: BackendKind): AgentOption[] {
   return [
     {
       id: "openhands",
-      label: "EXELYN AI",
+      label: "EXELYN-1P",
       descriptionKey: I18nKey.ONBOARDING$AGENT_OPENHANDS_DESCRIPTION,
     },
     ...getAcpProvidersForBackend(backendKind).map<AgentOption>((provider) => ({
@@ -115,7 +115,7 @@ export function ChooseAgentStep({
 
   const handleNext = () => {
     // Local launches read the active agent profile, so an ACP pick has nothing
-    // to write here. EXELYN AI still writes: it restores settings left on ACP.
+    // to write here. EXELYN-1P still writes: it restores settings left on ACP.
     if (backendKind !== "cloud" && selectedAgentId !== "openhands") {
       onNext();
       return;

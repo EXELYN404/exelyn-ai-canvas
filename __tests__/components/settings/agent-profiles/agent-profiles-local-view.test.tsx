@@ -194,7 +194,7 @@ describe("AgentProfilesLocalView save mapping", () => {
     backendKind.current = "local";
   });
 
-  it("opens a new profile on the settings lists when there is no EXELYN AI default", async () => {
+  it("opens a new profile on the settings lists when there is no EXELYN-1P default", async () => {
     settingsData = { enabled_skills: ["add-skill"], disabled_skills: ["mine"] };
 
     renderView();
@@ -366,7 +366,7 @@ describe("AgentProfilesLocalView save mapping", () => {
     ).toHaveTextContent("SETTINGS$AGENT_PROFILE_SAVE_HINT");
   });
 
-  it("saves an EXELYN AI profile with the selected llm_profile_ref", async () => {
+  it("saves an EXELYN-1P profile with the selected llm_profile_ref", async () => {
     emitControl = {
       agentType: "openhands",
       isValid: true,
@@ -636,7 +636,7 @@ describe("AgentProfilesLocalView save mapping", () => {
       expect(applyToGlobalMock).not.toHaveBeenCalled();
     });
 
-    it("treats an ACP default switched to EXELYN AI as the shared default", async () => {
+    it("treats an ACP default switched to EXELYN-1P as the shared default", async () => {
       vi.mocked(AgentProfilesService.getProfile).mockResolvedValue({
         name: "default",
         profile: {
@@ -708,7 +708,7 @@ describe("AgentProfilesLocalView save mapping", () => {
       await user.click(screen.getByTestId("edit-agent-profile"));
       const form = await screen.findByTestId("mock-agent-settings");
 
-      // The editor hides the shared controls only for an EXELYN AI agent.
+      // The editor hides the shared controls only for an EXELYN-1P agent.
       expect(form).toHaveAttribute("data-default-profile", "true");
       expect(
         JSON.parse(form.getAttribute("data-override") as string),
@@ -1030,7 +1030,7 @@ describe("AgentProfilesLocalView save mapping", () => {
     expect(screen.getByTestId("save-agent-profile-btn")).toBeDisabled();
   });
 
-  it("blocks an EXELYN AI save when no LLM profile is available", async () => {
+  it("blocks an EXELYN-1P save when no LLM profile is available", async () => {
     llmProfilesData = { profiles: [], active_profile: null };
     emitControl = {
       agentType: "openhands",

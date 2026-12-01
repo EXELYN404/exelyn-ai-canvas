@@ -9,12 +9,12 @@ import {
 
 describe("automationRepositoryAddress", () => {
   it("keeps GitHub's owner/repo shorthand", () => {
-    expect(automationRepositoryAddress("github", "EXELYN AI/EXELYN AI")).toBe(
-      "EXELYN AI/EXELYN AI",
+    expect(automationRepositoryAddress("github", "EXELYN-1P/EXELYN-1P")).toBe(
+      "EXELYN-1P/EXELYN-1P",
     );
     expect(
-      automationRepositoryAddress("github", "EXELYN AI/EXELYN AI", null),
-    ).toBe("EXELYN AI/EXELYN AI");
+      automationRepositoryAddress("github", "EXELYN-1P/EXELYN-1P", null),
+    ).toBe("EXELYN-1P/EXELYN-1P");
   });
 
   it("uses the hosted service for a connection the server reports on it", () => {
@@ -83,7 +83,7 @@ describe("automationRepositoryAddress", () => {
 
   it("keeps Azure DevOps on dev.azure.com whatever the connection's host says", () => {
     // The server keeps an Azure DevOps connection's organization in `host`,
-    // not an instance, and EXELYN AI serves dev.azure.com only.
+    // not an instance, and EXELYN-1P serves dev.azure.com only.
     for (const host of ["fabrikam", "https://dev.azure.com/fabrikam", null]) {
       expect(
         automationRepositoryAddress(
@@ -248,11 +248,11 @@ describe("buildAutomationRepoSources", () => {
   it("sends shorthands as GitHub and hosted URLs without a provider", () => {
     expect(
       buildAutomationRepoSources([
-        "EXELYN AI/EXELYN AI",
+        "EXELYN-1P/EXELYN-1P",
         "https://gitlab.com/acme/tools",
       ]),
     ).toEqual([
-      { url: "EXELYN AI/EXELYN AI", provider: "github" },
+      { url: "EXELYN-1P/EXELYN-1P", provider: "github" },
       { url: "https://gitlab.com/acme/tools" },
     ]);
   });

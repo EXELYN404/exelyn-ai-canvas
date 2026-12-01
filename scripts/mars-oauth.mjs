@@ -74,10 +74,10 @@ const RELAY_PAGE = `<!doctype html>
         body: fragment,
       }).then(function () {
         document.getElementById("title").textContent = "Signed in to DigitalOcean";
-        document.getElementById("detail").textContent = "You can close this tab and return to EXELYN AI.";
+        document.getElementById("detail").textContent = "You can close this tab and return to EXELYN-1P.";
       }).catch(function () {
         document.getElementById("title").textContent = "Sign-in could not be completed";
-        document.getElementById("detail").textContent = "Return to EXELYN AI and try again, or use a personal access token.";
+        document.getElementById("detail").textContent = "Return to EXELYN-1P and try again, or use a personal access token.";
       });
     })();
   </script>

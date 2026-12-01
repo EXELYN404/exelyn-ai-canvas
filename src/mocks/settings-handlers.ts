@@ -193,13 +193,13 @@ const MOCK_AGENT_SETTINGS_SCHEMA: NonNullable<
           required: false,
         },
         // Rendered as a full-width row (see FIELD_FULL_WIDTH_KEYS) below the
-        // two critical-prominence toggles so the input + EXELYN AI Cloud help
+        // two critical-prominence toggles so the input + EXELYN-1P Cloud help
         // link have room to breathe.
         {
           key: "verification.critic_api_key",
           label: "Critic API Key",
           description:
-            "If EXELYN AI is selected as your active LLM provider, leave this empty; the critic reuses the EXELYN AI Provider LLM Key.",
+            "If EXELYN-1P is selected as your active LLM provider, leave this empty; the critic reuses the EXELYN-1P Provider LLM Key.",
           section: "verification",
           section_label: "Verification",
           value_type: "string",
@@ -391,7 +391,7 @@ const MOCK_CONVERSATION_SETTINGS_SCHEMA: NonNullable<
           key: "security_analyzer",
           label: "Security analyzer",
           description:
-            "Choose how EXELYN AI should analyze actions before asking for confirmation.",
+            "Choose how EXELYN-1P should analyze actions before asking for confirmation.",
 
           section: "verification",
           section_label: "Verification",
@@ -695,7 +695,7 @@ const MOCK_VERIFIED_MODELS = new Set([
   "openhands/glm-5.2",
 ]);
 
-// DB-driven free / default flags for the EXELYN AI provider. Mirrors the
+// DB-driven free / default flags for the EXELYN-1P provider. Mirrors the
 // enterprise verified-models seed used to render the "Free" badge and preselect
 // the default model.
 const MOCK_FREE_MODELS = new Set(["openhands/glm-5.2"]);

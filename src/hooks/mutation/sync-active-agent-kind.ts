@@ -16,7 +16,7 @@ import { retrieveAxiosErrorMessage } from "#/utils/retrieve-axios-error-message"
  *
  * Activation is pointer-only by design and onboarding is the only writer of
  * the global kind, so after an ACP onboarding and a switch back to an
- * EXELYN AI profile the cloud account's `agent_settings` still said `acp` —
+ * EXELYN-1P profile the cloud account's `agent_settings` still said `acp` —
  * and the home switcher plus profile-less launches followed that stale value.
  * These helpers write the active profile's kind through the same
  * `agent_settings_diff` settings write onboarding uses. Cloud only: local

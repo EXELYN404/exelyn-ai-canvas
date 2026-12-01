@@ -1,12 +1,12 @@
-# EXELYN AI — Workspace Canvas
+# EXELYN-1P — Workspace Canvas
 
-EXELYN AI's workspace, built on the OpenHands Agent Canvas and rebranded end to
+EXELYN-1P's workspace, built on the OpenHands Agent Canvas and rebranded end to
 end. The upstream agent engine is untouched: this repository is the canvas UI,
 the deployment glue, and the EXELYN identity (obsidian liquid glass, emerald and
 cyan accents, Newsreader editorial type).
 
 > Experiment repository. It shares no code or configuration with the production
-> EXELYN AI app.
+> EXELYN-1P app.
 
 ## Stack
 

@@ -90,7 +90,7 @@ describe("buildAgentProfileFields — ACP", () => {
   });
 });
 
-describe("buildAgentProfileFields — EXELYN AI", () => {
+describe("buildAgentProfileFields — EXELYN-1P", () => {
   const baseOh = {
     isAcp: false,
     selectedPreset: "custom",
@@ -329,7 +329,7 @@ describe("buildAgentProfileFields — system prompt", () => {
     });
   });
 
-  it("the EXELYN AI default clears both, even with leftover text", () => {
+  it("the EXELYN-1P default clears both, even with leftover text", () => {
     expect(
       buildAgentProfileFields({ ...base, systemPromptMode: "standard" }),
     ).toMatchObject({ persona: null, system_message_suffix: null });

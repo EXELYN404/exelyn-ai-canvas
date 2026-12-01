@@ -718,7 +718,7 @@ describe("buildMcpServerPatch", () => {
           scopes: "mail.read",
           client_id: "old-client",
           client_secret: REDACTED_MCP_SECRET_VALUE,
-          client_name: "EXELYN AI Canvas",
+          client_name: "EXELYN-1P Canvas",
         },
       },
     } as MCPServer;

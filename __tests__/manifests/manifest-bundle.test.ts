@@ -73,7 +73,7 @@ function bundleEntry(overrides = {}) {
   });
 }
 
-const VALUES = { repository: "EXELYN AI/automation", schedule: "*/15 * * * *" };
+const VALUES = { repository: "EXELYN-1P/automation", schedule: "*/15 * * * *" };
 
 describe("bundle profile selection", () => {
   it("preserves the profile in preflight and create without a competing model", async () => {
@@ -105,7 +105,7 @@ describe("packBundle", () => {
     const contents = readArchive(archive);
     expect(contents["main.py"]).toBe("print('watching')\n");
     expect(JSON.parse(contents["config.json"])).toEqual({
-      repos: ["EXELYN AI/automation"],
+      repos: ["EXELYN-1P/automation"],
       max_per_run: 3,
       dry_run: false,
     });
@@ -135,13 +135,13 @@ describe("packBundle", () => {
     const contents = readArchive(
       await packBundle(entry, {
         ...VALUES,
-        repository: ["EXELYN AI/automation", "EXELYN AI/extensions"],
+        repository: ["EXELYN-1P/automation", "EXELYN-1P/extensions"],
       }),
     );
 
     // Assert
     expect(JSON.parse(contents["config.json"])).toEqual({
-      repos: ["EXELYN AI/automation", "EXELYN AI/extensions"],
+      repos: ["EXELYN-1P/automation", "EXELYN-1P/extensions"],
     });
   });
 

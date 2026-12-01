@@ -149,13 +149,13 @@ describe("CanvasExtensionsRuntimeProvider", () => {
   });
 
   it.each([
-    ["/extensions/demo-extension/dashboard", "Dashboard | EXELYN AI"],
-    ["/extensions/demo-extension/dashboard/nested", "Dashboard | EXELYN AI"],
-    ["/extensions/demo-extension/dashboard-other", "EXELYN AI"],
-    ["/extensions/demo-extension/DASHBOARD", "EXELYN AI"],
-    ["/extensions/demo-extension/%64ashboard", "Dashboard | EXELYN AI"],
-    ["/extensions/other/dashboard", "EXELYN AI"],
-    ["/", "EXELYN AI"],
+    ["/extensions/demo-extension/dashboard", "Dashboard | EXELYN-1P"],
+    ["/extensions/demo-extension/dashboard/nested", "Dashboard | EXELYN-1P"],
+    ["/extensions/demo-extension/dashboard-other", "EXELYN-1P"],
+    ["/extensions/demo-extension/DASHBOARD", "EXELYN-1P"],
+    ["/extensions/demo-extension/%64ashboard", "Dashboard | EXELYN-1P"],
+    ["/extensions/other/dashboard", "EXELYN-1P"],
+    ["/", "EXELYN-1P"],
   ])("sets the browser title for %s", async (path, expectedTitle) => {
     renderRuntime(
       async () => ({
@@ -172,7 +172,7 @@ describe("CanvasExtensionsRuntimeProvider", () => {
       expect(screen.getByTestId("page-count")).toHaveTextContent("1"),
     );
     expect(screen.getByTestId("app-title").textContent).toBe(expectedTitle);
-    if (expectedTitle === "Dashboard | EXELYN AI") {
+    if (expectedTitle === "Dashboard | EXELYN-1P") {
       expect(await screen.findByText("Dashboard mounted")).toBeInTheDocument();
     } else {
       expect(screen.queryByText("Dashboard mounted")).not.toBeInTheDocument();

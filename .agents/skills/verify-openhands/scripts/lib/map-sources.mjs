@@ -64,7 +64,7 @@ export function specMatches(s, changed) {
 }
 
 // A `Server:` line names the Agent Server features a family calls, as IDs of
-// the verify-agent-server map (EXELYN AI/software-agent-sdk,
+// the verify-agent-server map (EXELYN-1P/software-agent-sdk,
 // `.agents/skills/verify-agent-server/references/feature-map/`): a family
 // (`F15`) or one sub-feature (`F15.changes`), comma-separated and not
 // backticked, so they never read as this map's own IDs:

@@ -1558,7 +1558,7 @@ export function ConversationPanel({
                 aria-expanded={!allGroupsCollapsed}
                 onClick={toggleAllGroupsCollapsed}
                 className={cn(
-                  "min-w-0 cursor-pointer truncate text-left text-sm font-medium",
+                  "min-w-0 cursor-pointer truncate text-left text-[0.7rem] font-medium uppercase tracking-[0.14em]",
                   "text-muted transition-colors hover:text-contrast",
                   "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border",
                 )}
@@ -1566,7 +1566,7 @@ export function ConversationPanel({
                 {t(I18nKey.SIDEBAR$CONVERSATIONS)}
               </button>
             ) : (
-              <span className="min-w-0 truncate text-sm font-medium text-muted">
+              <span className="min-w-0 truncate text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">
                 {t(I18nKey.SIDEBAR$CONVERSATIONS)}
               </span>
             )}

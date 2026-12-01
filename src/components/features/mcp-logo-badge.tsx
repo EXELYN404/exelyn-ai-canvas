@@ -39,6 +39,23 @@ const LOCAL_LOGO_ICONS: Record<
 const WHITE_SIMPLE_ICON_URL =
   /^https:\/\/cdn\.simpleicons\.org\/[^/]+\/(fff|ffffff)$/i;
 
+/**
+ * Brand tiles are flattened to a grey of the same luminance: the canvas is
+ * monochrome, but a white mark on a white tile must stay legible.
+ */
+const neutralizeBrandColor = (color?: string): string | undefined => {
+  const match = color?.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!match) return color;
+  const value = Number.parseInt(match[1], 16);
+  const r = (value >> 16) & 0xff;
+  const g = (value >> 8) & 0xff;
+  const b = value & 0xff;
+  const luminance = Math.round(
+    ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 100,
+  );
+  return `hsl(0 0% ${luminance}%)`;
+};
+
 export function McpLogoBadge({
   entry,
   size = "md",
@@ -68,7 +85,9 @@ export function McpLogoBadge({
         className,
       )}
       style={{
-        backgroundColor: entry?.iconBg ?? "var(--oh-color-tertiary)",
+        backgroundColor: entry?.iconBg
+          ? neutralizeBrandColor(entry.iconBg)
+          : "var(--oh-color-tertiary)",
         color:
           entry?.iconColor ??
           (entry?.iconBg && !hasThemeBackground

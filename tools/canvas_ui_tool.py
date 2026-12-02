@@ -34,7 +34,9 @@ from openhands.sdk.tool import (
 )
 
 
-CanvasCommand = Literal["navigate_to_file", "open_tab", "show_preview"]
+CanvasCommand = Literal[
+    "navigate_to_file", "open_tab", "show_preview", "open_preview"
+]
 CanvasTab = Literal[
     "files", "browser", "vscode", "terminal", "planner", "tasklist"
 ]
@@ -56,6 +58,20 @@ class CanvasUIAction(Action):
         description=(
             "Tab to open. Required for open_tab; ignored otherwise. One of "
             "files, browser, vscode, terminal, planner, tasklist."
+        ),
+    )
+    url: str | None = Field(
+        default=None,
+        description=(
+            "Public HTTPS URL for open_preview, for example a Cloudflare quick "
+            "tunnel to a localhost dev server. Ignored otherwise."
+        ),
+    )
+    port: int | None = Field(
+        default=None,
+        description=(
+            "Loopback dev-server port for open_preview when url is omitted; the "
+            "backend exposes it as a public HTTPS URL. Ignored otherwise."
         ),
     )
 
@@ -101,12 +117,28 @@ When to call (pick the most specific option that matches your last action):
   should inspect →
     command="open_tab", tab="terminal"
 
+* You started a dev server on a port (for example `npm run dev` on 3000)
+  and want the user to see it live →
+    command="open_preview", port=3000
+    (Start the server with the preview base path when the framework supports
+    it — Vite: --base=/preview/3000/; Next.js: basePath: "/preview/3000".
+    Canvas asks the backend to expose the loopback port as a public HTTPS
+    URL and renders it in the Browser tab. If the backend cannot create a
+    tunnel, expose it yourself with a free Cloudflare quick tunnel:
+      curl -L -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+      chmod +x /tmp/cloudflared
+      nohup /tmp/cloudflared tunnel --url http://127.0.0.1:3000 --no-autoupdate > /tmp/cloudflared.log 2>&1 &
+      sleep 5
+      grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' /tmp/cloudflared.log | head -1
+    then call command="open_preview", url="<the https URL>".)
+
 * You browsed to a URL the user should see →
     First call browser_get_state(include_screenshot=true) after your final
     browser interaction so Agent Canvas has a screenshot to display, then call
     command="open_tab", tab="browser"
     (browser_navigate alone only updates the URL; without browser_get_state,
-    the Browser tab will open without a screenshot.)
+    the Browser tab will open without a screenshot. For a live localhost
+    preview, use open_preview instead.)
 
 Call this BEFORE writing your chat-message summary of the change, so the
 artifact is visible while the user reads what you did. One canvas_ui call

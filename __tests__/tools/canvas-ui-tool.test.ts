@@ -30,6 +30,22 @@ describe("canvas_ui client tool", () => {
     );
   });
 
+  it("tells the agent how to open a live localhost preview", () => {
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("open_preview");
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("port=3000");
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("cloudflared");
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain(
+      "https://[a-z0-9-]*\\.trycloudflare\\.com",
+    );
+    expect(CANVAS_UI_CLIENT_TOOL.parameters).toMatchObject({
+      properties: {
+        command: { enum: expect.arrayContaining(["open_preview"]) },
+        url: { type: "string" },
+        port: { type: "number" },
+      },
+    });
+  });
+
   it("exports the semantic tool name and generated action kind", () => {
     expect(CANVAS_UI_CLIENT_TOOL_NAME).toBe("canvas_ui_control");
     expect(CANVAS_UI_CLIENT_ACTION_KIND).toBe("ClientAction_canvas_ui_control");

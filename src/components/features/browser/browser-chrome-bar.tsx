@@ -8,8 +8,23 @@ type BrowserChromeBarProps = {
   hasPage: boolean;
 };
 
+function isLocalPreviewUrl(value: string): boolean {
+  try {
+    const host = new URL(value).hostname;
+    return (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host === "[::1]"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function BrowserChromeBar({ url, hasPage }: BrowserChromeBarProps) {
   const { t } = useTranslation("openhands");
+  const canOpenExternally = hasPage && Boolean(url) && !isLocalPreviewUrl(url);
 
   const disabledButtonClassName = cn(
     "shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md",
@@ -37,7 +52,7 @@ export function BrowserChromeBar({ url, hasPage }: BrowserChromeBarProps) {
         </span>
       </div>
 
-      {hasPage && url ? (
+      {canOpenExternally ? (
         <a
           href={url}
           target="_blank"

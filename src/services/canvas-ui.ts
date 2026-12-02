@@ -1,8 +1,10 @@
 import ConversationService from "#/api/conversation-service/conversation-service.api";
+import { exposePreview } from "#/api/preview-service";
 import {
   ConversationTab,
   useConversationStore,
 } from "#/stores/conversation-store";
+import { useBrowserStore } from "#/stores/browser-store";
 import { useFilesTabStore } from "#/stores/files-tab-store";
 import type { CanvasUIAction } from "#/types/agent-server/core";
 import { setConversationState } from "#/utils/conversation-local-storage";
@@ -118,5 +120,33 @@ export function handleCanvasUIAction(
         );
       }
       return;
+    case "open_preview": {
+      if (action.url) {
+        if (!/^https:\/\//i.test(action.url)) {
+          console.warn(
+            "[canvas_ui] Ignoring open_preview without a public HTTPS url.",
+          );
+          return;
+        }
+        useBrowserStore.getState().setLiveUrl(action.url);
+        useBrowserStore.getState().setUrl(action.url);
+        navigateToTab("browser", conversationId);
+        return;
+      }
+      if (action.port) {
+        navigateToTab("browser", conversationId);
+        void exposePreview(action.port)
+          .then((url) => {
+            useBrowserStore.getState().setLiveUrl(url);
+            useBrowserStore.getState().setUrl(url);
+          })
+          .catch((error: unknown) => {
+            console.warn("[canvas_ui] Could not expose preview:", error);
+          });
+        return;
+      }
+      console.warn("[canvas_ui] Ignoring open_preview without a url or port.");
+      return;
+    }
   }
 }

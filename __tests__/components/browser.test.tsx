@@ -83,6 +83,42 @@ describe("Browser", () => {
     expect(screen.getByAltText("BROWSER$SCREENSHOT_ALT")).toBeInTheDocument();
   });
 
+  it("renders a live iframe when the agent exposes a public preview URL", () => {
+    useBrowserStore.setState({
+      url: "http://localhost:3000",
+      liveUrl: "https://demo.trycloudflare.com",
+      screenshotSrc: "",
+    });
+
+    render(<BrowserPanel />);
+
+    expect(screen.getByTestId("browser-live-preview")).toHaveAttribute(
+      "src",
+      "https://demo.trycloudflare.com",
+    );
+    expect(screen.getByTestId("browser-chrome-url")).toHaveTextContent(
+      "https://demo.trycloudflare.com",
+    );
+    expect(
+      screen.queryByAltText("BROWSER$SCREENSHOT_ALT"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not offer a broken external link for a localhost preview", () => {
+    useBrowserStore.setState({
+      url: "http://localhost:3000",
+      liveUrl: "",
+      screenshotSrc:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN0uGvyHwAFCAJS091fQwAAAABJRU5ErkJggg==",
+    });
+
+    render(<BrowserPanel />);
+
+    expect(
+      screen.getByRole("button", { name: "BUTTON$OPEN_IN_NEW_TAB" }),
+    ).toBeDisabled();
+  });
+
   it("does not clear a preloaded screenshot when the browser tab first mounts", () => {
     const screenshotSrc =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN0uGvyHwAFCAJS091fQwAAAABJRU5ErkJggg==";

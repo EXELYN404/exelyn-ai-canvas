@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { exposePreview } from "#/api/preview-service";
 import ConversationService from "#/api/conversation-service/conversation-service.api";
 import {
   CANVAS_UI_CLIENT_ACTION_KIND,
@@ -12,6 +13,7 @@ import {
   subscribeToPanelReveal,
 } from "#/services/canvas-ui";
 import { useConversationStore } from "#/stores/conversation-store";
+import { useBrowserStore } from "#/stores/browser-store";
 import { useFilesTabStore } from "#/stores/files-tab-store";
 import type { CanvasUIAction } from "#/types/agent-server/core";
 import { isCanvasUIActionEvent } from "#/types/agent-server/type-guards";
@@ -26,15 +28,24 @@ function action(overrides: Partial<CanvasUIAction>): CanvasUIAction {
   return { kind: "CanvasUIAction", ...overrides } as CanvasUIAction;
 }
 
+vi.mock("#/api/preview-service", () => ({
+  exposePreview: vi.fn(
+    async (port: number) => `https://port-${port}.trycloudflare.com`,
+  ),
+  stopPreview: vi.fn(),
+}));
+
 describe("handleCanvasUIAction", () => {
   beforeEach(() => {
     localStorage.clear();
+    vi.clearAllMocks();
     ConversationService.setCurrentConversation(null);
     useConversationStore.setState({
       selectedTab: null,
       isRightPanelShown: false,
       hasRightPanelToggled: false,
     });
+    useBrowserStore.getState().reset();
     useFilesTabStore.setState({
       selectedPath: null,
       selectedConversationId: null,
@@ -125,6 +136,61 @@ describe("handleCanvasUIAction", () => {
     expect(useConversationStore.getState().selectedTab).toBe("files");
     expect(useConversationStore.getState().isRightPanelShown).toBe(true);
     expect(useFilesTabStore.getState().selectedPath).toBeNull();
+  });
+
+  it("open_preview stores a public HTTPS URL and opens the browser tab", () => {
+    handleCanvasUIAction(
+      action({
+        command: "open_preview",
+        url: "https://demo.trycloudflare.com",
+      }),
+      "conv-1",
+    );
+
+    expect(useBrowserStore.getState().liveUrl).toBe(
+      "https://demo.trycloudflare.com",
+    );
+    expect(useBrowserStore.getState().url).toBe(
+      "https://demo.trycloudflare.com",
+    );
+    expect(useConversationStore.getState().selectedTab).toBe("browser");
+    expect(useConversationStore.getState().isRightPanelShown).toBe(true);
+  });
+
+  it("open_preview asks the backend to expose a loopback port", async () => {
+    handleCanvasUIAction(
+      action({ command: "open_preview", port: 3000 }),
+      "conv-1",
+    );
+
+    expect(useConversationStore.getState().selectedTab).toBe("browser");
+    expect(useConversationStore.getState().isRightPanelShown).toBe(true);
+    expect(exposePreview).toHaveBeenCalledWith(3000);
+
+    await vi.waitFor(() => {
+      expect(useBrowserStore.getState().liveUrl).toBe(
+        "https://port-3000.trycloudflare.com",
+      );
+    });
+  });
+
+  it("open_preview ignores a non-HTTPS URL", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    try {
+      handleCanvasUIAction(
+        action({ command: "open_preview", url: "http://localhost:3000" }),
+        "conv-1",
+      );
+
+      expect(useBrowserStore.getState().liveUrl).toBe("");
+      expect(useConversationStore.getState().selectedTab).toBeNull();
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining("public HTTPS"),
+      );
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 
   it("navigate_to_file leaves selectedPath alone when no path is supplied", () => {

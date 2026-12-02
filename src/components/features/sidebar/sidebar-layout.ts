@@ -51,7 +51,9 @@ export function sidebarCollapsedIconBgClassName(active: boolean): string {
   return cn(
     "pointer-events-none absolute inset-0 z-0 rounded-md",
     navInteractiveTransitionClassName,
-    active ? "bg-surface-raised" : "bg-transparent group-hover:bg-surface-raised",
+    active
+      ? "bg-surface-raised"
+      : "bg-transparent group-hover:bg-surface-raised",
   );
 }
 

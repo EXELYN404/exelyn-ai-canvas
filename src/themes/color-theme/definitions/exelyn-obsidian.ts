@@ -13,7 +13,10 @@ import { openhandsDeepsea } from "./openhands-deepsea";
 const neutralChannel = (hsl: string): string => {
   const parts = hsl.trim().split(/\s+/);
   if (parts.length !== 3) return hsl;
-  const lightness = Math.max(2, Math.min(96, Number.parseFloat(parts[2]) * 0.82));
+  const lightness = Math.max(
+    2,
+    Math.min(96, Number.parseFloat(parts[2]) * 0.82),
+  );
   return `0 0% ${lightness.toFixed(2)}%`;
 };
 

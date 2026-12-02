@@ -38,10 +38,11 @@ const PULSE_MS = 2600;
 const RING_MS = 1800;
 
 function drawIcon(
-  ctx: CanvasRenderingContext2D,
+  context: CanvasRenderingContext2D,
   visual: Visual,
   elapsed: number,
 ) {
+  const ctx = context;
   ctx.clearRect(0, 0, SIZE, SIZE);
 
   const tile = ctx.createLinearGradient(0, 0, SIZE, SIZE);
@@ -115,9 +116,8 @@ export function useStatusFavicon() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const existing = document.querySelector<HTMLLinkElement>(
-      'link[rel="icon"]',
-    );
+    const existing =
+      document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     const link =
       existing ??
       document.head.appendChild(

@@ -1,4 +1,6 @@
 const SGR_RESET = "\x1b[39m";
+// The escape byte is what the pattern exists to match.
+// eslint-disable-next-line no-control-regex
 const ANSI_RE = /\x1b\[[0-9;]*m/;
 
 // 256-colour slots picked to sit next to the monochrome UI: greys for chrome,

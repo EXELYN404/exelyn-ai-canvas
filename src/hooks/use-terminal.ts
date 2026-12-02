@@ -29,7 +29,9 @@ const renderCommand = (
   const trimmedContent = (content || "").replaceAll("\n", "\r\n").trim();
   // Only write if there's actual content to avoid empty newlines
   if (trimmedContent) {
-    terminal.writeln(colorizeTerminalOutput(parseTerminalOutput(trimmedContent)));
+    terminal.writeln(
+      colorizeTerminalOutput(parseTerminalOutput(trimmedContent)),
+    );
   }
 };
 

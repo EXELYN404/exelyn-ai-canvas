@@ -1151,6 +1151,8 @@ export interface StartConversationOptions {
    */
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  /** Appended to the agent's system prompt, e.g. a repository map. */
+  systemMessageSuffix?: string;
   plugins?: PluginSpec[];
   conversationId?: string;
   // Links the new conversation to an existing one as its child. The
@@ -1221,6 +1223,7 @@ export function buildStartConversationRequest(
   options: StartConversationOptions,
 ): ProfileStartConversationPayload {
   const launchSuffix = [
+    options.systemMessageSuffix,
     buildRuntimeServicesSystemSuffix(options.runtimeServicesInfo),
     // A home-page model pick made before the first message is an explicit
     // choice the router shouldn't override on turn 1 — suppress the suffix for
@@ -1697,6 +1700,7 @@ export async function buildStartConversationRequestWithEncryptedSettings(options
   automationSetupContext?: string;
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  systemMessageSuffix?: string;
   plugins?: PluginSpec[];
   conversationId?: string;
   parentConversationId?: string;

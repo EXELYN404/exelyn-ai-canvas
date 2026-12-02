@@ -38,6 +38,8 @@ export interface CreateConversationVariables {
   };
   suggestedTask?: SuggestedTask;
   conversationInstructions?: string;
+  /** Appended to the agent's system prompt, e.g. a repository map. */
+  systemMessageSuffix?: string;
   parentConversationId?: string;
   agentType?: "default" | "plan";
   plugins?: PluginSpec[];
@@ -112,6 +114,7 @@ export const useCreateConversation = ({
         automationSetupTags,
         automationSetupContext,
         conversationInstructions,
+        systemMessageSuffix,
         plugins,
         repository,
         workingDir,
@@ -140,6 +143,7 @@ export const useCreateConversation = ({
           ...(automationSetupTags ? { automationSetupTags } : {}),
           automationSetupContext,
           conversationInstructions,
+          systemMessageSuffix,
           plugins,
           metadata: repository
             ? {

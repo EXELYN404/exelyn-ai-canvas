@@ -521,6 +521,8 @@ export interface CreateConversationOptions {
   /** The automation service's capabilities, for the setup assistant's form tool. */
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  /** Appended to the agent's system prompt, e.g. a repository map. */
+  systemMessageSuffix?: string;
   plugins?: PluginSpec[];
   metadata?: ConversationMetadata | null;
   workingDirOverride?: string;
@@ -634,6 +636,7 @@ class AgentServerConversationService {
       automationSetupContext,
       automationSetupCapabilities,
       conversationInstructions,
+      systemMessageSuffix,
       plugins,
       metadata,
       workingDirOverride,
@@ -665,6 +668,9 @@ class AgentServerConversationService {
         options.runRouterAtConversationStart ?? false,
         options.hasActiveMetaProfile ?? false,
       );
+      const launchSuffix = [routerAtStartSuffix, systemMessageSuffix]
+        .filter(Boolean)
+        .join("\n\n");
       const request: AppConversationStartRequest = {
         generate_title_on_submit: true,
         initial_message: initialUserMsg
@@ -696,10 +702,10 @@ class AgentServerConversationService {
         sandbox_id: sandboxId ?? null,
         agent_profile_id: agentProfileId ?? null,
         ...(llmProfile ? { llm_profile: llmProfile } : {}),
-        ...(routerAtStartSuffix
+        ...(launchSuffix
           ? {
               agent_launch_additions: {
-                system_message_suffix_append: routerAtStartSuffix,
+                system_message_suffix_append: launchSuffix,
               },
             }
           : {}),
@@ -769,6 +775,7 @@ class AgentServerConversationService {
       automationSetupContext,
       automationSetupCapabilities,
       conversationInstructions,
+      systemMessageSuffix,
       plugins,
       conversationId,
       // The agent-server rejects a parent in a different workspace, so callers

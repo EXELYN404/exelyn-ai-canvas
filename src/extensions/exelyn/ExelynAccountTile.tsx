@@ -1,6 +1,6 @@
 import { LogOut } from "lucide-react";
 
-import { useExelynSession } from "./ExelynSessionProvider";
+import { useOptionalExelynSession } from "./ExelynSessionProvider";
 
 /**
  * Account chip for the EXELYN Supabase session. Renders nothing when the
@@ -8,8 +8,9 @@ import { useExelynSession } from "./ExelynSessionProvider";
  * existing sidebar.
  */
 export function ExelynAccountTile() {
-  const { session, configured, signOut } = useExelynSession();
-  if (!configured || !session) return null;
+  const exelynSession = useOptionalExelynSession();
+  if (!exelynSession?.configured || !exelynSession.session) return null;
+  const { session, signOut } = exelynSession;
 
   const label = session.user.name || session.user.email || "Signed in";
   const initial = label.trim().charAt(0)?.toUpperCase() ?? "?";

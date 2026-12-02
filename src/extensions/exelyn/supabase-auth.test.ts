@@ -62,8 +62,11 @@ describe("describeAuthError", () => {
 describe("email/password auth", () => {
   beforeEach(async () => {
     vi.stubGlobal("fetch", vi.fn());
-    await signOut();
     window.localStorage.clear();
+    await signOut();
+    // signOut also clears the stored GitHub session; those calls are not part
+    // of the flow each test asserts on.
+    vi.mocked(fetch).mockClear();
   });
 
   afterEach(() => {

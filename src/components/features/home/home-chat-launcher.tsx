@@ -62,6 +62,10 @@ import { OpenLauncherButton } from "./open-launcher-button";
 import { OpenWorkspaceDialog } from "./open-workspace-dialog";
 import { OpenRepositoryDialog } from "./open-repository-dialog";
 import { HomeGitControlBarPreview } from "./home-git-control-bar-preview";
+import { GithubRepoSelector } from "#/extensions/exelyn/github/GithubRepoSelector";
+import { ExelynGithub, describeGithubError } from "#/extensions/exelyn/github";
+import { buildRepoContext } from "#/extensions/exelyn/github-context";
+import { useExelynGithubRepoStore } from "#/extensions/exelyn/github-repo-store";
 
 // How long a create may run before the "Creating conversation…" toast appears.
 const CREATING_TOAST_DELAY_MS = 600;
@@ -94,6 +98,12 @@ export function HomeChatLauncher() {
     setSelection: setRepositorySelection,
     clearSelection: clearRepositorySelection,
   } = useRememberedRepositorySelection(backend.id, !isLocal);
+  const homeGithubSelection = useExelynGithubRepoStore(
+    (state) => state.homeSelection,
+  );
+  const setHomeGithubSelection = useExelynGithubRepoStore(
+    (state) => state.setHomeSelection,
+  );
   const { data: settings } = useSettings();
   const [lastUsedWorkspaceMode] = useState(readStoredLocalWorkspaceMode);
   const [pickedWorkspaceMode, setPickedWorkspaceMode] =
@@ -304,9 +314,58 @@ export function HomeChatLauncher() {
     void (async () => {
       let isCreated = false;
       let createdTarget: string | null = null;
+      let launchGithubSelection: typeof homeGithubSelection = null;
       try {
+        if (isLocal && !isolated && homeGithubSelection) {
+          // Re-clone right before the launch: the Space's /tmp is lost on a
+          // restart even though the selection persists in localStorage.
+          const clone = await ExelynGithub.clone(homeGithubSelection).catch(
+            (error: unknown) => {
+              throw new Error(describeGithubError(error));
+            },
+          );
+          const tree = await ExelynGithub.tree(
+            homeGithubSelection.owner,
+            homeGithubSelection.name,
+            homeGithubSelection.branch,
+          ).catch(() => null);
+          const refreshed = {
+            ...homeGithubSelection,
+            workingDir: clone.working_dir,
+          };
+          variables = {
+            ...variables,
+            workingDir: clone.working_dir,
+            workspaceMode: "local_repo",
+            repository: {
+              name: refreshed.fullName,
+              gitProvider: "github",
+              branch: refreshed.branch,
+            },
+            systemMessageSuffix: buildRepoContext(
+              refreshed,
+              (tree?.items ?? [])
+                .filter((entry) => entry.type === "blob")
+                .map((entry) => entry.path),
+            ),
+          };
+          launchGithubSelection = refreshed;
+          setHomeGithubSelection(refreshed);
+        }
         const data = await createConversation(variables);
         isCreated = true;
+        if (launchGithubSelection) {
+          useExelynGithubRepoStore
+            .getState()
+            .setConversationSelection(
+              data.conversation_id,
+              launchGithubSelection,
+            );
+          void ExelynGithub.saveConversationSelection(
+            data.conversation_id,
+            launchGithubSelection,
+          ).catch(() => undefined);
+        }
         if (suppressRouterAtStart) {
           clearPendingHomeModelPick(backend.id, orgId);
         }
@@ -564,7 +623,7 @@ export function HomeChatLauncher() {
               }
               onWorkspaceModeChange={setWorkspaceMode}
             />
-          ) : (
+          ) : homeGithubSelection && !isolated ? null : (
             <OpenLauncherButton
               kind={isLocal ? "local" : "cloud"}
               onClick={() => setIsDialogOpen(true)}
@@ -576,7 +635,23 @@ export function HomeChatLauncher() {
               disabledTooltip={workspacesUnsupportedMessage}
             />
           )}
-          {isLocal && !hasSelection && workspaceModes.length > 0 ? (
+          {isLocal && !isolated && !isAutomateMode ? (
+            <GithubRepoSelector
+              variant="home"
+              onSelected={() => {
+                setPendingWorkspace(null);
+                setPickedWorkspaceMode("local_repo");
+              }}
+              onCleared={() => {
+                setHomeGithubSelection(null);
+                setPickedWorkspaceMode(null);
+              }}
+            />
+          ) : null}
+          {isLocal &&
+          !hasSelection &&
+          !homeGithubSelection &&
+          workspaceModes.length > 0 ? (
             <WorkspaceModeSelector
               value={effectiveWorkspaceMode}
               options={workspaceModes}
@@ -614,7 +689,10 @@ export function HomeChatLauncher() {
         <OpenWorkspaceDialog
           isOpen={isDialogOpen}
           onClose={() => setIsDialogOpen(false)}
-          onConfirm={setPendingWorkspace}
+          onConfirm={(workspace) => {
+            setPendingWorkspace(workspace);
+            setHomeGithubSelection(null);
+          }}
         />
       ) : (
         <OpenRepositoryDialog

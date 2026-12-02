@@ -3,6 +3,7 @@ import {
   EXELYN_SUPABASE_URL,
   isSupabaseConfigured,
 } from "./config";
+import { clearGithubSession } from "./github-api";
 
 /**
  * Supabase Auth over its REST API.
@@ -30,6 +31,24 @@ const STORAGE_KEY = "exelyn.session.v1";
 const listeners = new Set<(session: ExelynSession | null) => void>();
 
 let current: ExelynSession | null = null;
+
+/**
+ * The GitHub provider token only exists in the OAuth redirect fragment.
+ * `ExelynSessionProvider` hands it to the backend on the next tick; it is
+ * never written to storage and expires here long before a user could reuse it.
+ */
+let pendingGithubToken: string | null = null;
+let pendingGithubTokenAt = 0;
+
+export function takePendingGithubProviderToken(): string | null {
+  if (!pendingGithubToken) return null;
+  const token = pendingGithubToken;
+  const issuedAt = pendingGithubTokenAt;
+  pendingGithubToken = null;
+  pendingGithubTokenAt = 0;
+  if (Date.now() - issuedAt > 120_000) return null;
+  return token;
+}
 
 const readStored = (): ExelynSession | null => {
   try {
@@ -154,6 +173,8 @@ export function signInWithGitHub(nextPath = "/conversations") {
   const url = new URL(authUrl("/authorize"));
   url.searchParams.set("provider", "github");
   url.searchParams.set("redirect_to", redirectTo);
+  // `repo` is required to list private repositories and to clone them.
+  url.searchParams.set("scopes", "repo,read:user,user:email");
   window.location.assign(url.toString());
 }
 
@@ -241,6 +262,7 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
   const accessToken = params.get("access_token");
   const refreshToken = params.get("refresh_token");
   const expiresIn = Number(params.get("expires_in") ?? 3600);
+  const providerToken = params.get("provider_token");
   if (!accessToken || !refreshToken) return null;
 
   window.history.replaceState(null, "", window.location.pathname);
@@ -260,6 +282,10 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
   });
   writeStored(session);
   emit(session);
+  if (providerToken) {
+    pendingGithubToken = providerToken;
+    pendingGithubTokenAt = Date.now();
+  }
   return session;
 }
 
@@ -286,17 +312,26 @@ export async function refreshSession(): Promise<ExelynSession | null> {
 
 export async function signOut() {
   const session = current ?? readStored();
-  if (session) {
-    void fetch(authUrl("/logout"), {
+  writeStored(null);
+  emit(null);
+  if (!session) return;
+  // Drop the stored GitHub credential as well; signing back in re-consents.
+  try {
+    await clearGithubSession(session.accessToken);
+  } catch {
+    // Best effort: the local session is already cleared.
+  }
+  try {
+    await fetch(authUrl("/logout"), {
       method: "POST",
       headers: {
         apikey: EXELYN_SUPABASE_ANON_KEY,
         Authorization: `Bearer ${session.accessToken}`,
       },
-    }).catch(() => undefined);
+    });
+  } catch {
+    // Best effort: the local session is already cleared.
   }
-  writeStored(null);
-  emit(null);
 }
 
 export function getSession(): ExelynSession | null {

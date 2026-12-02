@@ -187,6 +187,7 @@ export function LlmSettingsScreen({
     (isSubscriptionModelsLoading || isSubscriptionModelsFetching);
   const lastApiKeyModelRef = React.useRef<string | null>(null);
   const lastSubscriptionModelRef = React.useRef<string | null>(null);
+  const providerChangedRef = React.useRef(false);
 
   React.useEffect(() => {
     if (initialAuthType === LLM_AUTH_TYPE_SUBSCRIPTION) {
@@ -459,6 +460,7 @@ export function LlmSettingsScreen({
                       // The Basic tab has no base-URL field. Drop the previous
                       // provider's endpoint so the new provider's default is
                       // used instead of sending its key to the old proxy.
+                      providerChangedRef.current = true;
                       onChange("llm.base_url", "");
                     }}
                     onChange={(provider, model) => {
@@ -608,8 +610,13 @@ export function LlmSettingsScreen({
           llm.subscription_vendor = null;
         }
         if (context.view === "basic" && llm.model !== undefined) {
-          llm.base_url = getSchemaFieldDefaultValue(schema, "llm.base_url");
+          // Only reset the endpoint when the provider actually changed. A
+          // model-only save must keep the provider's custom base URL.
+          if (providerChangedRef.current) {
+            llm.base_url = getSchemaFieldDefaultValue(schema, "llm.base_url");
+          }
         }
+        providerChangedRef.current = false;
         // On cloud the EXELYN AI provider uses a server-minted LLM key, so
         // never send an inline api_key / base_url — let the backend attach its
         // own credential. (Local mode still collects an inline key.)

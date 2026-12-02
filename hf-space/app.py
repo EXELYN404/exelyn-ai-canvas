@@ -691,6 +691,16 @@ FAST_LLM_SETTINGS = {
 }
 FAST_AGENT_SETTINGS = {"tool_concurrency_limit": 4}
 FAST_CONVERSATION_SETTINGS = {"security_analyzer": None, "max_iterations": 120}
+# The condenser only ran after 240 events, so a coding task could resend ~40k
+# tokens on every turn. Trigger on tokens too and condense down to about half.
+CONDENSER_SETTINGS = {
+    "condenser_kind": "llm_summarizing",
+    "enabled": True,
+    "max_size": 120,
+    "max_tokens": 24000,
+    "keep_first": 2,
+    "minimum_progress": 0.1,
+}
 
 
 def apply_settings(model: str, base_url: str, api_key: str) -> None:
@@ -702,7 +712,11 @@ def apply_settings(model: str, base_url: str, api_key: str) -> None:
     llm.update(FAST_LLM_SETTINGS)
     llm.update({"model": model, "base_url": base_url, "api_key": api_key})
     body = {
-        "agent_settings_diff": {"llm": llm, **FAST_AGENT_SETTINGS},
+        "agent_settings_diff": {
+            "llm": llm,
+            "condenser": CONDENSER_SETTINGS,
+            **FAST_AGENT_SETTINGS,
+        },
         "conversation_settings_diff": FAST_CONVERSATION_SETTINGS,
     }
     request = urllib.request.Request(
@@ -713,6 +727,51 @@ def apply_settings(model: str, base_url: str, api_key: str) -> None:
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         print(f"[exelyn] settings applied: {response.status} {model} stream=on", flush=True)
+
+
+def apply_condenser() -> None:
+    """Give the live default profile the token-bounded condenser.
+
+    Settings only reach a profile when it is seeded, and a Space that is already
+    running has its profile on disk, so update the active profile in place too.
+    """
+    import urllib.request
+
+    with urllib.request.urlopen(
+        f"{AGENT_BASE}/api/agent-profiles", timeout=15
+    ) as response:
+        listing = json.load(response)
+    active = listing.get("active_agent_profile_id")
+    name = next(
+        (
+            item.get("name")
+            for item in listing.get("profiles", [])
+            if item.get("id") == active
+        ),
+        None,
+    )
+    if name != "default":
+        return
+    with urllib.request.urlopen(
+        f"{AGENT_BASE}/api/agent-profiles/{name}", timeout=15
+    ) as response:
+        profile = json.load(response).get("profile") or {}
+    current = profile.get("condenser") or {}
+    if (
+        current.get("max_tokens")
+        and current.get("max_tokens") <= CONDENSER_SETTINGS["max_tokens"]
+        and current.get("max_size", 240) <= CONDENSER_SETTINGS["max_size"]
+    ):
+        return
+    profile["condenser"] = {**current, **CONDENSER_SETTINGS}
+    request = urllib.request.Request(
+        f"{AGENT_BASE}/api/agent-profiles/{name}",
+        data=json.dumps(profile).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        print(f"[exelyn] condenser applied: {response.status}", flush=True)
 
 
 _configure_lock = threading.Lock()
@@ -743,6 +802,7 @@ def configure_llm() -> None:
                 seed_profile(model, base_url, api_key)
                 activate_profile()
                 apply_settings(model, base_url, api_key)
+                apply_condenser()
                 return
             except Exception as error:  # noqa: BLE001 - the agent server may still be booting
                 print(f"[exelyn] configure retry: {type(error).__name__}: {error}", flush=True)

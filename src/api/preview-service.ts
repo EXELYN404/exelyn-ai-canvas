@@ -21,6 +21,22 @@ function requestHeaders(): Record<string, string> {
   };
 }
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
+
+function toPublicHttpsUrl(value: string): string {
+  const url = new URL(value);
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error("Preview endpoint returned an unsupported URL.");
+  }
+  if (url.protocol === "http:" && !LOOPBACK_HOSTS.has(url.hostname)) {
+    // The Space proxy terminates TLS and forwards plain HTTP to the app, so a
+    // backend may advertise its own request scheme as http. An HTTPS Canvas
+    // page can only iframe an HTTPS preview.
+    url.protocol = "https:";
+  }
+  return url.toString();
+}
+
 /**
  * Ask the active agent-server to expose a loopback dev-server port through a
  * public HTTPS tunnel. The Canvas backend implements this at
@@ -42,10 +58,10 @@ export async function exposePreview(port: number): Promise<string> {
       payload.error || `Preview request failed (${response.status})`,
     );
   }
-  if (!payload.url || !/^https:\/\//i.test(payload.url)) {
+  if (!payload.url) {
     throw new Error("Preview endpoint did not return a public HTTPS URL.");
   }
-  return payload.url;
+  return toPublicHttpsUrl(payload.url);
 }
 
 export async function stopPreview(port: number): Promise<void> {

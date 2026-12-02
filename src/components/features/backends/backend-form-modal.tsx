@@ -31,6 +31,7 @@ import type { CloudConnectionSource } from "#/services/cloud-funnel-analytics";
 import { getAgentServerClientOptions } from "#/api/agent-server-client-options";
 import { getLockedCloudHost } from "#/api/agent-server-config";
 import { isOpenHandsCloudHost } from "#/api/device-flow-client";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import {
   getDisplayAgentServerVersion,
   validateLocalBackend,
@@ -162,8 +163,9 @@ const LOCAL_AGENT_SERVER_DOCS_URL =
   "https://github.com/EXELYN404/exelyn-ai-canvas/blob/main/docs/DEVELOPMENT.md#alternative-development-workflows";
 const REMOTE_AGENT_SERVER_DOCS_URL =
   "https://github.com/EXELYN404/exelyn-ai-canvas/blob/main/docs/SELF_HOSTING.md";
-const DEPLOYMENT_OPTIONS_URL =
-  "https://docs.openhands.dev/overview/introduction";
+const DEPLOYMENT_OPTIONS_URL = stripOpenHandsLink(
+  "https://docs.openhands.dev/overview/introduction",
+);
 export type BackendConnectionMethod = "manual" | "cloud_login";
 
 export type BackendAddedSource = CloudConnectionSource;
@@ -1656,20 +1658,22 @@ function AddBackendAddModeBody({
                 data-testid="add-backend-description"
               >
                 {t(I18nKey.BACKEND$CHOOSER_DESCRIPTION)}{" "}
-                <a
-                  href={DEPLOYMENT_OPTIONS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t(I18nKey.BACKEND$DEPLOYMENT_OPTIONS)}
-                  data-testid="add-backend-deployment-options-link"
-                  className="text-link hover:underline"
-                >
-                  {t(I18nKey.CTA$LEARN_MORE)}
-                  <ExternalLinkIcon
-                    className="ml-1 inline size-3.5 backend-chooser-learn-more-icon"
-                    aria-hidden
-                  />
-                </a>
+                {DEPLOYMENT_OPTIONS_URL ? (
+                  <a
+                    href={DEPLOYMENT_OPTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t(I18nKey.BACKEND$DEPLOYMENT_OPTIONS)}
+                    data-testid="add-backend-deployment-options-link"
+                    className="text-link hover:underline"
+                  >
+                    {t(I18nKey.CTA$LEARN_MORE)}
+                    <ExternalLinkIcon
+                      className="ml-1 inline size-3.5 backend-chooser-learn-more-icon"
+                      aria-hidden
+                    />
+                  </a>
+                ) : null}
               </p>
             </div>
           )}

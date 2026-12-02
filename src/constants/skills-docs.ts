@@ -4,4 +4,4 @@ export const ADD_SKILL_DOCS_URL =
 export const ADD_SKILL_SKILL_NAME = "add-skill";
 
 export const ADD_SKILL_EXAMPLE_COMMAND =
-  "/add-skill https://github.com/OpenHands/extensions/tree/main/skills/code-review";
+  "/add-skill https://github.com/your-org/your-skills/tree/main/skills/code-review";

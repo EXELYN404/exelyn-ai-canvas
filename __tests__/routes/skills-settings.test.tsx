@@ -15,10 +15,7 @@ import SettingsService from "#/api/settings-service/settings-service.api";
 import SkillsService from "#/api/skills-service";
 import AgentProfilesService from "#/api/agent-profiles-service/agent-profiles-service.api";
 import { HttpError } from "@openhands/typescript-client";
-import {
-  ADD_SKILL_DOCS_URL,
-  ADD_SKILL_EXAMPLE_COMMAND,
-} from "#/constants/skills-docs";
+import { ADD_SKILL_EXAMPLE_COMMAND } from "#/constants/skills-docs";
 import { MOCK_DEFAULT_USER_SETTINGS } from "#/mocks/handlers";
 import { Settings, SkillInfo } from "#/types/settings";
 import { ActiveBackendProvider } from "#/contexts/active-backend-context";
@@ -547,7 +544,7 @@ Full skill body.`,
     expect(screen.getByTestId("skills-no-match")).toBeInTheDocument();
   });
 
-  it("opens the add skill modal with docs link and closes it", async () => {
+  it("opens the add skill modal and closes it", async () => {
     const user = userEvent.setup();
     mockSkillList([]);
 
@@ -559,12 +556,11 @@ Full skill body.`,
     const modal = await screen.findByTestId("add-skill-modal");
     expect(modal).toBeInTheDocument();
     expect(screen.getByTestId("add-skill-modal-example")).toHaveTextContent(
-      "/add-skill https://github.com/OpenHands/extensions/tree/main/skills/code-review",
+      "/add-skill https://github.com/your-org/your-skills/tree/main/skills/code-review",
     );
-    expect(screen.getByTestId("add-skill-modal-docs-link")).toHaveAttribute(
-      "href",
-      ADD_SKILL_DOCS_URL,
-    );
+    expect(
+      screen.queryByTestId("add-skill-modal-docs-link"),
+    ).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId("add-skill-modal-dismiss"));
 

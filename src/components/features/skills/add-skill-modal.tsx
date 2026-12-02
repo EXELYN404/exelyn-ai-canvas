@@ -7,6 +7,7 @@ import {
   ADD_SKILL_DOCS_URL,
   ADD_SKILL_EXAMPLE_COMMAND,
 } from "#/constants/skills-docs";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
 import { modalTitleLgClassName } from "#/utils/modal-classes";
@@ -14,6 +15,8 @@ import CheckmarkIcon from "#/icons/checkmark.svg?react";
 import CopyIcon from "#/icons/copy.svg?react";
 import { copyToClipboard } from "#/utils/copy-to-clipboard";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
+
+const ADD_SKILL_SAFE_DOCS_URL = stripOpenHandsLink(ADD_SKILL_DOCS_URL);
 
 interface AddSkillModalProps {
   onClose: () => void;
@@ -189,15 +192,17 @@ export function AddSkillModal({ onClose }: AddSkillModalProps) {
             i18nKey={I18nKey.SETTINGS$SKILLS_ADD_MODAL_PRIVATE_REPOS}
           />
 
-          <a
-            href={ADD_SKILL_DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            data-testid="add-skill-modal-docs-link"
-            className="self-start text-xs text-muted transition-colors hover:text-contrast hover:underline"
-          >
-            {t(I18nKey.SETTINGS$SKILLS_ADD_MODAL_VIEW_DOCS)}
-          </a>
+          {ADD_SKILL_SAFE_DOCS_URL ? (
+            <a
+              href={ADD_SKILL_SAFE_DOCS_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-testid="add-skill-modal-docs-link"
+              className="self-start text-xs text-muted transition-colors hover:text-contrast hover:underline"
+            >
+              {t(I18nKey.SETTINGS$SKILLS_ADD_MODAL_VIEW_DOCS)}
+            </a>
+          ) : null}
         </div>
 
         <footer className="flex flex-shrink-0 justify-end gap-2 px-6 pb-6 pt-4">

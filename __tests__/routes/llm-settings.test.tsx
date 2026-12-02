@@ -705,16 +705,7 @@ describe("LlmSettingsScreen - EXELYN AI provider on cloud", () => {
       "SETTINGS$SEE_HERE_FOR_MORE_DETAILS",
     );
     expect(openHandsHelp).not.toHaveTextContent("SETTINGS$NAV_API_KEYS");
-    const helpLinks = within(openHandsHelp).getAllByRole("link");
-    expect(helpLinks).toHaveLength(2);
-    expect(helpLinks[0]).toHaveAttribute(
-      "href",
-      "https://app.all-hands.dev/settings/api-keys",
-    );
-    expect(helpLinks[1]).toHaveAttribute(
-      "href",
-      "https://docs.openhands.dev/usage/local-setup#getting-an-api-key",
-    );
+    expect(within(openHandsHelp).queryAllByRole("link")).toHaveLength(0);
   });
 
   it("still shows the API key input for a non-EXELYN AI provider on cloud", async () => {

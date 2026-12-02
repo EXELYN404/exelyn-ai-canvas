@@ -58,7 +58,7 @@ describe("SidebarOnboardingChecklistItemPreview", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders title, icon, action button, and docs link", () => {
+  it("renders title, icon, and action button", () => {
     renderPreview("configure-llm");
 
     expect(
@@ -77,33 +77,13 @@ describe("SidebarOnboardingChecklistItemPreview", () => {
       screen.getByText(I18nKey.SIDEBAR$ONBOARDING_CHECKLIST_ACTION_CONFIGURE_LLM),
     ).toBeInTheDocument();
     expect(
-      screen.getByTestId("sidebar-onboarding-checklist-preview-docs-configure-llm"),
-    ).toHaveAttribute(
-      "href",
-      "https://docs.openhands.dev/openhands/usage/settings/llm-settings#llm-profiles",
-    );
-    expect(
-      screen.getByText(I18nKey.SIDEBAR$ONBOARDING_CHECKLIST_DOCS_LINK),
-    ).toBeInTheDocument();
+      screen.queryByTestId(
+        "sidebar-onboarding-checklist-preview-docs-configure-llm",
+      ),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByTestId("sidebar-onboarding-checklist-icon-configure-llm"),
     ).toBeInTheDocument();
   });
 
-  it("renders the Slack preview as an external invite action", () => {
-    renderPreview("join-slack");
-
-    expect(
-      screen.getByTestId("sidebar-onboarding-checklist-preview-join-slack"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByTestId("sidebar-onboarding-checklist-preview-action-join-slack"),
-    ).toHaveAttribute("href", "https://openhands.dev/joinslack");
-    expect(
-      screen.getByTestId("sidebar-onboarding-checklist-preview-action-join-slack"),
-    ).toHaveAttribute("target", "_blank");
-    expect(
-      screen.getByTestId("sidebar-onboarding-checklist-preview-docs-join-slack"),
-    ).toHaveAttribute("href", "https://docs.openhands.dev/overview/community");
-  });
 });

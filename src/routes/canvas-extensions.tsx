@@ -14,6 +14,7 @@ import {
 import { AddCanvasExtensionModal } from "#/components/features/canvas-extensions/add-canvas-extension-modal";
 import { CanvasExtensionCard } from "#/components/features/canvas-extensions/canvas-extension-card";
 import { BrandButton } from "#/components/features/settings/brand-button";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import { ConfirmationModal } from "#/components/shared/modals/confirmation-modal";
 import {
   CanvasExtensionsUnsupportedError,
@@ -44,8 +45,9 @@ type PendingAction =
   | { type: "enable"; extension: InstalledCanvasExtensionInfo }
   | { type: "uninstall"; extension: InstalledCanvasExtensionInfo };
 
-const CANVAS_EXTENSIONS_DOCS_URL =
-  "https://docs.openhands.dev/openhands/usage/agent-canvas/canvas-extensions";
+const CANVAS_EXTENSIONS_DOCS_URL = stripOpenHandsLink(
+  "https://docs.openhands.dev/openhands/usage/agent-canvas/canvas-extensions",
+);
 
 // @spec WN-001 — Apps trust notice uses theme-aware warning feedback
 export default function CanvasExtensionsScreen() {
@@ -192,15 +194,17 @@ export default function CanvasExtensionsScreen() {
               <p className="max-w-2xl text-sm text-tertiary-light">
                 {t(I18nKey.SETTINGS$APPS_PAGE_DESCRIPTION)}
               </p>
-              <a
-                href={CANVAS_EXTENSIONS_DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-link hover:underline"
-              >
-                {t(I18nKey.SETTINGS$APPS_BUILD_LINK)}
-                <ExternalLink className="size-3.5" aria-hidden />
-              </a>
+              {CANVAS_EXTENSIONS_DOCS_URL ? (
+                <a
+                  href={CANVAS_EXTENSIONS_DOCS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-sm text-link hover:underline"
+                >
+                  {t(I18nKey.SETTINGS$APPS_BUILD_LINK)}
+                  <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              ) : null}
             </div>
             {canManage && (
               <BrandButton

@@ -123,7 +123,10 @@ export function useSidebarOnboardingChecklist() {
 
   const items = useMemo(
     (): SidebarOnboardingChecklistItemState[] =>
-      SIDEBAR_ONBOARDING_CHECKLIST_ITEM_IDS.map((id) => ({
+      // The upstream community invite is not part of this product.
+      SIDEBAR_ONBOARDING_CHECKLIST_ITEM_IDS.filter(
+        (id) => id !== "join-slack",
+      ).map((id) => ({
         id,
         isComplete: completionById[id],
       })),

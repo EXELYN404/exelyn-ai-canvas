@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import { cn } from "#/utils/utils";
 
 const helpLinkVariants = cva("", {
@@ -22,7 +23,8 @@ interface HelpLinkProps extends VariantProps<typeof helpLinkVariants> {
   testId: string;
   text: string;
   linkText: string;
-  href: string;
+  /** Omitted when the upstream docs link was removed; the text renders plain. */
+  href?: string;
   suffix?: string;
   /** Optional second link rendered after the suffix. */
   suffixLinkText?: string;
@@ -49,40 +51,52 @@ export function HelpLink({
   linkTextClassName,
   suffixClassName,
 }: HelpLinkProps) {
+  const safeHref = stripOpenHandsLink(href);
+  const safeSuffixHref = stripOpenHandsLink(suffixLinkHref);
+  const linkClass = cn(
+    "underline underline-offset-2",
+    helpLinkVariants({ size, linkColor }),
+    linkTextClassName,
+  );
+  const plainClass = cn(
+    helpLinkVariants({ size, linkColor }),
+    linkTextClassName,
+  );
+
   return (
     <p
       data-testid={testId}
       className={cn(helpLinkVariants({ size }), className)}
     >
       {text}{" "}
-      <a
-        href={href}
-        rel="noreferrer noopener"
-        target="_blank"
-        className={cn(
-          "underline underline-offset-2",
-          helpLinkVariants({ size, linkColor }),
-          linkTextClassName,
-        )}
-      >
-        {linkText}
-      </a>
+      {safeHref ? (
+        <a
+          href={safeHref}
+          rel="noreferrer noopener"
+          target="_blank"
+          className={linkClass}
+        >
+          {linkText}
+        </a>
+      ) : (
+        <span className={plainClass}>{linkText}</span>
+      )}
       {suffix && <span className={suffixClassName}>{suffix}</span>}
-      {suffixLinkText && suffixLinkHref ? (
+      {suffixLinkText ? (
         <>
           {" "}
-          <a
-            href={suffixLinkHref}
-            rel="noreferrer noopener"
-            target="_blank"
-            className={cn(
-              "underline underline-offset-2",
-              helpLinkVariants({ size, linkColor }),
-              linkTextClassName,
-            )}
-          >
-            {suffixLinkText}
-          </a>
+          {safeSuffixHref ? (
+            <a
+              href={safeSuffixHref}
+              rel="noreferrer noopener"
+              target="_blank"
+              className={linkClass}
+            >
+              {suffixLinkText}
+            </a>
+          ) : (
+            <span className={plainClass}>{suffixLinkText}</span>
+          )}
           {trailing}
         </>
       ) : null}

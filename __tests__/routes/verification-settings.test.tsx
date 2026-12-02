@@ -93,11 +93,7 @@ describe("VerificationSettingsScreen", () => {
       "help-link-verification.critic_api_key",
     );
     expect(helpLink).toBeInTheDocument();
-    expect(
-      helpLink.querySelector(
-        'a[href="https://app.all-hands.dev/settings/api-keys"]',
-      ),
-    ).not.toBeNull();
+    expect(helpLink.querySelector("a")).toBeNull();
 
     // Major-prominence fields (confirmation_mode) are hidden in basic view
     expect(

@@ -1,6 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NavigationLink } from "#/components/shared/navigation-link";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
 import {
@@ -33,7 +34,9 @@ export function SidebarOnboardingChecklistItemPreview({
   const titleKey = SIDEBAR_ONBOARDING_CHECKLIST_I18N_KEYS[id];
   const descriptionKey = SIDEBAR_ONBOARDING_CHECKLIST_DESCRIPTION_I18N_KEYS[id];
   const actionKey = SIDEBAR_ONBOARDING_CHECKLIST_ACTION_I18N_KEYS[id];
-  const docsUrl = SIDEBAR_ONBOARDING_CHECKLIST_DOCS_URLS[id];
+  const docsUrl = stripOpenHandsLink(
+    SIDEBAR_ONBOARDING_CHECKLIST_DOCS_URLS[id],
+  );
   const href = getSidebarOnboardingChecklistHref(id);
 
   return (
@@ -51,17 +54,19 @@ export function SidebarOnboardingChecklistItemPreview({
       </div>
       <p className="text-xs leading-relaxed text-muted">{t(descriptionKey)}</p>
       <div className="flex items-center justify-between gap-3">
-        <a
-          href={docsUrl}
-          target="_blank"
-          rel="noreferrer"
-          data-testid={`sidebar-onboarding-checklist-preview-docs-${id}`}
-          className="inline-flex min-w-0 items-center gap-2 text-xs text-muted transition-colors hover:text-contrast hover:underline"
-          onClick={onDocsClick}
-        >
-          <BookOpen className="size-3.5 shrink-0" aria-hidden />
-          {t(I18nKey.SIDEBAR$ONBOARDING_CHECKLIST_DOCS_LINK)}
-        </a>
+        {docsUrl ? (
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-testid={`sidebar-onboarding-checklist-preview-docs-${id}`}
+            className="inline-flex min-w-0 items-center gap-2 text-xs text-muted transition-colors hover:text-contrast hover:underline"
+            onClick={onDocsClick}
+          >
+            <BookOpen className="size-3.5 shrink-0" aria-hidden />
+            {t(I18nKey.SIDEBAR$ONBOARDING_CHECKLIST_DOCS_LINK)}
+          </a>
+        ) : null}
         {href.kind === "external" ? (
           <a
             href={href.href}

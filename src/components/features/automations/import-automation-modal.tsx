@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { FileUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
+import { stripOpenHandsLink } from "#/extensions/exelyn/branding";
 import { AUTOMATION_FILE_FORMAT_DOCS_URL } from "#/manifests/automation-interface";
 import type { AutomationSpec } from "#/types/automation";
 import { formatEventOn } from "#/utils/automation-schedule";
@@ -10,6 +11,10 @@ import { modalTitleLgClassName } from "#/utils/modal-classes";
 import { BrandButton } from "#/components/features/settings/brand-button";
 import { ModalBackdrop } from "#/components/shared/modals/modal-backdrop";
 import { ModalCloseButton } from "#/components/shared/modals/modal-close-button";
+
+const SAFE_FORMAT_DOCS_URL = stripOpenHandsLink(
+  AUTOMATION_FILE_FORMAT_DOCS_URL,
+);
 
 interface ImportAutomationModalProps {
   isOpen: boolean;
@@ -49,15 +54,17 @@ function ImportAutomationPicker({ onFile }: { onFile: (file: File) => void }) {
     <div className="flex flex-col gap-5 px-6 pb-6">
       <p className="text-sm leading-relaxed text-tertiary-light">
         {t(I18nKey.AUTOMATIONS$IMPORT_EXPLAIN)}{" "}
-        <a
-          href={AUTOMATION_FILE_FORMAT_DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-testid="import-automation-format-docs"
-          className="text-contrast no-underline transition-colors hover:text-contrast"
-        >
-          {t(I18nKey.AUTOMATIONS$IMPORT_FORMAT_DOCS)}
-        </a>
+        {SAFE_FORMAT_DOCS_URL ? (
+          <a
+            href={SAFE_FORMAT_DOCS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="import-automation-format-docs"
+            className="text-contrast no-underline transition-colors hover:text-contrast"
+          >
+            {t(I18nKey.AUTOMATIONS$IMPORT_FORMAT_DOCS)}
+          </a>
+        ) : null}
       </p>
       <p className="text-sm text-tertiary-light">
         {t(I18nKey.AUTOMATIONS$IMPORT_DISABLED_NOTICE)}

@@ -139,15 +139,8 @@ describe("AddBackendModal – connection chooser", () => {
       "BACKEND$CHOOSER_DESCRIPTION",
     );
     expect(
-      screen.getByTestId("add-backend-deployment-options-link"),
-    ).toHaveAttribute(
-      "href",
-      "https://docs.openhands.dev/overview/introduction",
-    );
-    // Short inline link so the description reads as one flowing sentence.
-    expect(
-      screen.getByTestId("add-backend-deployment-options-link"),
-    ).toHaveTextContent("CTA$LEARN_MORE");
+      screen.queryByTestId("add-backend-deployment-options-link"),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps each nested panel's measured height and automatic fallback in compiled CSS", async () => {

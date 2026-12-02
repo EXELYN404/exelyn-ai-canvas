@@ -203,7 +203,7 @@ describe("useSlashCommand", () => {
       "/model gpt",
     ]);
     expect(result.current.filteredItems[0].skill.content).toBe(
-      "Switch to EXELYN-1P",
+      "Switch to anthropic/claude-haiku-4-5",
     );
     act(() => {
       useFreeModelsStore.getState().setFlags({
@@ -212,11 +212,11 @@ describe("useSlashCommand", () => {
       });
     });
     expect(result.current.filteredItems[0].skill.content).toBe(
-      "Switch to EXELYN-1P (free)",
+      "Switch to anthropic/claude-haiku-4-5 (free)",
     );
     act(() => useFreeModelsStore.getState().resetFlags());
     expect(result.current.filteredItems[0].skill.content).toBe(
-      "Switch to EXELYN-1P",
+      "Switch to anthropic/claude-haiku-4-5",
     );
   });
 

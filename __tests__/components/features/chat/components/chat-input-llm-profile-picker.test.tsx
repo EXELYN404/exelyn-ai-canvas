@@ -136,7 +136,7 @@ describe("ChatInputLlmProfilePicker", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("labels a backend-flagged free EXELYN-1P route in the profile menu", () => {
+  it("labels a backend-flagged free EXELYN AI route in the profile menu", () => {
     useFreeModelsStore.getState().setFlags({
       freeModels: new Set(["openhands/deepseek-v4-flash"]),
       defaultModel: null,
@@ -160,11 +160,11 @@ describe("ChatInputLlmProfilePicker", () => {
     fireEvent.click(screen.getByTestId("chat-input-llm-profile"));
 
     expect(
-      screen.getByText("EXELYN-1P (free)"),
+      screen.getByText("EXELYN AI DeepSeek V4 Flash (free)"),
     ).toBeInTheDocument();
   });
 
-  it("labels a backend-flagged free EXELYN-1P route in the read-only profile menu", () => {
+  it("labels a backend-flagged free EXELYN AI route in the read-only profile menu", () => {
     useFreeModelsStore.getState().setFlags({
       freeModels: new Set(["openhands/deepseek-v4-flash"]),
       defaultModel: null,
@@ -181,7 +181,7 @@ describe("ChatInputLlmProfilePicker", () => {
 
     expect(
       screen.getByTestId("chat-input-llm-profile-current"),
-    ).toHaveTextContent("EXELYN-1P (free)");
+    ).toHaveTextContent("EXELYN AI DeepSeek V4 Flash (free)");
   });
 
   it("links to the LLM profiles settings page", () => {

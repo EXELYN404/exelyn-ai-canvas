@@ -9,12 +9,12 @@ import {
 
 describe("automationRepositoryAddress", () => {
   it("keeps GitHub's owner/repo shorthand", () => {
-    expect(automationRepositoryAddress("github", "EXELYN-1P/EXELYN AI")).toBe(
-      "EXELYN-1P/EXELYN AI",
+    expect(automationRepositoryAddress("github", "OpenHands/OpenHands")).toBe(
+      "OpenHands/OpenHands",
     );
     expect(
-      automationRepositoryAddress("github", "EXELYN-1P/EXELYN AI", null),
-    ).toBe("EXELYN-1P/EXELYN AI");
+      automationRepositoryAddress("github", "OpenHands/OpenHands", null),
+    ).toBe("OpenHands/OpenHands");
   });
 
   it("uses the hosted service for a connection the server reports on it", () => {
@@ -248,11 +248,11 @@ describe("buildAutomationRepoSources", () => {
   it("sends shorthands as GitHub and hosted URLs without a provider", () => {
     expect(
       buildAutomationRepoSources([
-        "EXELYN-1P/EXELYN AI",
+        "OpenHands/OpenHands",
         "https://gitlab.com/acme/tools",
       ]),
     ).toEqual([
-      { url: "EXELYN-1P/EXELYN AI", provider: "github" },
+      { url: "OpenHands/OpenHands", provider: "github" },
       { url: "https://gitlab.com/acme/tools" },
     ]);
   });

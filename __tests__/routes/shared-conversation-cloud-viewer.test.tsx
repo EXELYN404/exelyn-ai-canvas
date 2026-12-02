@@ -52,7 +52,7 @@ function makeSharedConversation(): SharedConversationData {
   return {
     id: CONVERSATION_ID,
     created_by_user_id: CREATOR_ID,
-    selected_repository: "EXELYN-1P/agent-canvas",
+    selected_repository: "OpenHands/agent-canvas",
     selected_branch: "main",
     git_provider: "github",
     title: "Automated code review",

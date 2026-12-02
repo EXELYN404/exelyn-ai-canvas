@@ -827,7 +827,7 @@ export async function openAgentProfileEditor(page: Page, profileName: string) {
 export async function resetToOpenHandsAgentViaUI(page: Page) {
   await openAgentProfileEditor(page, "default");
 
-  await selectDropdownOption(page, /Agent/, /EXELYN-1P/);
+  await selectDropdownOption(page, /Agent/, /OpenHands/);
 
   // The LLM-profile selector only appears for openhands-kind profiles, and
   // is required to save — pick one if the switch left it unset.

@@ -84,7 +84,7 @@ Triggering from other repos:
   curl -X POST \\
     -H "Authorization: token \$GITHUB_TOKEN" \\
     -H "Accept: application/vnd.github.v3+json" \\
-    https://api.github.com/repos/EXELYN-1P/EXELYN-1P/dispatches \\
+    https://api.github.com/repos/OpenHands/OpenHands/dispatches \\
     -d '{"event_type": "sdk-version-check", "client_payload": {"version": "1.65.0"}}'
 `);
   process.exit(0);

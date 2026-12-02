@@ -32,7 +32,7 @@ const makeConversation = (
 ): AppConversation => ({
   id: "conversation-1",
   created_by_user_id: "user-1",
-  selected_repository: "EXELYN-1P/agent-canvas",
+  selected_repository: "OpenHands/agent-canvas",
   selected_branch: "main",
   git_provider: "github",
   title: "Mutation-tested changes",
@@ -135,7 +135,7 @@ describe("git change loading and ordering", () => {
   it("derives the git path from the selected repository when the workspace is blank", async () => {
     const { wrapper } = prepareHook({
       conversation: makeConversation({
-        selected_repository: "EXELYN-1P/software-agent-sdk",
+        selected_repository: "OpenHands/software-agent-sdk",
         workspace: { working_dir: "  " },
       }),
     });
@@ -175,7 +175,7 @@ describe("git change loading and ordering", () => {
   it("uses the selected repository when its workspace has no working directory", async () => {
     const { wrapper } = prepareHook({
       conversation: makeConversation({
-        selected_repository: "EXELYN-1P/openhands",
+        selected_repository: "OpenHands/openhands",
         workspace: { working_dir: null },
       }),
     });
@@ -369,7 +369,7 @@ describe("git change loading and ordering", () => {
     await waitFor(() => expect(getGitChanges).toHaveBeenCalledTimes(5));
 
     mocks.conversation = makeConversation({
-      selected_repository: "EXELYN-1P/another-repository",
+      selected_repository: "OpenHands/another-repository",
       workspace: null,
     });
     rerender();

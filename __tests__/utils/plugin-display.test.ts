@@ -9,7 +9,7 @@ import {
 
 function buildPlugin(overrides: Partial<PluginSpec> = {}): PluginSpec {
   return {
-    source: "github:EXELYN-1P/extensions",
+    source: "github:OpenHands/extensions",
     ref: null,
     repo_path: null,
     parameters: null,
@@ -42,15 +42,15 @@ describe("getPluginDisplayName", () => {
   });
 
   it.each([
-    ["github:EXELYN-1P/extensions", "EXELYN-1P/extensions"],
+    ["github:OpenHands/extensions", "OpenHands/extensions"],
     ["github:", ""],
-    ["https://github.com/EXELYN-1P/extensions.git", "extensions"],
-    ["https://github.com/EXELYN-1P/extensions", "extensions"],
-    ["git+ssh://github.com/EXELYN-1P/extensions.git", "extensions"],
-    ["git@github.com:EXELYN-1P/extensions.git", "extensions"],
-    ["EXELYN-1P/extensions.git", "extensions"],
-    ["EXELYN-1P/extensions.GIT", "extensions.GIT"],
-    ["EXELYN-1P/extensions.git.backup", "extensions.git.backup"],
+    ["https://github.com/OpenHands/extensions.git", "extensions"],
+    ["https://github.com/OpenHands/extensions", "extensions"],
+    ["git+ssh://github.com/OpenHands/extensions.git", "extensions"],
+    ["git@github.com:OpenHands/extensions.git", "extensions"],
+    ["OpenHands/extensions.git", "extensions"],
+    ["OpenHands/extensions.GIT", "extensions.GIT"],
+    ["OpenHands/extensions.git.backup", "extensions.git.backup"],
     ["local-plugin", "local-plugin"],
     ["local-plugin.git", "local-plugin.git"],
     ["", ""],
@@ -58,7 +58,7 @@ describe("getPluginDisplayName", () => {
     expect(getPluginDisplayName(buildPlugin({ source }))).toBe(expectedName);
   });
 
-  it.each(["https://github.com/EXELYN-1P/extensions/", "/", "///"])(
+  it.each(["https://github.com/OpenHands/extensions/", "/", "///"])(
     "falls back to the full source when %j ends in an empty segment",
     (source) => {
       expect(getPluginDisplayName(buildPlugin({ source }))).toBe(source);
@@ -82,21 +82,21 @@ describe("getPluginDisplayName", () => {
       getPluginDisplayName(
         buildPlugin({
           repo_path: "///",
-          source: "github:EXELYN-1P/extensions",
+          source: "github:OpenHands/extensions",
         }),
       ),
-    ).toBe("EXELYN-1P/extensions");
+    ).toBe("OpenHands/extensions");
   });
 });
 
 describe("isLocalPluginSource", () => {
   it.each([
-    "github:EXELYN-1P/extensions",
+    "github:OpenHands/extensions",
     "github:",
-    "https://github.com/EXELYN-1P/extensions.git",
-    "HTTP://github.com/EXELYN-1P/extensions.git",
-    "git+ssh://github.com/EXELYN-1P/extensions.git",
-    "ssh://git@github.com/EXELYN-1P/extensions.git",
+    "https://github.com/OpenHands/extensions.git",
+    "HTTP://github.com/OpenHands/extensions.git",
+    "git+ssh://github.com/OpenHands/extensions.git",
+    "ssh://git@github.com/OpenHands/extensions.git",
     "file:///tmp/local-plugin",
     "a://host/repository",
     "z9+.-://host/repository",
@@ -111,10 +111,10 @@ describe("isLocalPluginSource", () => {
     "../plugins/weather",
     "bare-plugin",
     "",
-    "GitHub:EXELYN-1P/extensions",
-    "1https://github.com/EXELYN-1P/extensions",
-    "git_ssh://github.com/EXELYN-1P/extensions",
-    "ssh:git@github.com/EXELYN-1P/extensions",
+    "GitHub:OpenHands/extensions",
+    "1https://github.com/OpenHands/extensions",
+    "git_ssh://github.com/OpenHands/extensions",
+    "ssh:git@github.com/OpenHands/extensions",
   ])("classifies the non-URL coordinate %j as local", (source) => {
     expect(isLocalPluginSource(buildPlugin({ source }))).toBe(true);
   });
@@ -125,41 +125,41 @@ describe("getPluginSourceLabel", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "github:EXELYN-1P/extensions",
+          source: "github:OpenHands/extensions",
           ref: "main",
         }),
       ),
-    ).toBe("EXELYN-1P/extensions @ main");
+    ).toBe("OpenHands/extensions @ main");
   });
 
   it.each([undefined, null, ""])("omits a missing or empty ref (%j)", (ref) => {
     expect(
       getPluginSourceLabel(
-        buildPlugin({ source: "github:EXELYN-1P/extensions", ref }),
+        buildPlugin({ source: "github:OpenHands/extensions", ref }),
       ),
-    ).toBe("EXELYN-1P/extensions");
+    ).toBe("OpenHands/extensions");
   });
 
   it("preserves non-GitHub source coordinates", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "https://github.com/EXELYN-1P/extensions.git",
+          source: "https://github.com/OpenHands/extensions.git",
           ref: "v1.2.3",
         }),
       ),
-    ).toBe("https://github.com/EXELYN-1P/extensions.git @ v1.2.3");
+    ).toBe("https://github.com/OpenHands/extensions.git @ v1.2.3");
   });
 
   it("only removes github: when it prefixes the source coordinate", () => {
     expect(
       getPluginSourceLabel(
         buildPlugin({
-          source: "mirror:github:EXELYN-1P/extensions",
+          source: "mirror:github:OpenHands/extensions",
           ref: "main",
         }),
       ),
-    ).toBe("mirror:github:EXELYN-1P/extensions @ main");
+    ).toBe("mirror:github:OpenHands/extensions @ main");
   });
 
   it.each([
@@ -181,12 +181,12 @@ describe("pluginReferenceKey", () => {
     expect(
       pluginReferenceKey(
         buildPlugin({
-          source: "github:EXELYN-1P/extensions",
+          source: "github:OpenHands/extensions",
           ref: "main",
           repo_path: "plugins/weather/",
         }),
       ),
-    ).toBe("github:EXELYN-1P/extensions main plugins/weather/");
+    ).toBe("github:OpenHands/extensions main plugins/weather/");
   });
 
   it("normalizes null, undefined, and empty optional coordinates", () => {
@@ -194,7 +194,7 @@ describe("pluginReferenceKey", () => {
       buildPlugin({ ref: undefined, repo_path: undefined }),
     );
 
-    expect(withoutOptionals).toBe("github:EXELYN-1P/extensions  ");
+    expect(withoutOptionals).toBe("github:OpenHands/extensions  ");
     expect(
       pluginReferenceKey(buildPlugin({ ref: null, repo_path: null })),
     ).toBe(withoutOptionals);
@@ -205,7 +205,7 @@ describe("pluginReferenceKey", () => {
 
   it("ignores display-only data and parameters", () => {
     const coordinates = {
-      source: "github:EXELYN-1P/extensions",
+      source: "github:OpenHands/extensions",
       ref: "main",
       repo_path: "plugins/weather",
     };

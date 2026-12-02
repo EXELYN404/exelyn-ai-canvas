@@ -332,7 +332,7 @@ describe("EventService", () => {
       expect(warn).toHaveBeenCalledWith(
         "[EventService] Cloud backend doesn't support pagination filters. " +
           "Falling back to initial load only. " +
-          "Server needs EXELYN-1P/EXELYN AI#14399.",
+          "Server needs OpenHands/OpenHands#14399.",
       );
       warn.mockRestore();
     });

@@ -220,7 +220,7 @@ describe("AddModelsModal", () => {
     await screen.findByTestId("add-models-row-openai/gpt-4o");
   });
 
-  it("lists all models for the connection's provider with short (unprefixed) names", async () => {
+  it("lists all models for the connection's provider with their model ids", async () => {
     renderModal();
     await screen.findByTestId("add-models-row-openai/gpt-4o");
     expect(
@@ -230,10 +230,8 @@ describe("AddModelsModal", () => {
     expect(
       screen.getByTestId("add-models-row-openai/unverified-model"),
     ).toBeInTheDocument();
-    // Every row renders the product label; the routing id never shows.
-    expect(screen.getAllByText("EXELYN-1P").length).toBeGreaterThan(0);
-    expect(screen.queryByText("openai/gpt-4o-mini")).not.toBeInTheDocument();
-    expect(screen.queryByText("gpt-4o-mini")).not.toBeInTheDocument();
+    // Rows show the real routing id so the user can tell models apart.
+    expect(screen.getAllByText("openai/gpt-4o-mini").length).toBeGreaterThan(0);
     // No per-row name editor.
     expect(
       screen.queryByTestId("add-models-name-openai/gpt-4o-mini"),

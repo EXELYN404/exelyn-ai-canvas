@@ -20,7 +20,7 @@ import { MOCK_AUTOMATIONS_RESPONSE } from "./automations.mock";
 import { MOCK_AUTOMATION_RUNS } from "./automation-runs.mock";
 import { randomUUID } from "#/utils/random-uuid";
 
-// The built-in Data Center sources (EXELYN-1P/automation 1.27.0) are newer
+// The built-in Data Center sources (OpenHands/automation 1.27.0) are newer
 // than the fixture too; these are the event keys the service's catalog lists
 // for them, so the mock deployment looks like an Enterprise instance with
 // Jira and Bitbucket Data Center.
@@ -58,7 +58,7 @@ const DATA_CENTER_EVENT_TYPES: Record<string, string[]> = {
 // reference data the extensions contract is verified against.
 const CAPABILITIES: DeploymentCapabilities = {
   ...capabilitiesFixture.responses.supported.body,
-  // The drafts feature (EXELYN-1P/automation PR #417) ships after the pinned
+  // The drafts feature (OpenHands/automation PR #417) ships after the pinned
   // extensions package, so the fixture does not advertise it yet. Augment it
   // here so the persisted-draft form flow is exercised in mock mode.
   features: [
@@ -166,7 +166,7 @@ const automations = new Map<string, Automation>(
   MOCK_AUTOMATIONS_RESPONSE.automations.map((a) => [a.id, { ...a }]),
 );
 
-// Server-backed automation drafts (EXELYN-1P/automation PR #417). Held in
+// Server-backed automation drafts (OpenHands/automation PR #417). Held in
 // memory for the mock session; the service treats the draft row as the source
 // of truth while editing and materializes it on dispatch.
 interface MockDraft {
@@ -351,7 +351,7 @@ export const AUTOMATION_HANDLERS = [
     return HttpResponse.json(automation, { status: 201 });
   }),
 
-  // --- Server-backed automation drafts (EXELYN-1P/automation PR #417) ---
+  // --- Server-backed automation drafts (OpenHands/automation PR #417) ---
 
   // POST /api/automation/v1/drafts — Create a persisted draft
   http.post("*/api/automation/v1/drafts", async ({ request }) => {

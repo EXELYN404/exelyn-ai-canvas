@@ -877,7 +877,7 @@ export function AutomationSetupPanel({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [streamingField, setStreamingField] =
     useState<AutomationSetupField | null>(null);
-  // Server-backed draft from EXELYN-1P/automation PR #439. Null until the
+  // Server-backed draft from OpenHands/automation PR #439. Null until the
   // first save creates the draft row; the local store stays the reactive layer
   // the agent streams into, and the server row is the persisted source of truth.
   const [serverDraft, setServerDraft] =

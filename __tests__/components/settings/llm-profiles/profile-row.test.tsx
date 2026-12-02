@@ -57,10 +57,10 @@ describe("ProfileRow", () => {
   it("displays the model name when present", () => {
     render(<ProfileRow {...defaultProps} />);
 
-    expect(screen.getByText("EXELYN-1P")).toBeInTheDocument();
+    expect(screen.getByText("openai/gpt-4")).toBeInTheDocument();
   });
 
-  it("labels a DB-flagged free EXELYN-1P route without changing the raw title", () => {
+  it("labels a DB-flagged free EXELYN AI route without changing the raw title", () => {
     useFreeModelsStore.getState().setFlags({
       freeModels: new Set(["openhands/glm-5.2"]),
       defaultModel: "openhands/glm-5.2",
@@ -72,9 +72,9 @@ describe("ProfileRow", () => {
       />,
     );
 
-    expect(screen.getByText("EXELYN-1P (free)")).toHaveAttribute(
+    expect(screen.getByText("openhands/glm-5.2 (free)")).toHaveAttribute(
       "title",
-      "EXELYN-1P (free)",
+      "openhands/glm-5.2 (free)",
     );
   });
 
@@ -86,7 +86,7 @@ describe("ProfileRow", () => {
 
     render(<ProfileRow {...defaultProps} profile={profileWithoutModel} />);
 
-    expect(screen.queryByText("EXELYN-1P")).not.toBeInTheDocument();
+    expect(screen.queryByText("openai/gpt-4")).not.toBeInTheDocument();
   });
 
   it("shows Active badge when isActive is true", () => {

@@ -4,8 +4,8 @@ import { parseGitTreeUrl } from "#/utils/parse-git-tree-url";
 describe("parseGitTreeUrl", () => {
   it.each([
     [
-      "https://github.com/EXELYN-1P/canvas-apps/tree/main/conversation-search-sidecar",
-      "https://github.com/EXELYN-1P/canvas-apps",
+      "https://github.com/OpenHands/canvas-apps/tree/main/conversation-search-sidecar",
+      "https://github.com/OpenHands/canvas-apps",
       "main",
       "conversation-search-sidecar",
     ],

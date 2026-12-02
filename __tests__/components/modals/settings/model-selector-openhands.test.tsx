@@ -12,7 +12,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: { ids?: string }) =>
       key === "SETTINGS$OPENHANDS_FREE_MODELS_NOTE"
-        ? `Free EXELYN-1P models: ${values?.ids}. Other provider endpoints with similar model names may require separate billing.`
+        ? `Free EXELYN AI models: ${values?.ids}. Other provider endpoints with similar model names may require separate billing.`
         : key,
   }),
 }));
@@ -59,7 +59,7 @@ vi.mock("#/hooks/query/use-provider-models", () => ({
   }),
 }));
 
-describe("ModelSelector — EXELYN-1P provider display", () => {
+describe("ModelSelector — EXELYN AI provider display", () => {
   beforeEach(() => {
     // Use "*" prefix to match both relative paths and absolute URLs (e.g.,
     // http://127.0.0.1:8000/api/...) when VITE_BACKEND_BASE_URL is configured.
@@ -95,24 +95,26 @@ describe("ModelSelector — EXELYN-1P provider display", () => {
     );
   }
 
-  it("shows EXELYN-1P immediately for current openhands/<m> settings", async () => {
+  it("shows the EXELYN AI provider and the real model name", async () => {
     renderWithQuery(<ModelSelector currentModel="openhands/claude-opus-4-7" />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText("LLM$PROVIDER")).toHaveValue("EXELYN-1P");
+      expect(screen.getByLabelText("LLM$PROVIDER")).toHaveValue("EXELYN AI");
+      expect(screen.getByLabelText("LLM$MODEL")).toHaveValue(
+        "claude-opus-4-7",
+      );
     });
   });
 
-  it("makes clear which EXELYN-1P models are free", async () => {
+  it("lists every model with its real name and marks free routes", async () => {
     const user = userEvent.setup();
     renderWithQuery(
       <ModelSelector currentModel="openhands/deepseek-v4-flash" />,
     );
 
     await waitFor(() => {});
-    // The note names the product, never the upstream route.
     expect(screen.getByTestId("openhands-free-models-note")).toHaveTextContent(
-      "EXELYN-1P",
+      "openhands/deepseek-v4-flash",
     );
     expect(screen.getByTestId("selected-free-model-badge")).toHaveTextContent(
       "Free",
@@ -120,20 +122,23 @@ describe("ModelSelector — EXELYN-1P provider display", () => {
 
     await user.click(screen.getByLabelText("LLM$MODEL"));
 
-    // Every route collapses into one branded row, and the free route wins the
-    // row: its badge plus the selected-model badge.
-    expect(screen.getAllByText("Free")).toHaveLength(2);
-    expect(screen.getByLabelText("LLM$MODEL")).toHaveValue("EXELYN-1P");
-
-    await user.click(screen.getAllByRole("option")[0]);
-
-    expect(screen.getByLabelText("LLM$MODEL")).toHaveValue("EXELYN-1P");
-    expect(screen.getByTestId("selected-free-model-badge")).toHaveTextContent(
-      "Free",
+    const options = screen
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    for (const name of [
+      "claude-opus-4-7",
+      "glm-5.2",
+      "deepseek-v4-flash",
+      "minimax-m2.7",
+    ]) {
+      expect(options.some((option) => option?.includes(name))).toBe(true);
+    }
+    expect(screen.getByLabelText("LLM$MODEL")).toHaveValue(
+      "deepseek-v4-flash",
     );
   });
 
-  it("lists each section's providers by their shown name, EXELYN-1P first", async () => {
+  it("lists each section's providers by their shown name, EXELYN AI first", async () => {
     // Arrange: neither the backend order nor the provider ids follow the
     // names the picker shows (e.g. "bedrock" is shown as "AWS Bedrock").
     server.use(
@@ -157,7 +162,7 @@ describe("ModelSelector — EXELYN-1P provider display", () => {
       expect(
         screen.getAllByRole("option").map((option) => option.textContent),
       ).toEqual([
-        "EXELYN-1P",
+        "EXELYN AI",
         "Anthropic",
         "deepseek",
         "OpenAI",

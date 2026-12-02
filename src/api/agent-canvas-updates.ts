@@ -10,7 +10,7 @@ const NPM_LATEST_VERSION_URL =
   "https://registry.npmjs.org/@openhands/agent-canvas/latest";
 
 export const AGENT_CANVAS_RELEASE_NOTES_URL =
-  "https://github.com/EXELYN-1P/EXELYN-1P/releases";
+  "https://github.com/EXELYN404/exelyn-ai-canvas/releases";
 
 /** Literal shell commands — intentionally not localized. */
 export const AGENT_CANVAS_UPDATE_COMMANDS = {

@@ -150,9 +150,11 @@ which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
 - The Kilo key lives only in Space secrets (`LLM_API_KEY`). The browser gets
   `**********` from `/api/settings` and at most an encrypted blob from the
   profile endpoint; keep it that way.
-- `src/extensions/exelyn/branding.ts` maps the Kilo route
-  (`openai/kilo-auto/free`) and profile name `default` to `EXELYN AI` for every
-  label, and `src/entry.client.tsx` marks onboarding complete so the setup flow
-  only exists in Settings.
+- `src/extensions/exelyn/branding.ts` brands the product name and the seeded
+  `default` profile as `EXELYN AI`. Model ids are shown as-is (for example
+  `openai/kilo-auto/free`), so the picker can distinguish routes and a user can
+  switch to their own provider without keeping the Kilo base URL.
+  `src/entry.client.tsx` marks onboarding complete so the setup flow only
+  exists in Settings.
 - Vercel rejects a production deploy whose git commit author is not a team
   member: commit as `EXELYN <exelynbooks@gmail.com>`, not `openhands`.

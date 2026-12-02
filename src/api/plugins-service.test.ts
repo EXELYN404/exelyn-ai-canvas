@@ -45,7 +45,7 @@ describe("PluginsService.getPluginsMarketplace", () => {
     const plugin = {
       name: "city-weather",
       description: "Weather plugin",
-      source: "github:EXELYN-1P/extensions",
+      source: "github:OpenHands/extensions",
       ref: null,
       repo_path: "plugins/city-weather",
       installed: false,

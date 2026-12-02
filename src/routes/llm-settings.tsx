@@ -455,6 +455,12 @@ export function LlmSettingsScreen({
                 <>
                   <ModelSelector
                     currentModel={modelValue || undefined}
+                    onProviderChange={() => {
+                      // The Basic tab has no base-URL field. Drop the previous
+                      // provider's endpoint so the new provider's default is
+                      // used instead of sending its key to the old proxy.
+                      onChange("llm.base_url", "");
+                    }}
                     onChange={(provider, model) => {
                       const nextModel = buildModelId(provider, model);
                       if (nextModel) {
@@ -615,6 +621,11 @@ export function LlmSettingsScreen({
           delete llm.base_url;
         }
       }
+
+      // The Basic tab reports a provider change as an empty base URL. The
+      // settings PATCH is a diff, so send an explicit null to clear the old
+      // provider's endpoint instead of leaving it untouched.
+      if (llm.base_url === "") llm.base_url = null;
 
       agentSettings.llm = llm;
       return { agent_settings_diff: agentSettings };

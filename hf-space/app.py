@@ -290,16 +290,35 @@ def start_agent_server() -> None:
         str(AGENT_PORT),
     ]
     print(f"[exelyn] starting agent server via uv", flush=True)
-    with open(AGENT_LOG, "ab") as log:
-        _agent["proc"] = subprocess.Popen(cmd, stdout=log, stderr=log)
+    env = os.environ.copy()
+    # Reuse the Space's persistent volume for uv's package and Python caches so
+    # a restart does not download the agent server and interpreter again.
+    if os.path.isdir("/data") and os.access("/data", os.W_OK):
+        env.setdefault("UV_CACHE_DIR", "/data/.cache/uv")
+        env.setdefault("UV_PYTHON_INSTALL_DIR", "/data/.cache/uv-python")
+    # The agent server owns every conversation sandbox. If it dies, the canvas
+    # reports "sandbox no longer available" and the proxy answers 503 forever,
+    # so supervise it instead of starting it once.
+    while True:
+        with open(AGENT_LOG, "ab") as log:
+            proc = subprocess.Popen(cmd, stdout=log, stderr=log, env=env)
+        _agent["proc"] = proc
+        configure = globals().get("configure_llm")
+        if configure:
+            threading.Thread(target=configure, daemon=True).start()
+        code = proc.wait()
+        print(f"[exelyn] agent server exited with {code}; restarting", flush=True)
+        time.sleep(3)
 
 
 threading.Thread(target=start_agent_server, daemon=True).start()
 
 
 def seed_profile(model: str, base_url: str, api_key: str) -> None:
-    """The profile store is empty on a fresh disk; write the default profile into it."""
+    """Create the default profile on a fresh disk without overwriting user edits."""
+    import json as jsonlib
     import time
+    import urllib.error
     import urllib.request
 
     body = json.dumps(
@@ -307,6 +326,19 @@ def seed_profile(model: str, base_url: str, api_key: str) -> None:
     ).encode()
     for attempt in range(1, 7):
         try:
+            try:
+                with urllib.request.urlopen(
+                    f"{AGENT_BASE}/api/profiles/default", timeout=15
+                ) as response:
+                    existing = jsonlib.load(response)
+                llm = (existing.get("profile") or existing).get("llm") or {}
+                if llm.get("model"):
+                    print("[exelyn] profile exists; keeping user settings", flush=True)
+                    return
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+
             request = urllib.request.Request(
                 f"{AGENT_BASE}/api/profiles/default",
                 data=body,
@@ -381,28 +413,37 @@ def apply_settings(model: str, base_url: str, api_key: str) -> None:
         print(f"[exelyn] settings applied: {response.status} {model} stream=on", flush=True)
 
 
+_configure_lock = threading.Lock()
+
+
 def configure_llm() -> None:
     """Re-apply the LLM settings after every restart; the Space disk is ephemeral."""
     import time
 
-    model = os.environ.get("LLM_MODEL")
-    base_url = os.environ.get("LLM_BASE_URL")
-    api_key = os.environ.get("LLM_API_KEY")
-    if not (model and base_url and api_key):
-        return
-
-    # Order matters: activating the profile re-derives the agent's LLM block
-    # from the profile (model/base_url/api_key only), so the responsiveness
-    # settings must be written after activation or they are overwritten.
-    for _ in range(180):
-        try:
-            seed_profile(model, base_url, api_key)
-            activate_profile()
-            apply_settings(model, base_url, api_key)
+    with _configure_lock:
+        # The Space's disk is ephemeral, so the seeded profile must be rebuilt
+        # on every boot. Only the key is mandatory; the model and endpoint fall
+        # back to the free Kilo route when their secrets are not set.
+        model = os.environ.get("LLM_MODEL", "openai/kilo-auto/free")
+        base_url = os.environ.get(
+            "LLM_BASE_URL", "https://api.kilo.ai/api/openrouter/v1"
+        )
+        api_key = os.environ.get("LLM_API_KEY")
+        if not api_key:
             return
-        except Exception as error:  # noqa: BLE001 - the agent server may still be booting
-            print(f"[exelyn] configure retry: {type(error).__name__}: {error}", flush=True)
-            time.sleep(5)
+
+        # Order matters: activating the profile re-derives the agent's LLM block
+        # from the profile (model/base_url/api_key only), so the responsiveness
+        # settings must be written after activation or they are overwritten.
+        for _ in range(180):
+            try:
+                seed_profile(model, base_url, api_key)
+                activate_profile()
+                apply_settings(model, base_url, api_key)
+                return
+            except Exception as error:  # noqa: BLE001 - the agent server may still be booting
+                print(f"[exelyn] configure retry: {type(error).__name__}: {error}", flush=True)
+                time.sleep(5)
 
 
 threading.Thread(target=configure_llm, daemon=True).start()

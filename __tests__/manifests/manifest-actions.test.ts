@@ -44,7 +44,7 @@ const ENTRY: SetupEntry = createSetupEntry({
   }),
 });
 
-const VALUES = { repository: "EXELYN-1P/automation", widgetName: "Widgets" };
+const VALUES = { repository: "OpenHands/automation", widgetName: "Widgets" };
 
 /** The payload the dialog derived for the form, carrying the stand-in path. */
 const PAYLOAD = { name: "Widget monitor" };
@@ -130,7 +130,7 @@ describe("useSetupAction for an assisted entry", () => {
     expect(response.conversation_id).toBe("conv-1");
     expect(mocks.createConversation).toHaveBeenCalledWith(
       expect.objectContaining({
-        query: expect.stringContaining("Set it up for EXELYN-1P/automation."),
+        query: expect.stringContaining("Set it up for OpenHands/automation."),
         automationSetup: true,
         entryPoint: "automation_template",
       }),

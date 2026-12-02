@@ -1006,7 +1006,7 @@ describe("AgentServerConversationService", () => {
         agentProfileId: "profile-1",
         workingDirOverride: "/Users/jane/projects/foo/",
         metadata: {
-          selected_repository: "EXELYN-1P/EXELYN-1P",
+          selected_repository: "OpenHands/OpenHands",
           selected_branch: "main",
           git_provider: "github",
         },
@@ -1018,7 +1018,7 @@ describe("AgentServerConversationService", () => {
       // validator accepts (an underscored key would 422 the create).
       expect(payload.tags).toMatchObject({
         [WORKSPACE_TAG_KEY]: "/Users/jane/projects/foo",
-        repository: "EXELYN-1P/EXELYN-1P",
+        repository: "OpenHands/OpenHands",
         selectedbranch: "main",
         gitprovider: "github",
       });
@@ -1319,7 +1319,7 @@ describe("AgentServerConversationService", () => {
       await expect(
         AgentServerConversationService.updateConversationRepository(
           "missing-conv",
-          "EXELYN-1P/agent-canvas",
+          "OpenHands/agent-canvas",
         ),
       ).rejects.toThrow("Conversation missing-conv was not found");
     });
@@ -1870,7 +1870,7 @@ describe("AgentServerConversationService", () => {
       expect(requests[0].body).toMatchObject({ llm_profile: "ops55" });
     });
 
-    it("forwards automation client tools and setup tag to cloud EXELYN-1P conversations", async () => {
+    it("forwards automation client tools and setup tag to cloud OpenHands conversations", async () => {
       const requests = captureRequests(["post"], {
         id: "task-automation",
         status: "WORKING",
@@ -2059,7 +2059,7 @@ describe("AgentServerConversationService", () => {
 
         await AgentServerConversationService.updateConversationRepository(
           "conv-cloud-1",
-          "EXELYN-1P/agent-canvas",
+          "OpenHands/agent-canvas",
           "main",
           "github",
         );
@@ -2096,13 +2096,13 @@ describe("AgentServerConversationService", () => {
       // Arrange
       const requests = captureRequests(
         ["patch", "get"],
-        [{ id: "conv-cloud-1", selected_repository: "EXELYN-1P/agent-canvas" }],
+        [{ id: "conv-cloud-1", selected_repository: "OpenHands/agent-canvas" }],
       );
 
       // Act
       await AgentServerConversationService.updateConversationRepository(
         "conv-cloud-1",
-        "EXELYN-1P/agent-canvas",
+        "OpenHands/agent-canvas",
         "main",
         "github",
       );
@@ -2114,7 +2114,7 @@ describe("AgentServerConversationService", () => {
       );
       expect(patch?.headers.authorization).toBe("Bearer bearer-token");
       expect(patch?.body).toEqual({
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
       });
@@ -2993,25 +2993,25 @@ describe("AgentServerConversationService", () => {
       const first =
         await AgentServerConversationService.updateConversationRepository(
           "conv-repo",
-          "EXELYN-1P/agent-canvas",
+          "OpenHands/agent-canvas",
           "main",
           "github",
         );
       const second =
         await AgentServerConversationService.updateConversationRepository(
           "conv-repo",
-          "EXELYN-1P/software-agent-sdk",
+          "OpenHands/software-agent-sdk",
           undefined,
           undefined,
         );
 
       expect(first).toMatchObject({
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
       });
       expect(second).toMatchObject({
-        selected_repository: "EXELYN-1P/software-agent-sdk",
+        selected_repository: "OpenHands/software-agent-sdk",
         selected_branch: null,
         git_provider: null,
       });
@@ -3023,7 +3023,7 @@ describe("AgentServerConversationService", () => {
       });
       await AgentServerConversationService.updateConversationRepository(
         "conv-repo",
-        "EXELYN-1P/agent-canvas",
+        "OpenHands/agent-canvas",
         "main",
         "github",
       );
@@ -3079,7 +3079,7 @@ describe("AgentServerConversationService", () => {
         agentProfileId: "profile-1",
         initialUserMsg: "Inspect the repository",
         metadata: {
-          selected_repository: "EXELYN-1P/agent-canvas",
+          selected_repository: "OpenHands/agent-canvas",
           selected_branch: "main",
           git_provider: "github",
         },
@@ -3093,7 +3093,7 @@ describe("AgentServerConversationService", () => {
           "conv-created",
         ]);
       expect(conversation).toMatchObject({
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
         selected_workspace: null,
@@ -3132,7 +3132,7 @@ describe("AgentServerConversationService", () => {
       });
       const plugins = [
         {
-          source: "github:EXELYN-1P/example-plugin",
+          source: "github:OpenHands/example-plugin",
           ref: "v1",
           parameters: { city: "Tokyo", metric: false, days: 0 },
         },
@@ -3143,7 +3143,7 @@ describe("AgentServerConversationService", () => {
         conversationInstructions: "Cloud title",
         plugins,
         metadata: {
-          selected_repository: "EXELYN-1P/agent-canvas",
+          selected_repository: "OpenHands/agent-canvas",
           selected_branch: "main",
           git_provider: "github",
         },
@@ -3160,7 +3160,7 @@ describe("AgentServerConversationService", () => {
           content: [{ type: "text", text: "Start here" }],
         },
         title: "Cloud title",
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
         plugins,
@@ -3259,7 +3259,7 @@ describe("AgentServerConversationService", () => {
       });
       await AgentServerConversationService.updateConversationRepository(
         "source-conv",
-        "EXELYN-1P/agent-canvas",
+        "OpenHands/agent-canvas",
         "main",
         "github",
       );
@@ -3286,7 +3286,7 @@ describe("AgentServerConversationService", () => {
           "fork-conv",
         ]);
       expect(forkConversation).toMatchObject({
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
       });
     });
@@ -3450,7 +3450,7 @@ describe("AgentServerConversationService", () => {
       __resetActiveStoreForTests();
     });
 
-    it("preserves snake-case timestamps and the EXELYN-1P model from the wire response", async () => {
+    it("preserves snake-case timestamps and the OpenHands model from the wire response", async () => {
       mockHttpGet.mockResolvedValue({
         data: [
           makeDirectConversation({
@@ -3761,7 +3761,7 @@ describe("AgentServerConversationService", () => {
     it("returns the complete local start task and persists an attached workspace", async () => {
       arrangeLocalCreate("conv-created");
       const plugins = [
-        { source: "github:EXELYN-1P/example-plugin", ref: "v1" },
+        { source: "github:OpenHands/example-plugin", ref: "v1" },
       ];
 
       const result = await AgentServerConversationService.createConversation({
@@ -3824,14 +3824,14 @@ describe("AgentServerConversationService", () => {
       const result =
         await AgentServerConversationService.updateConversationRepository(
           "conv-repo",
-          "EXELYN-1P/agent-canvas",
+          "OpenHands/agent-canvas",
           "main",
           "github",
         );
 
       expect(result.selected_workspace).toBe("/Users/jane/projects/canvas");
       expect(getStoredConversationMetadata("conv-repo")).toEqual({
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
         selected_workspace: "/Users/jane/projects/canvas",
@@ -3841,7 +3841,7 @@ describe("AgentServerConversationService", () => {
 
     it("removes all source metadata when the selected repository is cleared", async () => {
       setStoredConversationMetadata("conv-repo", {
-        selected_repository: "EXELYN-1P/agent-canvas",
+        selected_repository: "OpenHands/agent-canvas",
         selected_branch: "main",
         git_provider: "github",
         selected_workspace: "/Users/jane/projects/canvas",

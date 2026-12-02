@@ -3,7 +3,6 @@ import React from "react";
 import { CANVAS_UI_CLIENT_TOOL_NAME } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_TOOL_NAME } from "#/constants/child-conversation";
 import { REQUEST_SECRET_TOOL_NAME } from "#/constants/secret-request";
-import { PRODUCT_MODEL_LABEL } from "#/extensions/exelyn/branding";
 import {
   OpenHandsEvent,
   ObservationEvent,
@@ -123,8 +122,7 @@ const getVisionInspectObservationTitle = (
     getNonEmptyString(observation.profile_name) ??
     getNonEmptyString(observation.base_url, 80) ??
     getNonEmptyString(observation.endpoint, 80) ??
-    // Only the model id is branded; profile names are the user's own labels.
-    (getNonEmptyString(observation.model, 80) ? PRODUCT_MODEL_LABEL : null);
+    getNonEmptyString(observation.model, 80);
 
   return label
     ? `Describing image with ${label}`

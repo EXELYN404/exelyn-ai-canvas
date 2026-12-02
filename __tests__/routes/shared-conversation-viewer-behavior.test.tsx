@@ -75,7 +75,7 @@ const createSharedConversation = (
 ): SharedConversationData => ({
   id: SHARED_CONVERSATION_ID,
   created_by_user_id: "user-1",
-  selected_repository: "EXELYN-1P/agent-canvas",
+  selected_repository: "OpenHands/agent-canvas",
   selected_branch: "feature/shared-viewer",
   git_provider: "github",
   title: "A shared debugging session",
@@ -344,7 +344,7 @@ describe("shared conversation viewer", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        `${I18nKey.CONVERSATION$REPOSITORY}: EXELYN-1P/agent-canvas`,
+        `${I18nKey.CONVERSATION$REPOSITORY}: OpenHands/agent-canvas`,
       ),
     ).toBeInTheDocument();
     expect(

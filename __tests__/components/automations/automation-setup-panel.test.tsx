@@ -72,13 +72,13 @@ const createGitRepositoriesQueryResult = () => ({
         items: [
           {
             id: "1",
-            full_name: "EXELYN-1P/EXELYN AI",
+            full_name: "OpenHands/OpenHands",
             git_provider: "github",
             is_public: true,
           },
           {
             id: "2",
-            full_name: "EXELYN-1P/software-agent-sdk",
+            full_name: "OpenHands/software-agent-sdk",
             git_provider: "github",
             is_public: true,
           },
@@ -989,7 +989,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-custom"));
     await user.type(
       screen.getByTestId("automation-setup-repository-address"),
-      "EXELYN-1P/EXELYN AI",
+      "OpenHands/OpenHands",
     );
     await user.click(screen.getByTestId("automation-setup-repository-submit"));
 
@@ -1011,7 +1011,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-custom"));
     await user.type(
       screen.getByTestId("automation-setup-repository-address"),
-      "EXELYN-1P/software-agent-sdk",
+      "OpenHands/software-agent-sdk",
     );
     await user.click(screen.getByTestId("automation-setup-repository-submit"));
     await user.click(screen.getByTestId("automation-setup-repository-add"));
@@ -1029,8 +1029,8 @@ describe("AutomationSetupPanel", () => {
         expect.objectContaining({
           draft: expect.objectContaining({
             repos: [
-              { url: "EXELYN-1P/EXELYN AI", provider: "github" },
-              { url: "EXELYN-1P/software-agent-sdk", provider: "github" },
+              { url: "OpenHands/OpenHands", provider: "github" },
+              { url: "OpenHands/software-agent-sdk", provider: "github" },
               { url: "https://gitlab.com/acme/tools" },
             ],
           }),
@@ -1053,15 +1053,15 @@ describe("AutomationSetupPanel", () => {
     ).not.toBeInTheDocument();
 
     const option = await screen.findByTestId(
-      "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
+      "automation-setup-repository-option-OpenHands/OpenHands",
     );
     // Long organization/project/repository names are truncated, so the full
     // name is available on hover.
-    expect(within(option).getByTitle("EXELYN-1P/EXELYN AI")).toBeVisible();
+    expect(within(option).getByTitle("OpenHands/OpenHands")).toBeVisible();
     await user.click(option);
     const pill = screen.getByTestId("automation-setup-repository-value");
-    expect(pill).toHaveTextContent("EXELYN-1P/EXELYN AI");
-    expect(within(pill).getByTitle("EXELYN-1P/EXELYN AI")).toBeVisible();
+    expect(pill).toHaveTextContent("OpenHands/OpenHands");
+    expect(within(pill).getByTitle("OpenHands/OpenHands")).toBeVisible();
 
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     await user.click(screen.getByTestId("automation-setup-repository-custom"));
@@ -1101,7 +1101,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     expect(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
+        "automation-setup-repository-option-OpenHands/OpenHands",
       ),
     ).toBeInTheDocument();
     const custom = screen.getByTestId("automation-setup-repository-custom");
@@ -1120,12 +1120,12 @@ describe("AutomationSetupPanel", () => {
 
     expect(
       screen.queryByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
+        "automation-setup-repository-option-OpenHands/OpenHands",
       ),
     ).not.toBeInTheDocument();
     expect(
       screen.getByTestId(
-        "automation-setup-repository-option-EXELYN-1P/software-agent-sdk",
+        "automation-setup-repository-option-OpenHands/software-agent-sdk",
       ),
     ).toBeInTheDocument();
     expect(
@@ -1137,7 +1137,7 @@ describe("AutomationSetupPanel", () => {
     mockUseSearchRepositories.mockImplementation((query) => ({
       data:
         query === "agent"
-          ? [{ full_name: "EXELYN-1P/agent-canvas-extras" }]
+          ? [{ full_name: "OpenHands/agent-canvas-extras" }]
           : undefined,
       isFetching: false,
     }));
@@ -1153,13 +1153,13 @@ describe("AutomationSetupPanel", () => {
 
     expect(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/agent-canvas-extras",
+        "automation-setup-repository-option-OpenHands/agent-canvas-extras",
       ),
     ).toBeInTheDocument();
     // A loaded repository that matches stays listed.
     expect(
       screen.getByTestId(
-        "automation-setup-repository-option-EXELYN-1P/software-agent-sdk",
+        "automation-setup-repository-option-OpenHands/software-agent-sdk",
       ),
     ).toBeInTheDocument();
     expect(mockUseSearchRepositories).toHaveBeenLastCalledWith(
@@ -1429,7 +1429,7 @@ describe("AutomationSetupPanel", () => {
     ).toEqual(["GitHub", "GitLab"]);
     expect(
       screen.getByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
+        "automation-setup-repository-option-OpenHands/OpenHands",
       ),
     ).toBeInTheDocument();
 
@@ -1442,7 +1442,7 @@ describe("AutomationSetupPanel", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId(
-        "automation-setup-repository-option-EXELYN-1P/EXELYN AI",
+        "automation-setup-repository-option-OpenHands/OpenHands",
       ),
     ).not.toBeInTheDocument();
     expect(mockUseSearchRepositories).toHaveBeenLastCalledWith(
@@ -3060,7 +3060,7 @@ describe("AutomationSetupPanel", () => {
     });
   });
 
-  describe("server-backed drafts (PR EXELYN-1P/automation#417)", () => {
+  describe("server-backed drafts (PR OpenHands/automation#417)", () => {
     const dispatchableDraft: AutomationDraftApiResponse = {
       id: "draft-1",
       endpoint: "/v1/preset/prompt",
@@ -4826,11 +4826,11 @@ describe("AutomationSetupPanel", () => {
     // The service keeps repositories in preset metadata; the client reads
     // them as `repositories`.
     repositories: [
-      { url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" },
+      { url: "OpenHands/OpenHands", ref: "main", provider: "github" },
     ],
     preset_metadata: {
       preset_type: "prompt",
-      repos: [{ url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" }],
+      repos: [{ url: "OpenHands/OpenHands", ref: "main", provider: "github" }],
     },
     trigger: {
       type: "cron",
@@ -4849,14 +4849,14 @@ describe("AutomationSetupPanel", () => {
     renderPanel(
       setupDraftFromAutomation(
         savedReviewer({
-          plugins: ["github:EXELYN-1P/extensions/plugins/pr-review"],
+          plugins: ["github:OpenHands/extensions/plugins/pr-review"],
         }),
       ),
     );
 
     expect(
       screen.getByTestId("automation-setup-repository-value"),
-    ).toHaveTextContent("EXELYN-1P/EXELYN AI");
+    ).toHaveTextContent("OpenHands/OpenHands");
     expect(
       screen.getByTestId("automation-setup-repository-read-only"),
     ).toHaveTextContent("AUTOMATION_SETUP$REPOSITORIES_READ_ONLY");
@@ -4929,7 +4929,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     await user.click(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/software-agent-sdk",
+        "automation-setup-repository-option-OpenHands/software-agent-sdk",
       ),
     );
     await user.click(screen.getByTestId("automation-setup-save"));
@@ -4942,8 +4942,8 @@ describe("AutomationSetupPanel", () => {
       vi.mocked(AutomationService.updateAutomation).mock.calls[1][1],
     ).toMatchObject({
       repos: [
-        { url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" },
-        { url: "EXELYN-1P/software-agent-sdk", provider: "github" },
+        { url: "OpenHands/OpenHands", ref: "main", provider: "github" },
+        { url: "OpenHands/software-agent-sdk", provider: "github" },
       ],
     });
   });
@@ -4980,7 +4980,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     await user.click(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/software-agent-sdk",
+        "automation-setup-repository-option-OpenHands/software-agent-sdk",
       ),
     );
     await user.click(screen.getByTestId("automation-setup-save"));
@@ -4990,7 +4990,7 @@ describe("AutomationSetupPanel", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "COMMON$REMOVE EXELYN-1P/software-agent-sdk",
+        name: "COMMON$REMOVE OpenHands/software-agent-sdk",
       }),
     );
     await user.click(screen.getByTestId("automation-setup-save"));
@@ -5001,7 +5001,7 @@ describe("AutomationSetupPanel", () => {
     expect(
       vi.mocked(AutomationService.updateAutomation).mock.calls[1][1],
     ).toMatchObject({
-      repos: [{ url: "EXELYN-1P/EXELYN AI", ref: "main", provider: "github" }],
+      repos: [{ url: "OpenHands/OpenHands", ref: "main", provider: "github" }],
     });
     clearAutomationFormSession(PENDING_AUTOMATION_SETUP_ID);
   });
@@ -5054,7 +5054,7 @@ describe("AutomationSetupPanel", () => {
     await user.click(screen.getByTestId("automation-setup-repository-add"));
     await user.click(
       await screen.findByTestId(
-        "automation-setup-repository-option-EXELYN-1P/software-agent-sdk",
+        "automation-setup-repository-option-OpenHands/software-agent-sdk",
       ),
     );
     await user.click(screen.getByTestId("automation-setup-save"));
@@ -5067,7 +5067,7 @@ describe("AutomationSetupPanel", () => {
         setupDraftFromAutomation(
           queryClient.getQueryData<Automation>(detailKey)!,
         ).form?.repository,
-      ).toBe("EXELYN-1P/EXELYN AI, EXELYN-1P/software-agent-sdk"),
+      ).toBe("OpenHands/OpenHands, OpenHands/software-agent-sdk"),
     );
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);

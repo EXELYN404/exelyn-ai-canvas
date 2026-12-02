@@ -171,7 +171,7 @@ function renderDialog(entry: SetupEntry = ENTRY) {
 async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(
     screen.getByTestId("setup-field-repository"),
-    "EXELYN-1P/agent-server-gui",
+    "OpenHands/agent-server-gui",
   );
   await user.type(screen.getByTestId("setup-field-widgetName"), "Widgets");
 }
@@ -596,9 +596,9 @@ describe("SetupDialog", () => {
 
     await waitFor(() => expect(mocks.runAction).toHaveBeenCalled());
     expect(mocks.runAction.mock.calls[0][2]).toEqual({
-      name: "Widget monitor - EXELYN-1P/agent-server-gui",
-      prompt: "Report on Widgets in EXELYN-1P/agent-server-gui.",
-      repos: [{ url: "EXELYN-1P/agent-server-gui", provider: "github" }],
+      name: "Widget monitor - OpenHands/agent-server-gui",
+      prompt: "Report on Widgets in OpenHands/agent-server-gui.",
+      repos: [{ url: "OpenHands/agent-server-gui", provider: "github" }],
       trigger: { type: "cron", schedule: "*/15 * * * *" },
     });
     expect(mocks.runAction.mock.calls[0][3]).toBe("cron");
@@ -668,9 +668,9 @@ describe("SetupDialog", () => {
       }),
     );
     expect(mocks.runAction.mock.calls[0][2]).toEqual({
-      name: "Widget monitor - EXELYN-1P/agent-server-gui",
-      prompt: "Report on Widgets in EXELYN-1P/agent-server-gui.",
-      repos: [{ url: "EXELYN-1P/agent-server-gui", provider: "github" }],
+      name: "Widget monitor - OpenHands/agent-server-gui",
+      prompt: "Report on Widgets in OpenHands/agent-server-gui.",
+      repos: [{ url: "OpenHands/agent-server-gui", provider: "github" }],
       trigger: { type: "cron", schedule: "*/15 * * * *" },
     });
   });
@@ -701,8 +701,8 @@ describe("SetupDialog", () => {
       vi.mocked(AutomationService.validateDraft).mock.calls[0][0].draft,
     ).not.toHaveProperty("repos");
     expect(mocks.runAction.mock.calls[0][2]).toEqual({
-      name: "Widget monitor - EXELYN-1P/agent-server-gui",
-      prompt: "Report on Widgets in EXELYN-1P/agent-server-gui.",
+      name: "Widget monitor - OpenHands/agent-server-gui",
+      prompt: "Report on Widgets in OpenHands/agent-server-gui.",
       trigger: { type: "cron", schedule: "*/15 * * * *" },
     });
   });
@@ -749,10 +749,10 @@ describe("SetupDialog", () => {
     // Assert
     await waitFor(() => expect(mocks.runAction).toHaveBeenCalled());
     expect(mocks.runAction.mock.calls[0][2]).toEqual({
-      name: "Widget monitor - EXELYN-1P/agent-server-gui",
+      name: "Widget monitor - OpenHands/agent-server-gui",
       model: "Smart",
-      prompt: "Report on Widgets in EXELYN-1P/agent-server-gui.",
-      repos: [{ url: "EXELYN-1P/agent-server-gui", provider: "github" }],
+      prompt: "Report on Widgets in OpenHands/agent-server-gui.",
+      repos: [{ url: "OpenHands/agent-server-gui", provider: "github" }],
       trigger: { type: "cron", schedule: "*/15 * * * *" },
     });
   });
@@ -861,7 +861,7 @@ describe("SetupDialog", () => {
     await user.type(screen.getByTestId("setup-field-widgetName"), "Widgets");
     await user.type(
       screen.getByTestId("setup-field-repository"),
-      "EXELYN-1P/automation",
+      "OpenHands/automation",
     );
 
     // Act — Continue, without pressing Add or Enter first.
@@ -872,7 +872,7 @@ describe("SetupDialog", () => {
       expect(screen.getByTestId("setup-review")).toBeInTheDocument(),
     );
     expect(screen.getByTestId("setup-review")).toHaveTextContent(
-      "EXELYN-1P/automation",
+      "OpenHands/automation",
     );
   });
 

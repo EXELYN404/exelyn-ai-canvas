@@ -1143,7 +1143,7 @@ describe("ConversationCard", () => {
 
   describe("Agent chip", () => {
     // The agent chip is gated by the conversation panel's "Agent / model"
-    // toggle (``showLlmProfiles``) — one control for both ACP and EXELYN-1P
+    // toggle (``showLlmProfiles``) — one control for both ACP and OpenHands
     // cards. The renders below pass ``showLlmProfiles`` to exercise the chip;
     // the omitted-prop fallback is covered by the first two tests.
     it("hides the chip when showLlmProfiles is omitted for ACP", () => {
@@ -1163,7 +1163,7 @@ describe("ConversationCard", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("hides the chip when showLlmProfiles is omitted for EXELYN-1P", () => {
+    it("hides the chip when showLlmProfiles is omitted for OpenHands", () => {
       renderWithProviders(
         <ConversationCard
           title="Conversation 1"
@@ -1320,10 +1320,10 @@ describe("ConversationCard", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the EXELYN-1P logo + model name for native conversations", () => {
-      // With the chip toggle on, EXELYN-1P native conversations show the
-      // EXELYN-1P logo + the raw ``agent.llm.model`` string. A stray
-      // ``acp_server`` value on an EXELYN-1P card must not flip the icon to
+    it("renders the EXELYN AI logo + model name for native conversations", () => {
+      // With the chip toggle on, EXELYN AI native conversations show the
+      // EXELYN AI logo + the raw ``agent.llm.model`` string. A stray
+      // ``acp_server`` value on an EXELYN AI card must not flip the icon to
       // the Claude/Codex/Gemini brand mark.
       renderWithProviders(
         <ConversationCard
@@ -1338,8 +1338,8 @@ describe("ConversationCard", () => {
       );
 
       const chip = screen.getByTestId("conversation-card-agent-chip");
-      expect(chip).toHaveTextContent("EXELYN-1P");
-      expect(chip).toHaveAttribute("title", "EXELYN-1P");
+      expect(chip).toHaveTextContent("claude-sonnet-4");
+      expect(chip).toHaveAttribute("title", "claude-sonnet-4");
       expect(
         within(chip).getByTestId("agent-brand-icon-openhands"),
       ).toBeInTheDocument();
@@ -1348,7 +1348,7 @@ describe("ConversationCard", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("labels a DB-flagged free EXELYN-1P route on native conversation chips", () => {
+    it("labels a DB-flagged free EXELYN AI route on native conversation chips", () => {
       useFreeModelsStore.getState().setFlags({
         freeModels: new Set(["openhands/glm-5.2"]),
         defaultModel: "openhands/glm-5.2",
@@ -1365,8 +1365,8 @@ describe("ConversationCard", () => {
       );
 
       const chip = screen.getByTestId("conversation-card-agent-chip");
-      expect(chip).toHaveTextContent("EXELYN-1P (free)");
-      expect(chip).toHaveAttribute("title", "EXELYN-1P (free)");
+      expect(chip).toHaveTextContent("glm-5.2 (free)");
+      expect(chip).toHaveAttribute("title", "glm-5.2 (free)");
 
       useFreeModelsStore.getState().setFlags({
         freeModels: new Set(),
@@ -1374,7 +1374,7 @@ describe("ConversationCard", () => {
       });
     });
 
-    it("hides the chip for EXELYN-1P conversations with no model", () => {
+    it("hides the chip for EXELYN AI conversations with no model", () => {
       // Toggle on, but no model string and no ACP server — nothing to
       // display, so the chip collapses rather than showing a bare logo.
       renderWithProviders(

@@ -188,5 +188,10 @@ export function buildProfileLlmConfig({
     }
   }
 
+  // The Basic tab reports a provider change as an empty base URL. A profile is
+  // saved as a full LLM object, so drop the key entirely to let the backend
+  // apply the new provider's default endpoint.
+  if (llmConfig.base_url === "") delete llmConfig.base_url;
+
   return { llmConfig, connectionId };
 }

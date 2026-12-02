@@ -84,7 +84,7 @@ function createRepository(
 ): GitRepository {
   return {
     id: "repository-1",
-    full_name: "EXELYN-1P/agent-canvas",
+    full_name: "OpenHands/agent-canvas",
     git_provider: "github",
     is_public: true,
     ...overrides,
@@ -131,7 +131,7 @@ describe("home git selection preview", () => {
       screen.getByTestId("home-git-control-bar-preview"),
     ).toBeInTheDocument();
     expect(screen.getByTestId("repo-name")).toHaveTextContent(
-      "EXELYN-1P/agent-canvas",
+      "OpenHands/agent-canvas",
     );
     expect(screen.getByTestId("repo-provider")).toHaveTextContent("github");
     expect(screen.getByTestId("workspace-name")).toHaveTextContent(
@@ -147,7 +147,7 @@ describe("home git selection preview", () => {
     );
     expect(screen.getByTestId("branch-name")).toHaveTextContent("main");
     expect(screen.getByTestId("branch-repository")).toHaveTextContent(
-      "EXELYN-1P/agent-canvas",
+      "OpenHands/agent-canvas",
     );
     expect(screen.getByTestId("branch-provider")).toHaveTextContent("github");
 

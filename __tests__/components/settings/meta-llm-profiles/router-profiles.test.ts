@@ -39,7 +39,7 @@ describe("parseModelTableNames", () => {
 
 describe("buildRouterModel", () => {
   it("lower-cases the provider and prefixes the model name", () => {
-    expect(buildRouterModel("EXELYN-1P", "GPT-5.4")).toBe("openhands/GPT-5.4");
+    expect(buildRouterModel("EXELYN AI", "GPT-5.4")).toBe("openhands/GPT-5.4");
     expect(buildRouterModel("anthropic", "claude-opus-4-8")).toBe(
       "anthropic/claude-opus-4-8",
     );

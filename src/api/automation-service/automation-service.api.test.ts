@@ -588,7 +588,7 @@ describe("AutomationService git sync", () => {
         method: "GET",
         path: "/api/automation/v1/git-sync/status",
         headers: expect.objectContaining({
-          "X-EXELYN-1P-Client": "agent_canvas",
+          "X-OpenHands-Client": "agent_canvas",
         }),
       }),
     );
@@ -621,7 +621,7 @@ describe("AutomationService git sync", () => {
         path: "/api/automation/v1/git-sync/config",
         body: { token: null },
         headers: expect.objectContaining({
-          "X-EXELYN-1P-Client": "agent_canvas",
+          "X-OpenHands-Client": "agent_canvas",
         }),
       }),
     );
@@ -644,7 +644,7 @@ describe("AutomationService git sync", () => {
         path: "/api/automation/v1/git-sync/check",
         body: { branch: "develop" },
         headers: expect.objectContaining({
-          "X-EXELYN-1P-Client": "agent_canvas",
+          "X-OpenHands-Client": "agent_canvas",
         }),
       }),
     );

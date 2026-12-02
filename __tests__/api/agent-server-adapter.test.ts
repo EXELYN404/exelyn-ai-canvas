@@ -801,13 +801,13 @@ describe("toAppConversation", () => {
       const result = toAppConversation({
         ...baseInfo,
         tags: {
-          repository: "EXELYN-1P/EXELYN AI",
+          repository: "OpenHands/OpenHands",
           selectedbranch: "main",
           gitprovider: "github",
         },
       });
 
-      expect(result.selected_repository).toBe("EXELYN-1P/EXELYN AI");
+      expect(result.selected_repository).toBe("OpenHands/OpenHands");
       expect(result.selected_branch).toBe("main");
       expect(result.git_provider).toBe("github");
     });

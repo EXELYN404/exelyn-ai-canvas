@@ -460,7 +460,7 @@ const config = {
     // Default is "EXELYN AI Agent Canvas-<version>-<arch>.dmg"; GitHub release
     // assets mangle spaces, so keep the asset name literal (matches the nsis
     // convention). ${version}/${arch}/${ext} are electron-builder macros.
-    artifactName: "EXELYN-1P-Agent-Canvas-${version}-${arch}.${ext}",
+    artifactName: "EXELYN-AI-Agent-Canvas-${version}-${arch}.${ext}",
   },
 
   // ── Windows ────────────────────────────────────────────────────────────────
@@ -480,7 +480,7 @@ const config = {
     // The default artifact name is "EXELYN AI Agent Canvas Setup <version>.exe";
     // GitHub release assets mangle spaces, so ship a space-free name.
     // ${version}/${ext} are electron-builder macros, not JS interpolation.
-    artifactName: "EXELYN-1P-Agent-Canvas-Setup-${version}.${ext}",
+    artifactName: "EXELYN-AI-Agent-Canvas-Setup-${version}.${ext}",
   },
 
   // ── Linux ──────────────────────────────────────────────────────────────────

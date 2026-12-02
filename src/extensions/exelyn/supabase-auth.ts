@@ -82,13 +82,155 @@ const toSession = (payload: {
 
 const authUrl = (path: string) => `${EXELYN_SUPABASE_URL}/auth/v1${path}`;
 
+const AUTH_ERROR_MESSAGES: Array<{ match: RegExp; message: string }> = [
+  {
+    match: /invalid login credentials/i,
+    message: "Email atau password salah.",
+  },
+  {
+    match: /already registered|already exists|user already/i,
+    message: "Email ini sudah terdaftar. Silakan masuk.",
+  },
+  {
+    match: /password should be at least|password.*too short/i,
+    message: "Password minimal 6 karakter.",
+  },
+  {
+    match: /email not confirmed/i,
+    message: "Email belum dikonfirmasi. Coba masuk lagi.",
+  },
+  {
+    match: /rate limit|too many|only request this after/i,
+    message: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+  },
+  {
+    match: /invalid email|email address.*invalid/i,
+    message: "Format email tidak valid.",
+  },
+  {
+    match: /signups? not allowed|signup is disabled/i,
+    message: "Pendaftaran sedang dinonaktifkan.",
+  },
+  {
+    match: /provider is not enabled|unsupported provider/i,
+    message:
+      "Login dengan GitHub belum diaktifkan di server. Pakai email & password dulu.",
+  },
+];
+
+/** Turn a raw Supabase auth error into something a user can act on. */
+export function describeAuthError(raw: string | null | undefined): string {
+  const text = (raw ?? "").trim();
+  if (!text) return "Login gagal. Coba lagi.";
+  return (
+    AUTH_ERROR_MESSAGES.find((entry) => entry.match.test(text))?.message ?? text
+  );
+}
+
+async function readAuthError(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  try {
+    const body = (await response.json()) as Record<string, unknown>;
+    const raw =
+      body.msg ??
+      body.error_description ??
+      body.message ??
+      body.error ??
+      (typeof body.error === "object" ? JSON.stringify(body.error) : undefined);
+    return typeof raw === "string" && raw.trim()
+      ? describeAuthError(raw)
+      : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 /** Full-page redirect to Supabase's GitHub provider. */
-export function signInWithGitHub(redirectTo = window.location.origin) {
+export function signInWithGitHub(nextPath = "/conversations") {
   if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
+  const redirectTo = new URL(nextPath, window.location.origin).toString();
   const url = new URL(authUrl("/authorize"));
   url.searchParams.set("provider", "github");
   url.searchParams.set("redirect_to", redirectTo);
   window.location.assign(url.toString());
+}
+
+/**
+ * Email + password sign-in. The Supabase project confirms new addresses
+ * automatically, so there is no OTP or verification mail in this flow.
+ */
+export async function signInWithPassword(
+  email: string,
+  password: string,
+): Promise<ExelynSession> {
+  if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
+  const response = await fetch(authUrl("/token?grant_type=password"), {
+    method: "POST",
+    headers: {
+      apikey: EXELYN_SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      await readAuthError(response, "Email atau password salah."),
+    );
+  }
+  const session = toSession(await response.json());
+  writeStored(session);
+  emit(session);
+  return session;
+}
+
+/**
+ * Create an email + password account. Supabase returns a session immediately
+ * when `mailer_autoconfirm` is on; if the project ever turns that off we fall
+ * back to a normal password sign-in so the user still lands in the workspace.
+ */
+export async function signUpWithPassword(
+  email: string,
+  password: string,
+  name?: string,
+): Promise<ExelynSession | null> {
+  if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
+  const response = await fetch(authUrl("/signup"), {
+    method: "POST",
+    headers: {
+      apikey: EXELYN_SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+      password,
+      data: name?.trim() ? { full_name: name.trim() } : undefined,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      await readAuthError(response, "Tidak bisa membuat akun. Coba lagi."),
+    );
+  }
+  const payload = (await response.json()) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    user?: SupabaseUserPayload;
+  };
+  if (payload.access_token && payload.refresh_token && payload.user) {
+    const session = toSession({
+      access_token: payload.access_token,
+      refresh_token: payload.refresh_token,
+      expires_in: payload.expires_in ?? 3600,
+      user: payload.user,
+    });
+    writeStored(session);
+    emit(session);
+    return session;
+  }
+  return signInWithPassword(email, password);
 }
 
 /** Picks `#access_token=...&refresh_token=...` up after the OAuth round trip. */

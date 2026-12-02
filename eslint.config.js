@@ -125,6 +125,10 @@ export default [
       // Self-contained browser ES module served to extensions at runtime;
       // not part of the TypeScript project.
       "src/fixtures/canvas-extensions/**/*.js",
+      // Vendored WebGL ribbon renderer for the EXELYN landing page. It is a
+      // self-contained shader program, not app logic, and is excluded from
+      // type/lint rules that target Canvas source.
+      "src/extensions/exelyn/landing/Threads.jsx",
       "src/i18n/declaration.d.ts",
     ],
   },
@@ -598,6 +602,22 @@ export default [
       "src/components/features/conversation/usage-panel/context-meter.tsx",
     ],
     rules: { "shadcn/no-inline-styles": "error" },
+  },
+  {
+    // The EXELYN landing/auth surface is a bespoke dark marketing page ported
+    // from the standalone ExelClaude site. Its fixed palette and copy belong
+    // to that design, not to the Agent Canvas theme or i18n graph.
+    files: [
+      "src/extensions/exelyn/landing/**/*.{ts,tsx}",
+      "src/extensions/exelyn/ExelynAccountTile.tsx",
+    ],
+    rules: {
+      "i18next/no-literal-string": "off",
+      "shadcn/no-raw-colors": "off",
+      "shadcn/no-arbitrary-values": "off",
+      "shadcn/no-unknown-classes": "off",
+      "shadcn/no-inline-styles": "off",
+    },
   },
   {
     // Public embedding API: this owner must forward arbitrary caller styles.

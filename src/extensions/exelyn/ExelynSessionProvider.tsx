@@ -12,7 +12,9 @@ import {
   initExelynSession,
   onSessionChange,
   signInWithGitHub,
+  signInWithPassword,
   signOut,
+  signUpWithPassword,
   type ExelynSession,
 } from "./supabase-auth";
 import { isSupabaseConfigured } from "./config";
@@ -22,6 +24,12 @@ interface ExelynSessionContextValue {
   ready: boolean;
   configured: boolean;
   signIn: () => void;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (
+    email: string,
+    password: string,
+    name?: string,
+  ) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -56,6 +64,12 @@ export function ExelynSessionProvider({ children }: { children: ReactNode }) {
       ready,
       configured: isSupabaseConfigured,
       signIn,
+      signInWithPassword: async (email, password) => {
+        await signInWithPassword(email, password);
+      },
+      signUpWithPassword: async (email, password, name) => {
+        await signUpWithPassword(email, password, name);
+      },
       signOut,
     }),
     [session, ready, signIn],

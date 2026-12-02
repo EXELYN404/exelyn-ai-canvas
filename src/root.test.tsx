@@ -16,6 +16,7 @@ import type { Backend } from "#/api/backend-registry/types";
 import { ActiveBackendProvider } from "#/contexts/active-backend-context";
 import { ONBOARDING_COMPLETED_STORAGE_KEY } from "#/components/features/onboarding/use-onboarding-completion";
 import App from "#/root";
+import { ExelynSessionProvider } from "#/extensions/exelyn";
 
 // The recovery screen lazy-loads the Manage Backends modal; stub it so the test
 // asserts the routing decision rather than the modal's internals.
@@ -41,18 +42,23 @@ function renderApp() {
         path: "/",
         Component: App,
         children: [
-          { index: true, element: <div data-testid="app-outlet-content" /> },
+          {
+            path: "conversations",
+            element: <div data-testid="app-outlet-content" />,
+          },
         ],
       },
     ],
-    { initialEntries: ["/"] },
+    { initialEntries: ["/conversations"] },
   );
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <ActiveBackendProvider>
-        <RouterProvider router={router} />
-      </ActiveBackendProvider>
+      <ExelynSessionProvider>
+        <ActiveBackendProvider>
+          <RouterProvider router={router} />
+        </ActiveBackendProvider>
+      </ExelynSessionProvider>
     </QueryClientProvider>,
   );
 }

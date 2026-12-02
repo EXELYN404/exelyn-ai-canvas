@@ -52,6 +52,7 @@ import { useProjectsEnabled } from "#/hooks/query/use-projects";
 import { useProjectView } from "#/hooks/query/use-conversation-project";
 import { NEW_PROJECT_PATH, PROJECTS_PATH } from "#/utils/project-paths";
 import { useNavigation } from "#/context/navigation-context";
+import { ExelynAccountTile } from "#/extensions/exelyn/ExelynAccountTile";
 
 const ICON_SIZE = 18;
 const SIDEBAR_LOGO_SIZE = 26;
@@ -461,6 +462,7 @@ export function SidebarRailBody({
               "-ml-2.5 w-[calc(100%+0.625rem)] border-t border-border pt-2 px-2.5",
             )}
           >
+            <ExelynAccountTile />
             <AgentCanvasVersionTile hideWhenUpToDate />
             <BackendSelector
               sidebarCollapsed={collapsed}

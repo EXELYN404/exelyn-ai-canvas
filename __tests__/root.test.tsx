@@ -27,6 +27,7 @@ import {
 } from "#/api/backend-registry/health-storage";
 import { CLOUD_BACKEND_LOGGED_OUT_ERROR } from "#/hooks/query/use-backends-health";
 import { ActiveBackendProvider } from "#/contexts/active-backend-context";
+import { ExelynSessionProvider } from "#/extensions/exelyn";
 import { ONBOARDING_COMPLETED_STORAGE_KEY } from "#/components/features/onboarding/use-onboarding-completion";
 
 const rootMocks = vi.hoisted(() => ({
@@ -174,7 +175,7 @@ const RouterStub = createRoutesStub([
     children: [
       {
         Component: () => <div data-testid="app-outlet">app outlet</div>,
-        path: "/",
+        path: "/conversations",
       },
       {
         Component: () => (
@@ -186,7 +187,7 @@ const RouterStub = createRoutesStub([
   },
 ]);
 
-const renderApp = async (initialEntries: string[] = ["/"]) => {
+const renderApp = async (initialEntries: string[] = ["/conversations"]) => {
   const result = render(<RouterStub initialEntries={initialEntries} />, {
     wrapper: ({ children }) => (
       <QueryClientProvider
@@ -196,7 +197,9 @@ const renderApp = async (initialEntries: string[] = ["/"]) => {
           })
         }
       >
-        <ActiveBackendProvider>{children}</ActiveBackendProvider>
+        <ExelynSessionProvider>
+          <ActiveBackendProvider>{children}</ActiveBackendProvider>
+        </ExelynSessionProvider>
       </QueryClientProvider>
     ),
   });
@@ -286,7 +289,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.clear();
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -309,7 +312,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.clear();
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -349,7 +352,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     expect(
       await screen.findByTestId("telemetry-consent-form"),
@@ -386,7 +389,7 @@ describe("App root agent-server availability guard", () => {
       http.get("*/server_info", () => HttpResponse.error()),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     expect(
       await screen.findByTestId("first-run-onboarding-screen", undefined, {
@@ -430,7 +433,7 @@ describe("App root agent-server availability guard", () => {
       http.get("*/server_info", () => HttpResponse.error()),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     expect(
       await screen.findByTestId("onboarding-step-check-backend", undefined, {
@@ -483,7 +486,7 @@ describe("App root agent-server availability guard", () => {
       http.get("*/server_info", () => HttpResponse.error()),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     expect(
       await screen.findByTestId("first-run-onboarding-screen", undefined, {
@@ -537,7 +540,7 @@ describe("App root agent-server availability guard", () => {
     };
     rootMocks.showTelemetryBanner = true;
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     // Outage window: the backend step is reachable, not just a spinner.
     expect(
@@ -587,7 +590,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     fireEvent.click(await screen.findByTestId("mock-onboarding-launch"));
 
@@ -610,7 +613,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.clear();
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -640,7 +643,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.clear();
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -683,7 +686,7 @@ describe("App root agent-server availability guard", () => {
     );
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -739,7 +742,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -795,7 +798,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -826,7 +829,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -851,7 +854,7 @@ describe("App root agent-server availability guard", () => {
     window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(screen.getByTestId("api-key-entry-screen")).toBeInTheDocument();
@@ -891,7 +894,7 @@ describe("App root agent-server availability guard", () => {
     );
     __resetActiveStoreForTests();
 
-    renderApp(["/"]);
+    renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(screen.getByTestId("app-outlet")).toBeInTheDocument();
@@ -929,7 +932,7 @@ describe("App root agent-server availability guard", () => {
     );
     __resetActiveStoreForTests();
 
-    renderApp(["/"]);
+    renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(screen.getByTestId("api-key-entry-screen")).toBeInTheDocument();
@@ -945,7 +948,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -967,7 +970,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -990,7 +993,7 @@ describe("App root agent-server availability guard", () => {
       }),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -1038,7 +1041,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -1082,7 +1085,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -1099,7 +1102,7 @@ describe("App root agent-server availability guard", () => {
   it("renders the routed page when the agent server is reachable", async () => {
     window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(screen.getByTestId("app-outlet")).toBeInTheDocument();
@@ -1142,7 +1145,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -1163,7 +1166,7 @@ describe("App root agent-server availability guard", () => {
       .__AGENT_CANVAS_SESSION_API_KEY__;
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(
@@ -1212,7 +1215,7 @@ describe("App root agent-server availability guard", () => {
     );
     __resetActiveStoreForTests();
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     await waitFor(() => {
       expect(assign).toHaveBeenCalledWith(
@@ -1243,7 +1246,7 @@ describe("App root agent-server availability guard", () => {
     );
 
     // Act
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     // Assert: main-app login, not the device-flow recovery modal.
     await waitFor(() => {
@@ -1278,7 +1281,7 @@ describe("App root agent-server availability guard", () => {
     );
 
     // Act
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     // Assert: the stale health verdict must not bounce a valid session to
     // /login (which would loop back via returnTo); the app renders instead.
@@ -1337,7 +1340,7 @@ describe("App root agent-server availability guard", () => {
       ),
     );
 
-    await renderApp(["/"]);
+    await renderApp(["/conversations"]);
 
     // The first-run onboarding screen must NOT be mounted (no reopen),
     // and the routed app must render instead.

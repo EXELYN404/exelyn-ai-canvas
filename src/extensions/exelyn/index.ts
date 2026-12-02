@@ -4,13 +4,16 @@ export {
 } from "./ExelynSessionProvider";
 export {
   completeOAuthRedirect,
+  describeAuthError,
   getAccessToken,
   getSession,
   initExelynSession,
   onSessionChange,
   refreshSession,
   signInWithGitHub,
+  signInWithPassword,
   signOut,
+  signUpWithPassword,
   type ExelynSession,
   type ExelynUser,
 } from "./supabase-auth";

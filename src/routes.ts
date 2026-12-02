@@ -6,8 +6,10 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
+  index("routes/landing.tsx"),
+  route("login", "routes/login.tsx"),
+  route("register", "routes/register.tsx"),
   layout("routes/root-layout.tsx", [
-    index("routes/index-home.tsx"),
     route("conversations", "routes/home.tsx"),
     route(
       "conversations/:conversationId/panel",

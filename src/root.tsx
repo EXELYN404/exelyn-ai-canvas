@@ -3,6 +3,7 @@ import {
   LinksFunction,
   Meta,
   MetaFunction,
+  Navigate,
   Outlet,
   Scripts,
   ScrollRestoration,
@@ -56,6 +57,7 @@ import {
   NavigationProvider,
   useCurrentPathGetter,
 } from "#/context/navigation-context";
+import { useExelynSession } from "#/extensions/exelyn";
 import {
   applyColorTheme,
   COLOR_THEME_BOOTSTRAP_SCRIPT,
@@ -331,7 +333,55 @@ export const meta: MetaFunction = () => [
   { name: "description", content: "Let's Start Building!" },
 ];
 
+/** Routes that must render before a Supabase session exists. */
+const EXELYN_PUBLIC_PATHS = new Set(["/", "/login", "/register"]);
+
+function isExelynPublicPath(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return (
+    EXELYN_PUBLIC_PATHS.has(normalized) ||
+    normalized.startsWith("/shared/conversations/")
+  );
+}
+
 export default function App() {
+  const location = useLocation();
+  if (isExelynPublicPath(location.pathname)) {
+    return <Outlet />;
+  }
+  return <ProtectedApp />;
+}
+
+/** Requires a Supabase session before the agent-server bootstrap runs. */
+function ProtectedApp() {
+  const { session, ready, configured } = useExelynSession();
+  const location = useLocation();
+
+  if (configured) {
+    if (!ready) return <AgentServerBootstrapLoading />;
+    if (!session) {
+      const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const oauthError =
+        hashParams.get("error_description") ?? hashParams.get("error");
+      if (oauthError) {
+        return (
+          <Navigate
+            to={`/login?error=${encodeURIComponent(oauthError)}`}
+            replace
+          />
+        );
+      }
+      const next = `${location.pathname}${location.search}`;
+      return (
+        <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />
+      );
+    }
+  }
+
+  return <AuthenticatedApp />;
+}
+
+function AuthenticatedApp() {
   // Flag-based gate: in public mode (VITE_AUTH_REQUIRED=true) with no
   // session key yet, show the auth screen immediately — no network
   // round-trip needed.

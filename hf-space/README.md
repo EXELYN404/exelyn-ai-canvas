@@ -37,3 +37,23 @@ provider configured in Supabase with the `repo` scope. Set
 `EXELYN_GITHUB_STORE=/data/exelyn-github.json` when the Space has persistent
 storage, otherwise the stored tokens are lost on every restart and users have
 to reconnect GitHub.
+
+## LLM fallback proxy
+
+The agent server does not call Kilo directly. Its `default` LLM profile points
+at `http://127.0.0.1:7860/llm-proxy/v1`, a loopback route in this app that:
+
+- tries the primary free model first (`LLM_MODEL`, default
+  `openai/kilo-auto/free`);
+- on a 403/404/408/409/425/429/5xx, a transport error, or no response within
+  20 s, moves to the next model in `LLM_FALLBACK_MODELS` (default
+  `baidu/ernie-5.5-flash-preview:free`, `nvidia/nemotron-3.5-lightning:free`,
+  `openrouter/free`) before sending a single token;
+- cools a failing model for 90 s so later turns skip it, and retries the
+  primary once the cooldown expires;
+- requires `Authorization: Bearer <LLM_API_KEY>` so the public Space URL cannot
+  be used as an open LLM proxy.
+
+`GET /llm-proxy/health` lists the chain and which models are cooling. The
+fallbacks must support tool calling: `scaledown/toolcall:free` is deliberately
+excluded because it can only answer with a tool call, never a normal message.

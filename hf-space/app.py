@@ -200,6 +200,221 @@ async def chat_completions(request: Request):
     )
 
 
+# ─── LLM fallback proxy ──────────────────────────────────────────────────────
+# The agent server reaches Kilo through this loopback endpoint. When the
+# primary free route is rate-limited or its provider returns 5xx, the request
+# moves to the next healthy free model before a single token is sent, so the
+# user gets an answer instead of a limit error. A short cooldown stops later
+# turns from paying the failed round trip again.
+LLM_UPSTREAM = os.environ.get(
+    "LLM_BASE_URL", "https://api.kilo.ai/api/openrouter/v1"
+)
+LLM_KEY = os.environ.get("LLM_API_KEY") or ""
+LLM_PRIMARY = os.environ.get("LLM_MODEL", "openai/kilo-auto/free")
+LLM_FALLBACKS = [
+    item.strip()
+    for item in os.environ.get(
+        "LLM_FALLBACK_MODELS",
+        "baidu/ernie-5.5-flash-preview:free,"
+        "nvidia/nemotron-3.5-lightning:free,openrouter/free",
+    ).split(",")
+    if item.strip()
+]
+LLM_PROXY_BASE = "http://127.0.0.1:7860/llm-proxy/v1"
+LLM_COOLDOWN_SECONDS = 90
+# Time allowed for a model to answer at all before the next one is tried.
+LLM_HEADER_TIMEOUT = 20.0
+LLM_NONSTREAM_TIMEOUT = 120.0
+# 403/404 mean this model is unavailable for the key, not that the key is bad,
+# so another model can still answer. 401 is fatal and stops the chain.
+RETRYABLE_LLM_STATUS = {403, 404, 408, 409, 425, 429, 500, 502, 503, 504}
+_llm_cooldown: dict[str, float] = {}
+_llm_lock = threading.Lock()
+
+
+def bare_model(model: str) -> str:
+    """LiteLLM prefixes the provider (``openai/``); the upstream wants the id."""
+    return model[len("openai/") :] if model.startswith("openai/") else model
+
+
+def llm_chain(requested: str) -> list[str]:
+    chain = list(
+        dict.fromkeys([bare_model(requested or LLM_PRIMARY), *LLM_FALLBACKS])
+    )
+    now = time.time()
+    with _llm_lock:
+        cooling = {name for name, until in _llm_cooldown.items() if until > now}
+    return [name for name in chain if name not in cooling] + [
+        name for name in chain if name in cooling
+    ]
+
+
+def llm_cool(model: str) -> None:
+    with _llm_lock:
+        _llm_cooldown[model] = time.time() + LLM_COOLDOWN_SECONDS
+
+
+def llm_warm(model: str) -> None:
+    with _llm_lock:
+        _llm_cooldown.pop(model, None)
+
+
+def skip_model(model: str, primary: str, status: int) -> bool:
+    """Whether another model may succeed where this one failed."""
+    if status in RETRYABLE_LLM_STATUS:
+        return True
+    # A fallback rejecting the payload (unsupported param, model rule) should
+    # not end the chain; the primary's own 400 is a real client error.
+    return model != primary and status in (400, 422)
+
+
+def llm_authorized(request: Request) -> bool:
+    import hmac
+
+    if not LLM_KEY:
+        return False
+    return hmac.compare_digest(
+        request.headers.get("authorization", ""), f"Bearer {LLM_KEY}"
+    )
+
+
+async def llm_proxy_chat(request: Request):
+    if not llm_authorized(request):
+        return JSONResponse(
+            {"error": {"message": "unauthorized"}}, status_code=401
+        )
+    try:
+        payload = await request.json()
+    except Exception:  # noqa: BLE001 - a malformed body is a client error
+        return JSONResponse(
+            {"error": {"message": "invalid json"}}, status_code=400
+        )
+
+    url = LLM_UPSTREAM.rstrip("/") + "/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {LLM_KEY}",
+        "Content-Type": "application/json",
+    }
+    timeout = httpx.Timeout(connect=10.0, read=180.0, write=60.0, pool=10.0)
+    last_status = 503
+    last_body = b'{"error":{"message":"no model available"}}'
+    streaming = bool(payload.get("stream"))
+    primary = bare_model(payload.get("model") or LLM_PRIMARY)
+
+    client = httpx.AsyncClient(timeout=timeout)
+    handed_off = False
+    try:
+        for model in llm_chain(payload.get("model", "")):
+            body = {**payload, "model": model}
+            try:
+                if streaming:
+                    upstream = await asyncio.wait_for(
+                        client.send(
+                            client.build_request(
+                                "POST", url, json=body, headers=headers
+                            ),
+                            stream=True,
+                        ),
+                        LLM_HEADER_TIMEOUT,
+                    )
+                    if upstream.status_code >= 400:
+                        last_status = upstream.status_code
+                        last_body = await upstream.aread()
+                        await upstream.aclose()
+                        if skip_model(model, primary, upstream.status_code):
+                            llm_cool(model)
+                            continue
+                        return Response(
+                            last_body,
+                            status_code=last_status,
+                            media_type="application/json",
+                        )
+                    llm_warm(model)
+                    # The response body is streamed after this handler returns,
+                    # so the client and upstream must outlive it.
+                    handed_off = True
+
+                    async def relay(source=upstream, owner=client):
+                        try:
+                            async for chunk in source.aiter_bytes():
+                                yield chunk
+                        except Exception as error:  # noqa: BLE001 - a dead
+                            # upstream ends the stream; LiteLLM then retries.
+                            print(
+                                f"[exelyn] stream ended: {type(error).__name__}",
+                                flush=True,
+                            )
+                        finally:
+                            await source.aclose()
+                            await owner.aclose()
+
+                    return StreamingResponse(
+                        relay(),
+                        media_type="text/event-stream",
+                        headers={
+                            **STREAMING_HEADERS,
+                            "x-exelyn-model": model,
+                        },
+                    )
+
+                upstream = await asyncio.wait_for(
+                    client.post(url, json=body, headers=headers),
+                    LLM_NONSTREAM_TIMEOUT,
+                )
+                if upstream.status_code >= 400:
+                    last_status = upstream.status_code
+                    last_body = upstream.content
+                    if skip_model(model, primary, upstream.status_code):
+                        llm_cool(model)
+                        continue
+                    return Response(
+                        last_body,
+                        status_code=last_status,
+                        media_type="application/json",
+                    )
+                llm_warm(model)
+                return Response(
+                    upstream.content,
+                    status_code=200,
+                    media_type="application/json",
+                    headers={"x-exelyn-model": model},
+                )
+            except (
+                asyncio.TimeoutError,
+                httpx.TimeoutException,
+                httpx.TransportError,
+            ) as error:
+                last_status = 504
+                last_body = json.dumps(
+                    {"error": {"message": str(error)[:200]}}
+                ).encode()
+                llm_cool(model)
+    finally:
+        if not handed_off:
+            await client.aclose()
+
+    return Response(
+        last_body, status_code=last_status, media_type="application/json"
+    )
+
+
+def llm_proxy_health():
+    now = time.time()
+    with _llm_lock:
+        cooling = {
+            name: round(until - now, 1)
+            for name, until in _llm_cooldown.items()
+            if until > now
+        }
+    return JSONResponse(
+        {
+            "primary": bare_model(LLM_PRIMARY),
+            "fallbacks": LLM_FALLBACKS,
+            "cooling": cooling,
+        }
+    )
+
+
 demo.launch(server_name="0.0.0.0", server_port=7860, ssr_mode=False, prevent_thread_lock=True)
 
 # Gradio only builds its FastAPI app during launch, so the OpenAI routes are
@@ -207,6 +422,10 @@ demo.launch(server_name="0.0.0.0", server_port=7860, ssr_mode=False, prevent_thr
 demo.app.add_api_route("/health", health, methods=["GET"])
 demo.app.add_api_route("/v1/models", models, methods=["GET"])
 demo.app.add_api_route("/v1/chat/completions", chat_completions, methods=["POST"])
+demo.app.add_api_route(
+    "/llm-proxy/v1/chat/completions", llm_proxy_chat, methods=["POST"]
+)
+demo.app.add_api_route("/llm-proxy/health", llm_proxy_health, methods=["GET"])
 # ─── Agent server (canvas backend) ───────────────────────────────────────────
 # The canvas speaks the OpenHands agent-server protocol, so that server runs
 # here on loopback and everything that is not Gradio's or the coder's /v1 is
@@ -315,63 +534,54 @@ threading.Thread(target=start_agent_server, daemon=True).start()
 
 
 def seed_profile(model: str, base_url: str, api_key: str) -> None:
-    """Create or refresh the default LLM profile with the responsiveness settings.
+    """Write the app-owned default LLM profile.
 
     Conversations are launched from the agent profile, which resolves its LLM
-    from this named profile, not from ``/api/settings``. Seeding only
-    model/base_url/api_key left every conversation on the SDK defaults (300 s
-    timeout, 5 retries, high reasoning budget), so a free route stalled for a
-    minute per turn even though the global settings were fast.
+    from this named profile, not from ``/api/settings``. The profile is the one
+    place that must carry both the responsive settings and the fallback proxy
+    endpoint; seeding only model/base_url/api_key left every conversation on
+    the SDK defaults (300 s timeout, 5 retries, high reasoning budget), so a
+    free route stalled for a minute per turn.
     """
     import json as jsonlib
     import time
     import urllib.error
     import urllib.request
 
-    def save(llm: dict) -> None:
-        request = urllib.request.Request(
-            f"{AGENT_BASE}/api/profiles/default",
-            data=jsonlib.dumps({"llm": llm}).encode(),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            print(f"[exelyn] profile saved: {response.status}", flush=True)
-
+    body = jsonlib.dumps(
+        {
+            "llm": {
+                **FAST_LLM_SETTINGS,
+                "model": model,
+                "base_url": base_url,
+                "api_key": api_key,
+            }
+        }
+    ).encode()
     for attempt in range(1, 7):
         try:
-            try:
-                request = urllib.request.Request(
-                    f"{AGENT_BASE}/api/profiles/default",
-                    headers={"X-Expose-Secrets": "plaintext"},
-                )
-                with urllib.request.urlopen(request, timeout=15) as response:
-                    existing = jsonlib.load(response)
-            except urllib.error.HTTPError as error:
-                if error.code != 404:
-                    raise
-                existing = None
-
-            llm = dict((existing or {}).get("config") or {})
-            if llm.get("model"):
-                # Keep the user's model/endpoint/key, add the fast runtime
-                # knobs. The plaintext GET above is what preserves the key.
-                merged = {**llm, **FAST_LLM_SETTINGS}
-                if merged == llm:
-                    print("[exelyn] profile already responsive", flush=True)
-                    return
-                save(merged)
-                return
-
-            save(
-                {
-                    **FAST_LLM_SETTINGS,
-                    "model": model,
-                    "base_url": base_url,
-                    "api_key": api_key,
-                }
+            request = urllib.request.Request(
+                f"{AGENT_BASE}/api/profiles/default",
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
             )
+            with urllib.request.urlopen(request, timeout=30) as response:
+                print(f"[exelyn] profile saved: {response.status}", flush=True)
             return
+        except urllib.error.HTTPError as error:
+            # A 4xx is a real problem (bad config); only retry while booting.
+            if error.code < 500:
+                print(
+                    f"[exelyn] profile rejected: {error.code}",
+                    flush=True,
+                )
+                return
+            print(
+                f"[exelyn] seed attempt {attempt}: HTTP {error.code}",
+                flush=True,
+            )
+            time.sleep(5)
         except Exception as error:  # noqa: BLE001 - retry while the server boots
             print(f"[exelyn] seed attempt {attempt}: {type(error).__name__}", flush=True)
             time.sleep(5)
@@ -448,11 +658,12 @@ def configure_llm() -> None:
         # The Space's disk is ephemeral, so the seeded profile must be rebuilt
         # on every boot. Only the key is mandatory; the model and endpoint fall
         # back to the free Kilo route when their secrets are not set.
-        model = os.environ.get("LLM_MODEL", "openai/kilo-auto/free")
-        base_url = os.environ.get(
-            "LLM_BASE_URL", "https://api.kilo.ai/api/openrouter/v1"
-        )
-        api_key = os.environ.get("LLM_API_KEY")
+        model = LLM_PRIMARY
+        # The agent server talks to the loopback fallback proxy, not to Kilo
+        # directly, so a 429/5xx moves to another free model before the user
+        # sees anything.
+        base_url = LLM_PROXY_BASE
+        api_key = LLM_KEY
         if not api_key:
             return
 

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -15,9 +16,12 @@ import {
   signInWithPassword,
   signOut,
   signUpWithPassword,
+  takePendingGithubProviderToken,
   type ExelynSession,
 } from "./supabase-auth";
 import { isSupabaseConfigured } from "./config";
+import { ExelynGithub } from "./github";
+import { useExelynGithubRepoStore } from "./github-repo-store";
 
 interface ExelynSessionContextValue {
   session: ExelynSession | null;
@@ -47,10 +51,32 @@ export function ExelynSessionProvider({ children }: { children: ReactNode }) {
   );
   const [ready, setReady] = useState(!isSupabaseConfigured);
 
+  // Selections belong to the signed-in account: never leak them to the next
+  // user of the same browser.
+  const previousUserId = useRef<string | null>(null);
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    if (previousUserId.current && previousUserId.current !== userId) {
+      useExelynGithubRepoStore.getState().reset();
+    }
+    previousUserId.current = userId;
+  }, [userId]);
+
   useEffect(() => {
     const unsubscribe = onSessionChange(setSession);
     void initExelynSession()
-      .then(setSession)
+      .then((nextSession) => {
+        setSession(nextSession);
+        const providerToken = takePendingGithubProviderToken();
+        if (nextSession && providerToken) {
+          // The backend stores the GitHub token against this Supabase user;
+          // after this the browser no longer holds it.
+          void ExelynGithub.connect(
+            nextSession.accessToken,
+            providerToken,
+          ).catch(() => undefined);
+        }
+      })
       .finally(() => setReady(true));
     return () => {
       unsubscribe();
@@ -90,4 +116,9 @@ export function useExelynSession(): ExelynSessionContextValue {
     );
   }
   return value;
+}
+
+/** For shared UI that must also render outside the EXELYN session provider. */
+export function useOptionalExelynSession(): ExelynSessionContextValue | null {
+  return useContext(ExelynSessionContext);
 }

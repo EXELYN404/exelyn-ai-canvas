@@ -6,13 +6,22 @@ and llama.cpp is told to use a 2048-token context with a single slot. That
 keeps the footprint near the GGUF size instead of the KV cache.
 """
 
+import asyncio
+import base64
+import hashlib
 import json
 import os
-import urllib.request
+import re
+import shutil
+import subprocess
 import threading
 import time
+import urllib.parse
+import urllib.request
+import uuid
 
 import gradio as gr
+import httpx
 from fastapi import Request, WebSocket
 from starlette.applications import Starlette
 from starlette.routing import WebSocketRoute
@@ -400,34 +409,36 @@ threading.Thread(target=configure_llm, daemon=True).start()
 
 
 def seed_workspace() -> None:
-    """The canvas refuses to start without a workspace and the disk is ephemeral."""
+    """Keep the default workspace registered across every agent-server restart.
+
+    The disk is ephemeral, so a restarted agent server comes back with an empty
+    workspace store and the canvas then has nothing to launch into.
+    """
     import time
     import urllib.request
 
-    payload = {
-        "workspaces": [
-            {"id": "exelyn", "name": "EXELYN Workspace", "path": "/tmp/exelyn-workspace"}
-        ]
-    }
-    body = json.dumps(payload).encode()
-    for _ in range(180):
+    workspace = {"id": "exelyn", "name": "EXELYN Workspace", "path": "/tmp/exelyn-workspace"}
+    body = json.dumps({"workspaces": [workspace]}).encode()
+    try:
+        os.makedirs(workspace["path"], exist_ok=True)
+    except OSError:
+        pass
+    while True:
         try:
             with urllib.request.urlopen(f"{AGENT_BASE}/api/workspaces", timeout=10) as response:
                 existing = json.load(response).get("workspaces") or []
-            if existing:
-                print(f"[exelyn] workspace already present: {existing[0].get('id')}", flush=True)
-                return
-            request = urllib.request.Request(
-                f"{AGENT_BASE}/api/workspaces",
-                data=body,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(request, timeout=30) as response:
-                print(f"[exelyn] workspace seeded: {response.status}", flush=True)
-            return
+            if not any(item.get("path") == workspace["path"] for item in existing):
+                request = urllib.request.Request(
+                    f"{AGENT_BASE}/api/workspaces",
+                    data=body,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    print(f"[exelyn] workspace seeded: {response.status}", flush=True)
         except Exception:  # noqa: BLE001 - the agent server may still be booting
-            time.sleep(5)
+            pass
+        time.sleep(15)
 
 
 threading.Thread(target=seed_workspace, daemon=True).start()
@@ -619,6 +630,664 @@ async def cors_preflight(request: Request):
     return Response(status_code=204, headers=cors_headers(request))
 
 
+# ─── GitHub repository context ───────────────────────────────────────────────
+# Canvas signs users in with Supabase, which returns the GitHub OAuth provider
+# token in the redirect fragment. The browser hands that token here once and it
+# is stored per Supabase user; no endpoint ever returns it. Repo listing,
+# branch listing, file reads and `git clone` all run here, so GitHub API calls
+# and the credential stay server-side.
+
+SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY") or ""
+GITHUB_STORE = os.environ.get("EXELYN_GITHUB_STORE", "/tmp/exelyn-github.json")
+REPO_ROOT = os.environ.get("EXELYN_REPO_ROOT", "/tmp/exelyn-repos")
+GITHUB_API = "https://api.github.com"
+GITHUB_HEADERS = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "EXELYN-AI",
+}
+GITHUB_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
+GITHUB_BRANCH = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
+
+
+def valid_branch(branch: str) -> bool:
+    """Reject refs git would refuse, and values that could look like flags."""
+    if not GITHUB_BRANCH.match(branch):
+        return False
+    return not (
+        branch.startswith(("-", "/", "."))
+        or branch.endswith(("/", ".", ".lock"))
+        or ".." in branch
+        or "//" in branch
+        or "@{" in branch
+    )
+
+
+CONVERSATION_ID = re.compile(r"^[A-Za-z0-9_-]{4,100}$")
+
+_github_lock = threading.Lock()
+_github_state = {"users": {}, "conversations": {}}
+_supabase_users = {}
+_clone_lock = threading.Lock()
+
+
+def load_github_state() -> None:
+    try:
+        with open(GITHUB_STORE, encoding="utf-8") as handle:
+            data = json.load(handle)
+        _github_state["users"] = data.get("users") or {}
+        _github_state["conversations"] = data.get("conversations") or {}
+    except (OSError, ValueError):
+        pass
+
+
+def save_github_state() -> None:
+    try:
+        os.makedirs(os.path.dirname(GITHUB_STORE) or ".", exist_ok=True)
+        temporary = GITHUB_STORE + ".tmp"
+        with open(temporary, "w", encoding="utf-8") as handle:
+            json.dump(_github_state, handle)
+        try:
+            os.chmod(temporary, 0o600)
+        except OSError:
+            pass
+        os.replace(temporary, GITHUB_STORE)
+    except OSError as error:  # noqa: BLE001 - losing the cache only forces a reconnect
+        print(f"[exelyn] github store save failed: {error}", flush=True)
+
+
+load_github_state()
+
+
+def github_json(request: Request, payload, status: int = 200) -> JSONResponse:
+    return JSONResponse(
+        payload,
+        status_code=status,
+        headers={**cors_headers(request), "cache-control": "no-store"},
+    )
+
+
+async def supabase_user(request: Request):
+    """Resolve the Supabase user behind the bearer token, or None."""
+    header = request.headers.get("authorization") or ""
+    if not header.lower().startswith("bearer "):
+        return None
+    token = header.split(None, 1)[1].strip()
+    if not token or not SUPABASE_URL or not SUPABASE_ANON_KEY:
+        return None
+    now = time.time()
+    cached = _supabase_users.get(token)
+    if cached and cached[1] > now:
+        return cached[0]
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(
+                f"{SUPABASE_URL}/auth/v1/user",
+                headers={
+                    "apikey": SUPABASE_ANON_KEY,
+                    "Authorization": f"Bearer {token}",
+                },
+            )
+    except httpx.HTTPError:
+        return None
+    if response.status_code != 200:
+        return None
+    user = response.json()
+    if len(_supabase_users) > 500:
+        _supabase_users.clear()
+    _supabase_users[token] = (user, now + 60)
+    return user
+
+
+def github_record(user_id: str):
+    with _github_lock:
+        record = _github_state["users"].get(user_id)
+        return dict(record) if record else None
+
+
+def forget_github_token(user_id: str) -> None:
+    with _github_lock:
+        if _github_state["users"].pop(user_id, None) is not None:
+            save_github_state()
+
+
+async def github_identity(request: Request):
+    """Return (user, record, error_response)."""
+    user = await supabase_user(request)
+    if not user:
+        return (
+            None,
+            None,
+            github_json(
+                request,
+                {
+                    "error": "not_authenticated",
+                    "message": "Sesi login tidak valid. Masuk lagi.",
+                },
+                401,
+            ),
+        )
+    record = github_record(user["id"])
+    if not record or not record.get("token"):
+        return (
+            user,
+            None,
+            github_json(
+                request,
+                {
+                    "error": "github_not_connected",
+                    "message": "Hubungkan akun GitHub dulu untuk memilih repositori.",
+                },
+                401,
+            ),
+        )
+    return user, record, None
+
+
+def github_failure(request: Request, response: httpx.Response) -> JSONResponse:
+    reset = response.headers.get("x-ratelimit-reset") or ""
+    remaining = response.headers.get("x-ratelimit-remaining")
+    if response.status_code == 401:
+        return github_json(
+            request,
+            {
+                "error": "github_token_invalid",
+                "message": "Token GitHub tidak valid. Hubungkan ulang akun GitHub.",
+            },
+            401,
+        )
+    if response.status_code == 429 or remaining == "0":
+        return github_json(
+            request,
+            {
+                "error": "github_rate_limited",
+                "message": "Batas API GitHub tercapai. Coba lagi nanti.",
+                "reset_at": int(reset) if reset.isdigit() else None,
+            },
+            429,
+        )
+    if response.status_code == 403:
+        return github_json(
+            request,
+            {
+                "error": "github_forbidden",
+                "message": "Akses repositori ditolak. Pastikan izin `repo` sudah disetujui.",
+            },
+            403,
+        )
+    try:
+        message = response.json().get("message")
+    except ValueError:
+        message = None
+    return github_json(
+        request,
+        {"error": "github_error", "message": message or f"GitHub API {response.status_code}"},
+        response.status_code,
+    )
+
+
+async def github_request(
+    request: Request,
+    record: dict,
+    path: str,
+    params: dict | None = None,
+):
+    """Return (response, error_response) for one GitHub REST call."""
+    try:
+        async with httpx.AsyncClient(timeout=45.0, follow_redirects=True) as client:
+            response = await client.get(
+                GITHUB_API + path,
+                params=params,
+                headers={**GITHUB_HEADERS, "Authorization": f"Bearer {record['token']}"},
+            )
+    except httpx.HTTPError as error:
+        print(f"[exelyn] github request failed: {type(error).__name__}", flush=True)
+        return None, github_json(
+            request,
+            {
+                "error": "github_unreachable",
+                "message": "Tidak bisa menghubungi GitHub. Coba lagi.",
+            },
+            502,
+        )
+    if response.status_code >= 400:
+        return None, github_failure(request, response)
+    return response, None
+
+
+def repo_item(repo: dict) -> dict:
+    owner = repo.get("owner") or {}
+    return {
+        "id": repo.get("id"),
+        "name": repo.get("name"),
+        "full_name": repo.get("full_name"),
+        "owner": {"login": owner.get("login"), "avatar_url": owner.get("avatar_url")},
+        "private": bool(repo.get("private")),
+        "default_branch": repo.get("default_branch"),
+        "description": repo.get("description"),
+        "updated_at": repo.get("updated_at"),
+        "html_url": repo.get("html_url"),
+        "language": repo.get("language"),
+    }
+
+
+async def github_session_get(request: Request):
+    user = await supabase_user(request)
+    if not user:
+        return github_json(
+            request,
+            {"error": "not_authenticated", "message": "Sesi login tidak valid."},
+            401,
+        )
+    record = github_record(user["id"])
+    return github_json(
+        request,
+        {
+            "connected": bool(record and record.get("token")),
+            "login": (record or {}).get("login"),
+            "avatar_url": (record or {}).get("avatar_url"),
+            "scopes": (record or {}).get("scopes") or [],
+        },
+    )
+
+
+async def github_session_post(request: Request):
+    user = await supabase_user(request)
+    if not user:
+        return github_json(
+            request,
+            {"error": "not_authenticated", "message": "Sesi login tidak valid."},
+            401,
+        )
+    try:
+        body = await request.json()
+    except ValueError:
+        return github_json(request, {"error": "invalid_body", "message": "Body JSON tidak valid."}, 400)
+    token = str(body.get("provider_token") or "").strip()
+    if not token:
+        return github_json(
+            request,
+            {"error": "missing_provider_token", "message": "Token GitHub tidak ditemukan."},
+            400,
+        )
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.get(
+                f"{GITHUB_API}/user",
+                headers={**GITHUB_HEADERS, "Authorization": f"Bearer {token}"},
+            )
+    except httpx.HTTPError:
+        return github_json(
+            request,
+            {"error": "github_unreachable", "message": "Tidak bisa menghubungi GitHub."},
+            502,
+        )
+    if response.status_code != 200:
+        return github_json(
+            request,
+            {
+                "error": "github_token_invalid",
+                "message": "Token GitHub tidak valid. Coba hubungkan ulang.",
+            },
+            400,
+        )
+    profile = response.json()
+    scopes = [
+        scope.strip()
+        for scope in (response.headers.get("x-oauth-scopes") or "").split(",")
+        if scope.strip()
+    ]
+    record = {
+        "token": token,
+        "login": profile.get("login"),
+        "avatar_url": profile.get("avatar_url"),
+        "scopes": scopes,
+        "updated_at": time.time(),
+    }
+    with _github_lock:
+        _github_state["users"][user["id"]] = record
+        save_github_state()
+    print(f"[exelyn] github linked for {profile.get('login')}", flush=True)
+    return github_json(
+        request,
+        {
+            "connected": True,
+            "login": record["login"],
+            "avatar_url": record["avatar_url"],
+            "scopes": scopes,
+        },
+    )
+
+
+async def github_session_delete(request: Request):
+    user = await supabase_user(request)
+    if user:
+        forget_github_token(user["id"])
+    return Response(status_code=204, headers=cors_headers(request))
+
+
+async def github_repos(request: Request):
+    user, record, error = await github_identity(request)
+    if error:
+        return error
+    query = (request.query_params.get("q") or "").strip()
+    try:
+        page = max(1, int(request.query_params.get("page") or 1))
+    except ValueError:
+        page = 1
+    if query:
+        # Search covers public repositories plus anything the token can see,
+        # which is how a user finds an org repo without paging through all of
+        # them.
+        response, error = await github_request(
+            request,
+            record,
+            "/search/repositories",
+            params={"q": f"{query} in:name", "per_page": 30, "page": page},
+        )
+    else:
+        response, error = await github_request(
+            request,
+            record,
+            "/user/repos",
+            params={
+                "per_page": 100,
+                "page": page,
+                "sort": "updated",
+                "affiliation": "owner,collaborator,organization_member",
+            },
+        )
+    if error:
+        if error.status_code == 401:
+            forget_github_token(user["id"])
+        return error
+    payload = response.json()
+    if isinstance(payload, dict):
+        raw_items = payload.get("items") or []
+        total = payload.get("total_count")
+    else:
+        # /user/repos returns a bare list; /search/repositories an object.
+        raw_items = payload
+        total = None
+    items = [repo_item(repo) for repo in raw_items]
+    return github_json(
+        request,
+        {"items": items, "total": total, "has_more": len(items) == (30 if query else 100)},
+    )
+
+
+async def github_branches(request: Request):
+    user, record, error = await github_identity(request)
+    if error:
+        return error
+    owner = request.path_params.get("owner", "")
+    repo = request.path_params.get("repo", "")
+    if not GITHUB_NAME.match(owner) or not GITHUB_NAME.match(repo):
+        return github_json(request, {"error": "invalid_repository", "message": "Nama repositori tidak valid."}, 400)
+    response, error = await github_request(
+        request,
+        record,
+        f"/repos/{urllib.parse.quote(owner)}/{urllib.parse.quote(repo)}/branches",
+        params={"per_page": 100},
+    )
+    if error:
+        if error.status_code == 401:
+            forget_github_token(user["id"])
+        return error
+    branches = [
+        {
+            "name": branch.get("name"),
+            "protected": bool(branch.get("protected")),
+            "sha": (branch.get("commit") or {}).get("sha"),
+        }
+        for branch in response.json()
+    ]
+    return github_json(request, {"items": branches})
+
+
+async def github_tree(request: Request):
+    user, record, error = await github_identity(request)
+    if error:
+        return error
+    owner = request.path_params.get("owner", "")
+    repo = request.path_params.get("repo", "")
+    branch = request.query_params.get("branch") or ""
+    if (
+        not GITHUB_NAME.match(owner)
+        or not GITHUB_NAME.match(repo)
+        or not valid_branch(branch)
+    ):
+        return github_json(request, {"error": "invalid_request", "message": "Repositori atau branch tidak valid."}, 400)
+    response, error = await github_request(
+        request,
+        record,
+        f"/repos/{urllib.parse.quote(owner)}/{urllib.parse.quote(repo)}/git/trees/"
+        f"{urllib.parse.quote(branch, safe='')}",
+        params={"recursive": "1"},
+    )
+    if error:
+        if error.status_code == 401:
+            forget_github_token(user["id"])
+        return error
+    payload = response.json()
+    items = [
+        {
+            "path": entry.get("path"),
+            "type": entry.get("type"),
+            "size": entry.get("size"),
+        }
+        for entry in (payload.get("tree") or [])[:5000]
+    ]
+    return github_json(
+        request,
+        {"items": items, "truncated": bool(payload.get("truncated")) or len(payload.get("tree") or []) > 5000},
+    )
+
+
+def prune_clones(max_age_seconds: int = 24 * 3600) -> None:
+    """Drop stale checkouts; the Space disk is small and disposable anyway."""
+    try:
+        entries = list(os.scandir(REPO_ROOT))
+    except OSError:
+        return
+    cutoff = time.time() - max_age_seconds
+    for entry in entries:
+        try:
+            if entry.is_dir() and entry.stat().st_mtime < cutoff:
+                shutil.rmtree(entry.path, ignore_errors=True)
+        except OSError:
+            pass
+
+
+def clone_repository(owner: str, repo: str, branch: str, token: str) -> str:
+    os.makedirs(REPO_ROOT, exist_ok=True)
+    # Each launch gets its own checkout so two conversations never share a
+    # working tree (and one conversation cannot reset another's edits).
+    key = (
+        f"{owner}__{repo}__{hashlib.sha1(branch.encode()).hexdigest()[:10]}"
+        f"-{uuid.uuid4().hex[:8]}"
+    )
+    destination = os.path.join(REPO_ROOT, key)
+    with _clone_lock:
+        prune_clones()
+        temporary = destination + ".tmp"
+        shutil.rmtree(temporary, ignore_errors=True)
+        credentials = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        environment = {
+            **os.environ,
+            "GIT_TERMINAL_PROMPT": "0",
+            # Applied to every git process (including submodules) and never
+            # written to .git/config, so the token is not persisted on disk.
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+            "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {credentials}",
+        }
+        result = subprocess.run(
+            [
+                "git",
+                "clone",
+                "--depth",
+                "1",
+                "--branch",
+                branch,
+                "--single-branch",
+                f"https://github.com/{owner}/{repo}.git",
+                temporary,
+            ],
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+        if result.returncode != 0:
+            shutil.rmtree(temporary, ignore_errors=True)
+            detail = (result.stderr or "").strip().splitlines()
+            raise RuntimeError(detail[-1] if detail else f"git clone exited {result.returncode}")
+        os.replace(temporary, destination)
+        return destination
+
+
+def register_workspace(path: str, name: str) -> None:
+    """Make the checkout visible in the canvas workspace list (best effort)."""
+    workspace = {
+        "id": hashlib.sha1(path.encode()).hexdigest()[:12],
+        "name": name,
+        "path": path,
+    }
+    body = json.dumps({"workspaces": [workspace]}).encode()
+    try:
+        request = urllib.request.Request(
+            f"{AGENT_BASE}/api/workspaces",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=20):
+            pass
+    except Exception:  # noqa: BLE001 - the conversation still starts in `path`
+        pass
+
+
+async def github_workspace(request: Request):
+    user, record, error = await github_identity(request)
+    if error:
+        return error
+    try:
+        body = await request.json()
+    except ValueError:
+        return github_json(request, {"error": "invalid_body", "message": "Body JSON tidak valid."}, 400)
+    owner = str(body.get("owner") or "").strip()
+    repo = str(body.get("repo") or "").strip()
+    branch = str(body.get("branch") or "").strip()
+    if (
+        not GITHUB_NAME.match(owner)
+        or not GITHUB_NAME.match(repo)
+        or not valid_branch(branch)
+    ):
+        return github_json(
+            request,
+            {"error": "invalid_request", "message": "Repositori atau branch tidak valid."},
+            400,
+        )
+    try:
+        working_dir = await asyncio.to_thread(
+            clone_repository, owner, repo, branch, record["token"]
+        )
+    except Exception as error:  # noqa: BLE001 - report a clean message to the UI
+        print(f"[exelyn] clone failed {owner}/{repo}@{branch}: {error}", flush=True)
+        return github_json(
+            request,
+            {
+                "error": "clone_failed",
+                "message": "Gagal clone repositori. Pastikan akses dan branch masih tersedia.",
+            },
+            502,
+        )
+    full_name = f"{owner}/{repo}"
+    asyncio.get_running_loop().run_in_executor(
+        None, register_workspace, working_dir, f"{full_name} ({branch})"
+    )
+    return github_json(
+        request,
+        {"working_dir": working_dir, "full_name": full_name, "branch": branch},
+    )
+
+
+async def github_conversation_get(request: Request):
+    user = await supabase_user(request)
+    if not user:
+        return github_json(request, {"error": "not_authenticated", "message": "Sesi login tidak valid."}, 401)
+    conversation_id = request.path_params.get("conversation_id", "")
+    if not CONVERSATION_ID.match(conversation_id):
+        return github_json(request, {"error": "invalid_request", "message": "ID percakapan tidak valid."}, 400)
+    with _github_lock:
+        stored = (_github_state["conversations"].get(user["id"]) or {}).get(conversation_id)
+        stored = dict(stored) if stored else None
+    return github_json(
+        request,
+        {
+            "repository": (stored or {}).get("repository"),
+            "branch": (stored or {}).get("branch"),
+        },
+    )
+
+
+async def github_conversation_put(request: Request):
+    user = await supabase_user(request)
+    if not user:
+        return github_json(request, {"error": "not_authenticated", "message": "Sesi login tidak valid."}, 401)
+    conversation_id = request.path_params.get("conversation_id", "")
+    if not CONVERSATION_ID.match(conversation_id):
+        return github_json(request, {"error": "invalid_request", "message": "ID percakapan tidak valid."}, 400)
+    try:
+        body = await request.json()
+    except ValueError:
+        return github_json(request, {"error": "invalid_body", "message": "Body JSON tidak valid."}, 400)
+    repository = body.get("repository") or {}
+    branch = str(body.get("branch") or "").strip()
+    owner = str(repository.get("owner") or "").strip()
+    name = str(repository.get("name") or "").strip()
+    if (
+        not GITHUB_NAME.match(owner)
+        or not GITHUB_NAME.match(name)
+        or not valid_branch(branch)
+    ):
+        return github_json(request, {"error": "invalid_request", "message": "Repositori atau branch tidak valid."}, 400)
+    selection = {
+        "repository": {
+            "owner": owner,
+            "name": name,
+            "full_name": f"{owner}/{name}",
+            "default_branch": repository.get("default_branch") or branch,
+        },
+        "branch": branch,
+        "updated_at": time.time(),
+    }
+    with _github_lock:
+        per_user = _github_state["conversations"].setdefault(user["id"], {})
+        per_user[conversation_id] = selection
+        save_github_state()
+    return github_json(
+        request,
+        {"repository": selection["repository"], "branch": selection["branch"]},
+    )
+
+
+async def github_conversation_delete(request: Request):
+    user = await supabase_user(request)
+    if not user:
+        return github_json(request, {"error": "not_authenticated", "message": "Sesi login tidak valid."}, 401)
+    conversation_id = request.path_params.get("conversation_id", "")
+    if not CONVERSATION_ID.match(conversation_id):
+        return github_json(request, {"error": "invalid_request", "message": "ID percakapan tidak valid."}, 400)
+    with _github_lock:
+        per_user = _github_state["conversations"].get(user["id"]) or {}
+        if per_user.pop(conversation_id, None) is not None:
+            save_github_state()
+    return github_json(request, {"repository": None, "branch": None})
+
+
 def soul():
     path = soul_path()
     try:
@@ -630,6 +1299,33 @@ def soul():
 demo.app.add_api_route("/soul", soul, methods=["GET"])
 demo.app.add_api_route("/agent-health", agent_health, methods=["GET"])
 demo.app.add_api_route("/agent-logs", agent_logs, methods=["GET"])
+# Registered before the catch-all proxy below.
+demo.app.add_api_route("/api/github/session", github_session_get, methods=["GET"])
+demo.app.add_api_route("/api/github/session", github_session_post, methods=["POST"])
+demo.app.add_api_route("/api/github/session", github_session_delete, methods=["DELETE"])
+demo.app.add_api_route("/api/github/repos", github_repos, methods=["GET"])
+demo.app.add_api_route(
+    "/api/github/repos/{owner}/{repo}/branches", github_branches, methods=["GET"]
+)
+demo.app.add_api_route(
+    "/api/github/repos/{owner}/{repo}/tree", github_tree, methods=["GET"]
+)
+demo.app.add_api_route("/api/github/workspaces", github_workspace, methods=["POST"])
+demo.app.add_api_route(
+    "/api/github/conversations/{conversation_id}",
+    github_conversation_get,
+    methods=["GET"],
+)
+demo.app.add_api_route(
+    "/api/github/conversations/{conversation_id}",
+    github_conversation_put,
+    methods=["PUT"],
+)
+demo.app.add_api_route(
+    "/api/github/conversations/{conversation_id}",
+    github_conversation_delete,
+    methods=["DELETE"],
+)
 demo.app.add_api_route("/{path:path}", cors_preflight, methods=["OPTIONS"])
 demo.app.add_api_route(
     "/{path:path}",

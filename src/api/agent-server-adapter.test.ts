@@ -647,6 +647,21 @@ describe("buildStartConversationRequest — agentProfileId path", () => {
       llm_profile_ref: "fast",
     });
   });
+
+  it("appends the repository context to the profile system suffix", () => {
+    const payload = buildStartConversationRequest({
+      settings: makeSettings({ agent_kind: "openhands" }),
+      agentProfileId: "profile-xyz",
+      agentProfileKind: "openhands",
+      systemMessageSuffix:
+        "<GITHUB_REPOSITORY>\nRepository: exelyn/canvas\n</GITHUB_REPOSITORY>",
+    });
+
+    expect(
+      payload.agent_launch_additions?.system_message_suffix_append,
+    ).toContain("Repository: exelyn/canvas");
+  });
+
   it("stamps the launched ACP profile's server as the ACP server tag", () => {
     const tagsFor = (
       agentProfileKind: "acp" | "openhands",

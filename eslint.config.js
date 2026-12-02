@@ -605,10 +605,12 @@ export default [
   },
   {
     // The EXELYN landing/auth surface is a bespoke dark marketing page ported
-    // from the standalone ExelClaude site. Its fixed palette and copy belong
-    // to that design, not to the Agent Canvas theme or i18n graph.
+    // from the standalone ExelClaude site. The repository picker shares its
+    // copy and compact sizing. They belong to that design, not to the Agent
+    // Canvas theme or i18n graph.
     files: [
       "src/extensions/exelyn/landing/**/*.{ts,tsx}",
+      "src/extensions/exelyn/github/**/*.{ts,tsx}",
       "src/extensions/exelyn/ExelynAccountTile.tsx",
     ],
     rules: {

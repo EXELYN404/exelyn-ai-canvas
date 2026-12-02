@@ -31,15 +31,19 @@ npm test               # vitest
 ## Deploy
 
 1. **Space** — push `hf-space/` to a Gradio Space (`app_port: 7860`), set
-   `OPENHANDS_AGENT_SERVER_URL`, `EXELYN_ALLOWED_ORIGINS=https://<your-vercel-domain>`
-   and the session key.
+   `OPENHANDS_AGENT_SERVER_URL`, `EXELYN_ALLOWED_ORIGINS=https://<your-vercel-domain>`,
+   the session key, and `SUPABASE_URL` / `SUPABASE_ANON_KEY` so the proxy can
+   verify sessions and store each user's GitHub token. Point
+   `EXELYN_GITHUB_STORE` at `/data/...` when the Space has persistent storage.
 2. **Vercel** — import this repository; `vercel.json` already pins the install
    script (git dependencies over HTTPS), the build command and asset caching.
    Set `VITE_BACKEND_BASE_URL`, `VITE_SESSION_API_KEY`, `VITE_SUPABASE_URL`,
    `VITE_SUPABASE_ANON_KEY`.
 3. **Supabase** — run `supabase/migrations/0001_exelyn_workspace.sql`, then add
    the Vercel domain to *Authentication → URL Configuration* and enable the
-   GitHub provider.
+   GitHub provider. Canvas requests the `repo` scope so it can list and clone
+   private repositories; the provider token is handed to the Space once and
+   never returned to the browser.
 
 ## Branding
 

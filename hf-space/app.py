@@ -315,38 +315,62 @@ threading.Thread(target=start_agent_server, daemon=True).start()
 
 
 def seed_profile(model: str, base_url: str, api_key: str) -> None:
-    """Create the default profile on a fresh disk without overwriting user edits."""
+    """Create or refresh the default LLM profile with the responsiveness settings.
+
+    Conversations are launched from the agent profile, which resolves its LLM
+    from this named profile, not from ``/api/settings``. Seeding only
+    model/base_url/api_key left every conversation on the SDK defaults (300 s
+    timeout, 5 retries, high reasoning budget), so a free route stalled for a
+    minute per turn even though the global settings were fast.
+    """
     import json as jsonlib
     import time
     import urllib.error
     import urllib.request
 
-    body = json.dumps(
-        {"llm": {"model": model, "base_url": base_url, "api_key": api_key}}
-    ).encode()
+    def save(llm: dict) -> None:
+        request = urllib.request.Request(
+            f"{AGENT_BASE}/api/profiles/default",
+            data=jsonlib.dumps({"llm": llm}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            print(f"[exelyn] profile saved: {response.status}", flush=True)
+
     for attempt in range(1, 7):
         try:
             try:
-                with urllib.request.urlopen(
-                    f"{AGENT_BASE}/api/profiles/default", timeout=15
-                ) as response:
+                request = urllib.request.Request(
+                    f"{AGENT_BASE}/api/profiles/default",
+                    headers={"X-Expose-Secrets": "plaintext"},
+                )
+                with urllib.request.urlopen(request, timeout=15) as response:
                     existing = jsonlib.load(response)
-                llm = (existing.get("profile") or existing).get("llm") or {}
-                if llm.get("model"):
-                    print("[exelyn] profile exists; keeping user settings", flush=True)
-                    return
             except urllib.error.HTTPError as error:
                 if error.code != 404:
                     raise
+                existing = None
 
-            request = urllib.request.Request(
-                f"{AGENT_BASE}/api/profiles/default",
-                data=body,
-                headers={"Content-Type": "application/json"},
-                method="POST",
+            llm = dict((existing or {}).get("config") or {})
+            if llm.get("model"):
+                # Keep the user's model/endpoint/key, add the fast runtime
+                # knobs. The plaintext GET above is what preserves the key.
+                merged = {**llm, **FAST_LLM_SETTINGS}
+                if merged == llm:
+                    print("[exelyn] profile already responsive", flush=True)
+                    return
+                save(merged)
+                return
+
+            save(
+                {
+                    **FAST_LLM_SETTINGS,
+                    "model": model,
+                    "base_url": base_url,
+                    "api_key": api_key,
+                }
             )
-            with urllib.request.urlopen(request, timeout=30) as response:
-                print(f"[exelyn] profile seeded: {response.status}", flush=True)
             return
         except Exception as error:  # noqa: BLE001 - retry while the server boots
             print(f"[exelyn] seed attempt {attempt}: {type(error).__name__}", flush=True)

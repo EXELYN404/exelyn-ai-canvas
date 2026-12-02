@@ -1,5 +1,21 @@
 export const FREE_MODEL_BADGE_LABEL = "Free";
 
+const ROUTING_PREFIXES = new Set([
+  "anthropic",
+  "azure",
+  "bedrock",
+  "cohere",
+  "google",
+  "groq",
+  "litellm_proxy",
+  "mistral",
+  "ollama",
+  "openai",
+  "openhands",
+  "openrouter",
+  "vertex_ai",
+]);
+
 /** Suffix appended to a display name for a DB-flagged free EXELYN AI model. */
 export const FREE_MODEL_SUFFIX = " (free)";
 
@@ -50,10 +66,12 @@ export function formatModelNameForDisplay(
 
 /**
  * Format a native (EXELYN AI-kind) routing model string for display, stripping
- * the provider route prefix (e.g. ``"anthropic/claude-sonnet-4-5-20250929"`` →
+ * known routing prefixes (e.g. ``"anthropic/claude-sonnet-4-5-20250929"`` →
  * ``"claude-sonnet-4-5-20250929"``, ``"litellm_proxy/openai/gpt-4o"`` →
  * ``"gpt-4o"``) so a conversation chip shows a meaningful model name rather than
- * the full routing path.
+ * the full routing path. Unknown prefixes stay intact, so a route such as
+ * ``"openai/kilo-auto/free"`` renders as ``"kilo-auto/free"`` instead of just
+ * ``"free"``.
  *
  * Returns ``null`` for an empty/nullish input, and falls back to the original
  * string when stripping the prefix would leave nothing (e.g. a trailing slash)
@@ -71,8 +89,14 @@ export function formatNativeModelName(
 ): string | null {
   if (!model) return null;
   const isFree = isFreeOpenHandsModel(model, freeModels);
-  const lastSegment = model.split("/").pop();
-  return appendFreeSuffix(lastSegment || model, isFree);
+  let display = model;
+  while (true) {
+    const slash = display.indexOf("/");
+    if (slash <= 0) break;
+    if (!ROUTING_PREFIXES.has(display.slice(0, slash).toLowerCase())) break;
+    display = display.slice(slash + 1);
+  }
+  return appendFreeSuffix(display || model, isFree);
 }
 
 /**

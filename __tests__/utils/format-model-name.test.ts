@@ -54,6 +54,9 @@ describe("formatNativeModelName", () => {
 
   it("strips nested routing prefixes to the last segment", () => {
     expect(formatNativeModelName("litellm_proxy/openai/gpt-4o")).toBe("gpt-4o");
+    expect(formatNativeModelName("openai/kilo-auto/free")).toBe(
+      "kilo-auto/free",
+    );
   });
 
   it("returns the original string when there is no prefix", () => {

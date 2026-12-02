@@ -215,8 +215,8 @@ LLM_FALLBACKS = [
     item.strip()
     for item in os.environ.get(
         "LLM_FALLBACK_MODELS",
-        "baidu/ernie-5.5-flash-preview:free,"
-        "nvidia/nemotron-3.5-lightning:free,openrouter/free",
+        "nvidia/nemotron-3.5-lightning:free,"
+        "baidu/ernie-5.5-flash-preview:free,openrouter/free",
     ).split(",")
     if item.strip()
 ]
@@ -224,11 +224,13 @@ LLM_PROXY_BASE = "http://127.0.0.1:7860/llm-proxy/v1"
 LLM_COOLDOWN_SECONDS = 90
 # Time allowed for a model to answer at all before the next one is tried.
 LLM_HEADER_TIMEOUT = 20.0
+LLM_FIRST_TOKEN_TIMEOUT = 15.0
 LLM_NONSTREAM_TIMEOUT = 120.0
 # 403/404 mean this model is unavailable for the key, not that the key is bad,
 # so another model can still answer. 401 is fatal and stops the chain.
 RETRYABLE_LLM_STATUS = {403, 404, 408, 409, 425, 429, 500, 502, 503, 504}
 _llm_cooldown: dict[str, float] = {}
+_llm_recent: list[dict] = []
 _llm_lock = threading.Lock()
 
 
@@ -257,6 +259,22 @@ def llm_cool(model: str) -> None:
 def llm_warm(model: str) -> None:
     with _llm_lock:
         _llm_cooldown.pop(model, None)
+
+
+def record_llm(
+    model: str, seconds: float, outcome: str, ttfb: float | None = None
+) -> None:
+    entry = {
+        "model": model,
+        "ms": int(seconds * 1000),
+        "outcome": outcome,
+        "at": int(time.time()),
+    }
+    if ttfb is not None:
+        entry["ttfb_ms"] = int(ttfb * 1000)
+    with _llm_lock:
+        _llm_recent.append(entry)
+        del _llm_recent[:-20]
 
 
 def skip_model(model: str, primary: str, status: int) -> bool:
@@ -306,6 +324,7 @@ async def llm_proxy_chat(request: Request):
     try:
         for model in llm_chain(payload.get("model", "")):
             body = {**payload, "model": model}
+            started = time.time()
             try:
                 if streaming:
                     upstream = await asyncio.wait_for(
@@ -322,6 +341,9 @@ async def llm_proxy_chat(request: Request):
                         last_body = await upstream.aread()
                         await upstream.aclose()
                         if skip_model(model, primary, upstream.status_code):
+                            record_llm(
+                                model, time.time() - started, f"http {last_status}"
+                            )
                             llm_cool(model)
                             continue
                         return Response(
@@ -329,24 +351,64 @@ async def llm_proxy_chat(request: Request):
                             status_code=last_status,
                             media_type="application/json",
                         )
+                    # A model can accept the request and then stall before the
+                    # first token. Wait for that token here so a stalled model
+                    # is replaced before any header reaches the client.
+                    chunks = upstream.aiter_bytes()
+                    try:
+                        first = await asyncio.wait_for(
+                            chunks.__anext__(), LLM_FIRST_TOKEN_TIMEOUT
+                        )
+                    except (
+                        asyncio.TimeoutError,
+                        StopAsyncIteration,
+                        httpx.HTTPError,
+                    ):
+                        await upstream.aclose()
+                        last_status = 504
+                        last_body = b'{"error":{"message":"no first token"}}'
+                        record_llm(
+                            model, time.time() - started, "no first token"
+                        )
+                        llm_cool(model)
+                        continue
+
+                    ttfb = time.time() - started
                     llm_warm(model)
                     # The response body is streamed after this handler returns,
                     # so the client and upstream must outlive it.
                     handed_off = True
 
-                    async def relay(source=upstream, owner=client):
+                    async def relay(
+                        first=first,
+                        rest=chunks,
+                        source=upstream,
+                        owner=client,
+                        chosen=model,
+                        began=started,
+                        first_token_at=ttfb,
+                    ):
+                        outcome = "ok"
                         try:
-                            async for chunk in source.aiter_bytes():
+                            yield first
+                            async for chunk in rest:
                                 yield chunk
                         except Exception as error:  # noqa: BLE001 - a dead
                             # upstream ends the stream; LiteLLM then retries.
+                            outcome = type(error).__name__
                             print(
-                                f"[exelyn] stream ended: {type(error).__name__}",
+                                f"[exelyn] stream ended: {outcome}",
                                 flush=True,
                             )
                         finally:
                             await source.aclose()
                             await owner.aclose()
+                            record_llm(
+                                chosen,
+                                time.time() - began,
+                                outcome,
+                                first_token_at,
+                            )
 
                     return StreamingResponse(
                         relay(),
@@ -365,6 +427,9 @@ async def llm_proxy_chat(request: Request):
                     last_status = upstream.status_code
                     last_body = upstream.content
                     if skip_model(model, primary, upstream.status_code):
+                        record_llm(
+                            model, time.time() - started, f"http {last_status}"
+                        )
                         llm_cool(model)
                         continue
                     return Response(
@@ -373,6 +438,7 @@ async def llm_proxy_chat(request: Request):
                         media_type="application/json",
                     )
                 llm_warm(model)
+                record_llm(model, time.time() - started, "ok")
                 return Response(
                     upstream.content,
                     status_code=200,
@@ -388,6 +454,7 @@ async def llm_proxy_chat(request: Request):
                 last_body = json.dumps(
                     {"error": {"message": str(error)[:200]}}
                 ).encode()
+                record_llm(model, time.time() - started, type(error).__name__)
                 llm_cool(model)
     finally:
         if not handed_off:
@@ -411,6 +478,7 @@ def llm_proxy_health():
             "primary": bare_model(LLM_PRIMARY),
             "fallbacks": LLM_FALLBACKS,
             "cooling": cooling,
+            "recent": list(reversed(_llm_recent))[:10],
         }
     )
 

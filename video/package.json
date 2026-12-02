@@ -1,0 +1,23 @@
+{
+  "name": "exelyn-ai-demo-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio",
+    "render": "remotion render ExelynDemo out/exelyn-ai-demo.mp4",
+    "render:preview": "remotion render ExelynDemo out/exelyn-ai-demo-preview.mp4 --scale=0.5 --concurrency=2",
+    "still": "remotion still ExelynDemo out/still.png --frame=1200"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -52,3 +52,8 @@ build-fresh/
 # EXELYN: local env files never leave the machine
 .env.local
 .env*.local
+
+# Remotion marketing video
+video/node_modules/
+video/out/
+video/.remotion/

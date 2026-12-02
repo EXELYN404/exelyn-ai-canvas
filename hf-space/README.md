@@ -43,17 +43,25 @@ to reconnect GitHub.
 The agent server does not call Kilo directly. Its `default` LLM profile points
 at `http://127.0.0.1:7860/llm-proxy/v1`, a loopback route in this app that:
 
-- tries the primary free model first (`LLM_MODEL`, default
-  `openai/kilo-auto/free`);
+- tries the requested model on its own gateway first (`LLM_MODEL`, default
+  `openai/kilo-auto/free`), then widens to every configured gateway;
+- supports multiple gateways in one chain: `kilo` (`KILO_API_KEY` or
+  `LLM_API_KEY`), `openai` (`OPENAI_API_KEY`), `hf-router`
+  (`HF_ROUTER_API_KEY` or `HF_TOKEN`), and `github-models`
+  (`GITHUB_MODELS_TOKEN` or `GITHUB_TOKEN`). A gateway without a key is
+  skipped, so the Space keeps working with only `LLM_API_KEY`;
 - on a 403/404/408/409/425/429/5xx, a transport error, or no response within
-  20 s, moves to the next model in `LLM_FALLBACK_MODELS` (default
-  `baidu/ernie-5.5-flash-preview:free`, `nvidia/nemotron-3.5-lightning:free`,
-  `openrouter/free`) before sending a single token;
-- cools a failing model for 90 s so later turns skip it, and retries the
-  primary once the cooldown expires;
+  20 s, moves to the next model before sending a single token;
+- cools a failing model for 90 s and a rate-limited or unreachable gateway for
+  120 s (600 s after a 401) so later turns skip it;
+- rate-limits each gateway to `LLM_PROVIDER_RPM` requests per minute (default
+  60) and tries a gateway at its quota last;
 - requires `Authorization: Bearer <LLM_API_KEY>` so the public Space URL cannot
   be used as an open LLM proxy.
 
-`GET /llm-proxy/health` lists the chain and which models are cooling. The
-fallbacks must support tool calling: `scaledown/toolcall:free` is deliberately
-excluded because it can only answer with a tool call, never a normal message.
+Configure the chain with `KILO_MODELS`, `OPENAI_MODELS`, `HF_ROUTER_MODELS`, and
+`GITHUB_MODELS_MODELS` (comma-separated). `GET /llm-proxy/health` lists every
+configured gateway, its quota usage, and which models or gateways are cooling.
+The fallbacks must support tool calling: `scaledown/toolcall:free` is
+deliberately excluded because it can only answer with a tool call, never a
+normal message.

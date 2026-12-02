@@ -19,6 +19,8 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
+from collections import deque
+from dataclasses import dataclass
 
 import gradio as gr
 import httpx
@@ -201,37 +203,30 @@ async def chat_completions(request: Request):
 
 
 # ─── LLM fallback proxy ──────────────────────────────────────────────────────
-# The agent server reaches Kilo through this loopback endpoint. When the
-# primary free route is rate-limited or its provider returns 5xx, the request
-# moves to the next healthy free model before a single token is sent, so the
-# user gets an answer instead of a limit error. A short cooldown stops later
-# turns from paying the failed round trip again.
-LLM_UPSTREAM = os.environ.get(
-    "LLM_BASE_URL", "https://api.kilo.ai/api/openrouter/v1"
-)
+# The agent server reaches the free models through this loopback endpoint. The
+# chain can mix gateways, so one provider's rate limit or outage does not take
+# the whole chain down. Providers without a key are skipped at boot.
+LLM_PROXY_BASE = "http://127.0.0.1:7860/llm-proxy/v1"
 LLM_KEY = os.environ.get("LLM_API_KEY") or ""
 LLM_PRIMARY = os.environ.get("LLM_MODEL", "openai/kilo-auto/free")
-LLM_FALLBACKS = [
-    item.strip()
-    for item in os.environ.get(
-        "LLM_FALLBACK_MODELS",
-        "nvidia/nemotron-3.5-lightning:free,"
-        "baidu/ernie-5.5-flash-preview:free,openrouter/free",
-    ).split(",")
-    if item.strip()
-]
-LLM_PROXY_BASE = "http://127.0.0.1:7860/llm-proxy/v1"
+
 LLM_COOLDOWN_SECONDS = 90
-# Time allowed for a model to answer at all before the next one is tried.
+LLM_PROVIDER_COOLDOWN_SECONDS = 120
+LLM_PROVIDER_AUTH_COOLDOWN_SECONDS = 600
 LLM_HEADER_TIMEOUT = 20.0
 LLM_FIRST_TOKEN_TIMEOUT = 15.0
 LLM_NONSTREAM_TIMEOUT = 120.0
-# 403/404 mean this model is unavailable for the key, not that the key is bad,
-# so another model can still answer. 401 is fatal and stops the chain.
 RETRYABLE_LLM_STATUS = {403, 404, 408, 409, 425, 429, 500, 502, 503, 504}
-_llm_cooldown: dict[str, float] = {}
-_llm_recent: list[dict] = []
-_llm_lock = threading.Lock()
+
+
+def _int_env(name: str, default: int) -> int:
+    try:
+        return max(1, int(os.environ.get(name, str(default))))
+    except ValueError:
+        return default
+
+
+LLM_PROVIDER_RPM = _int_env("LLM_PROVIDER_RPM", 60)
 
 
 def bare_model(model: str) -> str:
@@ -239,32 +234,189 @@ def bare_model(model: str) -> str:
     return model[len("openai/") :] if model.startswith("openai/") else model
 
 
-def llm_chain(requested: str) -> list[str]:
-    chain = list(
-        dict.fromkeys([bare_model(requested or LLM_PRIMARY), *LLM_FALLBACKS])
+def _csv_env(name: str, default: str) -> tuple[str, ...]:
+    return tuple(
+        item.strip()
+        for item in os.environ.get(name, default).split(",")
+        if item.strip()
     )
+
+
+@dataclass(frozen=True)
+class LlmProvider:
+    name: str
+    base_url: str
+    api_key: str
+    models: tuple[str, ...]
+
+
+def _provider(
+    name: str,
+    base_env: str,
+    base_default: str,
+    key_envs: tuple[str, ...],
+    models_env: str,
+    models_default: str,
+) -> LlmProvider:
+    api_key = next(
+        (os.environ[env] for env in key_envs if os.environ.get(env)), ""
+    )
+    return LlmProvider(
+        name=name,
+        base_url=os.environ.get(base_env, base_default).rstrip("/"),
+        api_key=api_key,
+        models=_csv_env(models_env, models_default),
+    )
+
+
+# Fastest/most reliable first. A provider only enters the chain when its key is
+# present, so a Space with only LLM_API_KEY keeps the original Kilo behavior.
+LLM_PROVIDERS = [
+    provider
+    for provider in [
+        _provider(
+            "kilo",
+            "KILO_BASE_URL",
+            "https://api.kilo.ai/api/openrouter",
+            ("KILO_API_KEY", "LLM_API_KEY"),
+            "KILO_MODELS",
+            "kilo-auto/free,nvidia/nemotron-3.5-lightning:free,"
+            "baidu/ernie-5.5-flash-preview:free,openrouter/free",
+        ),
+        _provider(
+            "openai",
+            "OPENAI_BASE_URL",
+            "https://api.openai.com/v1",
+            ("OPENAI_API_KEY",),
+            "OPENAI_MODELS",
+            "gpt-4.1-mini,gpt-4o-mini",
+        ),
+        _provider(
+            "hf-router",
+            "HF_ROUTER_BASE_URL",
+            "https://router.huggingface.co/v1",
+            ("HF_ROUTER_API_KEY", "HF_TOKEN"),
+            "HF_ROUTER_MODELS",
+            "",
+        ),
+        _provider(
+            "github-models",
+            "GITHUB_MODELS_BASE_URL",
+            "https://models.inference.ai.azure.com",
+            ("GITHUB_MODELS_TOKEN", "GITHUB_TOKEN"),
+            "GITHUB_MODELS_MODELS",
+            "gpt-4o-mini,gpt-4.1-mini",
+        ),
+    ]
+    if provider.api_key and provider.models
+]
+_primary_model = bare_model(LLM_PRIMARY)
+LLM_FALLBACKS = [
+    model
+    for provider in LLM_PROVIDERS
+    for model in provider.models
+    if not (provider.name == "kilo" and model == _primary_model)
+]
+
+_llm_cooldown: dict[str, float] = {}
+_llm_provider_cooldown: dict[str, float] = {}
+_llm_provider_hits: dict[str, deque[float]] = {}
+_llm_recent: list[dict] = []
+_llm_lock = threading.Lock()
+
+
+def _prune_hits(hits: deque[float], now: float) -> None:
+    while hits and hits[0] <= now - 60:
+        hits.popleft()
+
+
+def _note_provider_hit(provider: str) -> None:
     now = time.time()
     with _llm_lock:
-        cooling = {name for name, until in _llm_cooldown.items() if until > now}
-    return [name for name in chain if name not in cooling] + [
-        name for name in chain if name in cooling
-    ]
+        hits = _llm_provider_hits.setdefault(provider, deque())
+        _prune_hits(hits, now)
+        hits.append(now)
 
 
-def llm_cool(model: str) -> None:
+def llm_chain(requested: str) -> list[tuple[LlmProvider, str]]:
+    wanted = bare_model(requested or LLM_PRIMARY)
+    pairs: list[tuple[LlmProvider, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def add(provider: LlmProvider, model: str) -> None:
+        key = (provider.name, model)
+        if key not in seen:
+            seen.add(key)
+            pairs.append((provider, model))
+
+    # Keep the requested model on its own gateway first, then widen the chain.
+    for provider in LLM_PROVIDERS:
+        if wanted in provider.models:
+            add(provider, wanted)
+    for provider in LLM_PROVIDERS:
+        for model in provider.models:
+            add(provider, model)
+
+    now = time.time()
     with _llm_lock:
-        _llm_cooldown[model] = time.time() + LLM_COOLDOWN_SECONDS
+        for hits in _llm_provider_hits.values():
+            _prune_hits(hits, now)
+        cooling_models = {
+            key for key, until in _llm_cooldown.items() if until > now
+        }
+        cooling_providers = {
+            name
+            for name, until in _llm_provider_cooldown.items()
+            if until > now
+        }
+        quota_used = {
+            name: len(hits)
+            for name, hits in _llm_provider_hits.items()
+            if hits
+        }
+
+    def pressure(pair: tuple[LlmProvider, str]) -> tuple[bool, bool, bool]:
+        provider, model = pair
+        return (
+            provider.name in cooling_providers,
+            f"{provider.name}:{model}" in cooling_models,
+            quota_used.get(provider.name, 0) >= LLM_PROVIDER_RPM,
+        )
+
+    return sorted(pairs, key=pressure)
 
 
-def llm_warm(model: str) -> None:
+def llm_cool(provider: str, model: str) -> None:
     with _llm_lock:
-        _llm_cooldown.pop(model, None)
+        _llm_cooldown[f"{provider}:{model}"] = (
+            time.time() + LLM_COOLDOWN_SECONDS
+        )
+
+
+def llm_warm(provider: str, model: str) -> None:
+    with _llm_lock:
+        _llm_cooldown.pop(f"{provider}:{model}", None)
+
+
+def llm_provider_cool(provider: str, seconds: int) -> None:
+    with _llm_lock:
+        _llm_provider_cooldown[provider] = time.time() + seconds
+
+
+def llm_provider_warm(provider: str) -> None:
+    with _llm_lock:
+        _llm_provider_cooldown.pop(provider, None)
 
 
 def record_llm(
-    model: str, seconds: float, outcome: str, ttfb: float | None = None
+    provider: str,
+    model: str,
+    seconds: float,
+    outcome: str,
+    ttfb: float | None = None,
 ) -> None:
     entry = {
+        "provider": provider,
         "model": model,
         "ms": int(seconds * 1000),
         "outcome": outcome,
@@ -296,6 +448,25 @@ def llm_authorized(request: Request) -> bool:
     )
 
 
+def _provider_headers(provider: LlmProvider) -> dict[str, str]:
+    return {
+        "Authorization": f"Bearer {provider.api_key}",
+        "Content-Type": "application/json",
+    }
+
+
+def _cool_after_failure(
+    provider: LlmProvider, model: str, status: int | None
+) -> None:
+    llm_cool(provider.name, model)
+    if status == 401:
+        llm_provider_cool(
+            provider.name, LLM_PROVIDER_AUTH_COOLDOWN_SECONDS
+        )
+    elif status is None or status in {429, 500, 502, 503, 504}:
+        llm_provider_cool(provider.name, LLM_PROVIDER_COOLDOWN_SECONDS)
+
+
 async def llm_proxy_chat(request: Request):
     if not llm_authorized(request):
         return JSONResponse(
@@ -308,22 +479,31 @@ async def llm_proxy_chat(request: Request):
             {"error": {"message": "invalid json"}}, status_code=400
         )
 
-    url = LLM_UPSTREAM.rstrip("/") + "/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {LLM_KEY}",
-        "Content-Type": "application/json",
-    }
     timeout = httpx.Timeout(connect=10.0, read=180.0, write=60.0, pool=10.0)
     last_status = 503
     last_body = b'{"error":{"message":"no model available"}}'
     streaming = bool(payload.get("stream"))
     primary = bare_model(payload.get("model") or LLM_PRIMARY)
+    chain = llm_chain(payload.get("model", ""))
+    if not chain:
+        return JSONResponse(
+            {
+                "error": {
+                    "message": "no LLM provider configured; set LLM_API_KEY "
+                    "or OPENAI_API_KEY"
+                }
+            },
+            status_code=503,
+        )
 
     client = httpx.AsyncClient(timeout=timeout)
     handed_off = False
     try:
-        for model in llm_chain(payload.get("model", "")):
+        for provider, model in chain:
+            url = provider.base_url + "/chat/completions"
+            headers = _provider_headers(provider)
             body = {**payload, "model": model}
+            _note_provider_hit(provider.name)
             started = time.time()
             try:
                 if streaming:
@@ -342,9 +522,14 @@ async def llm_proxy_chat(request: Request):
                         await upstream.aclose()
                         if skip_model(model, primary, upstream.status_code):
                             record_llm(
-                                model, time.time() - started, f"http {last_status}"
+                                provider.name,
+                                model,
+                                time.time() - started,
+                                f"http {last_status}",
                             )
-                            llm_cool(model)
+                            _cool_after_failure(
+                                provider, model, upstream.status_code
+                            )
                             continue
                         return Response(
                             last_body,
@@ -368,13 +553,17 @@ async def llm_proxy_chat(request: Request):
                         last_status = 504
                         last_body = b'{"error":{"message":"no first token"}}'
                         record_llm(
-                            model, time.time() - started, "no first token"
+                            provider.name,
+                            model,
+                            time.time() - started,
+                            "no first token",
                         )
-                        llm_cool(model)
+                        _cool_after_failure(provider, model, None)
                         continue
 
                     ttfb = time.time() - started
-                    llm_warm(model)
+                    llm_warm(provider.name, model)
+                    llm_provider_warm(provider.name)
                     # The response body is streamed after this handler returns,
                     # so the client and upstream must outlive it.
                     handed_off = True
@@ -384,6 +573,7 @@ async def llm_proxy_chat(request: Request):
                         rest=chunks,
                         source=upstream,
                         owner=client,
+                        provider_name=provider.name,
                         chosen=model,
                         began=started,
                         first_token_at=ttfb,
@@ -404,6 +594,7 @@ async def llm_proxy_chat(request: Request):
                             await source.aclose()
                             await owner.aclose()
                             record_llm(
+                                provider_name,
                                 chosen,
                                 time.time() - began,
                                 outcome,
@@ -416,6 +607,7 @@ async def llm_proxy_chat(request: Request):
                         headers={
                             **STREAMING_HEADERS,
                             "x-exelyn-model": model,
+                            "x-exelyn-provider": provider.name,
                         },
                     )
 
@@ -428,22 +620,33 @@ async def llm_proxy_chat(request: Request):
                     last_body = upstream.content
                     if skip_model(model, primary, upstream.status_code):
                         record_llm(
-                            model, time.time() - started, f"http {last_status}"
+                            provider.name,
+                            model,
+                            time.time() - started,
+                            f"http {last_status}",
                         )
-                        llm_cool(model)
+                        _cool_after_failure(
+                            provider, model, upstream.status_code
+                        )
                         continue
                     return Response(
                         last_body,
                         status_code=last_status,
                         media_type="application/json",
                     )
-                llm_warm(model)
-                record_llm(model, time.time() - started, "ok")
+                llm_warm(provider.name, model)
+                llm_provider_warm(provider.name)
+                record_llm(
+                    provider.name, model, time.time() - started, "ok"
+                )
                 return Response(
                     upstream.content,
                     status_code=200,
                     media_type="application/json",
-                    headers={"x-exelyn-model": model},
+                    headers={
+                        "x-exelyn-model": model,
+                        "x-exelyn-provider": provider.name,
+                    },
                 )
             except (
                 asyncio.TimeoutError,
@@ -454,8 +657,13 @@ async def llm_proxy_chat(request: Request):
                 last_body = json.dumps(
                     {"error": {"message": str(error)[:200]}}
                 ).encode()
-                record_llm(model, time.time() - started, type(error).__name__)
-                llm_cool(model)
+                record_llm(
+                    provider.name,
+                    model,
+                    time.time() - started,
+                    type(error).__name__,
+                )
+                _cool_after_failure(provider, model, None)
     finally:
         if not handed_off:
             await client.aclose()
@@ -468,20 +676,41 @@ async def llm_proxy_chat(request: Request):
 def llm_proxy_health():
     now = time.time()
     with _llm_lock:
-        cooling = {
+        for hits in _llm_provider_hits.values():
+            _prune_hits(hits, now)
+        model_cooling = {
             name: round(until - now, 1)
             for name, until in _llm_cooldown.items()
             if until > now
         }
+        provider_cooling = {
+            name: round(until - now, 1)
+            for name, until in _llm_provider_cooldown.items()
+            if until > now
+        }
+        quota = {
+            name: len(hits) for name, hits in _llm_provider_hits.items()
+        }
+        recent = list(reversed(_llm_recent))[:10]
     return JSONResponse(
         {
-            "primary": bare_model(LLM_PRIMARY),
+            "primary": _primary_model,
+            "providers": [
+                {
+                    "name": provider.name,
+                    "models": list(provider.models),
+                    "quota_used": quota.get(provider.name, 0),
+                    "quota_limit": LLM_PROVIDER_RPM,
+                    "cooling_seconds": provider_cooling.get(provider.name),
+                }
+                for provider in LLM_PROVIDERS
+            ],
             "fallbacks": LLM_FALLBACKS,
-            "cooling": cooling,
-            "recent": list(reversed(_llm_recent))[:10],
+            "cooling": model_cooling,
+            "provider_cooling": provider_cooling,
+            "recent": recent,
         }
     )
-
 
 demo.launch(server_name="0.0.0.0", server_port=7860, ssr_mode=False, prevent_thread_lock=True)
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import secrets
 import threading
@@ -27,6 +28,18 @@ from config import (
 )
 
 
+def _new_secret_key() -> str:
+    """Fernet-compatible key: 32 url-safe base64-encoded bytes."""
+    return base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
+
+
+def _is_valid_secret_key(value: str) -> bool:
+    try:
+        return len(base64.urlsafe_b64decode(value.encode())) == 32
+    except Exception:
+        return False
+
+
 class SandboxError(RuntimeError):
     """Raised when E2B cannot provide a ready agent server."""
 
@@ -37,7 +50,7 @@ class SandboxManager:
         self._sandbox: Optional[Sandbox] = None
         self._sandbox_id: Optional[str] = None
         self._agent_key = secrets.token_urlsafe(32)
-        self._secret_key = secrets.token_urlsafe(32)
+        self._secret_key = _new_secret_key()
         self._ready = False
         self._error: Optional[str] = None
         self._created_at: Optional[float] = None
@@ -53,7 +66,9 @@ class SandboxManager:
             return
         self._sandbox_id = state.get("sandbox_id") or None
         self._agent_key = state.get("agent_key") or self._agent_key
-        self._secret_key = state.get("secret_key") or self._secret_key
+        stored_secret = state.get("secret_key")
+        if stored_secret and _is_valid_secret_key(stored_secret):
+            self._secret_key = stored_secret
 
     def _save_state(self) -> None:
         if not self._sandbox_id:

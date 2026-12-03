@@ -51,11 +51,19 @@ def required(name):
     return value
 
 
+SECRETS = ("E2B_API_KEY", "CONTROL_API_KEY", "AGENT_KEY")
+
+
 def upload(token, account):
-    bindings = [
-        {"type": "secret_text", "name": "E2B_API_KEY", "text": required("E2B_API_KEY")},
-        {"type": "secret_text", "name": "CONTROL_API_KEY", "text": required("CONTROL_API_KEY")},
-        {"type": "secret_text", "name": "AGENT_KEY", "text": required("AGENT_KEY")},
+    bindings = []
+    missing = []
+    for name in SECRETS:
+        value = os.environ.get(name, "").strip()
+        if value:
+            bindings.append({"type": "secret_text", "name": name, "text": value})
+        else:
+            missing.append(name)
+    bindings += [
         {"type": "plain_text", "name": "E2B_TEMPLATE", "text": os.environ.get("E2B_TEMPLATE", "exelyn-agent")},
         {"type": "plain_text", "name": "E2B_AGENT_PORT", "text": os.environ.get("E2B_AGENT_PORT", "8000")},
         {"type": "plain_text", "name": "E2B_PREVIEW_PORT", "text": os.environ.get("E2B_PREVIEW_PORT", "3000")},
@@ -91,6 +99,11 @@ def upload(token, account):
         "compatibility_date": "2026-01-01",
         "bindings": bindings,
     }
+    if missing:
+        # The API never returns secret values, so a redeploy from a machine
+        # without them keeps the deployed ones instead of blanking the Worker.
+        metadata["keep_bindings"] = ["secret_text"]
+        print(f"keeping deployed secrets: {', '.join(missing)}")
 
     boundary = "----exelynboundary1234"
     worker = open(os.path.join(HERE, "worker.js"), "rb").read()

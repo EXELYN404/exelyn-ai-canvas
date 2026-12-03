@@ -46,7 +46,10 @@ python3 deploy.py
 ```
 
 `deploy.py` uploads the script with secret bindings, enables the
-`*.workers.dev` route, and prints the public URL.
+`*.workers.dev` route, and prints the public URL. Leave `E2B_API_KEY`,
+`CONTROL_API_KEY`, or `AGENT_KEY` empty when the machine does not have them:
+the upload then sets `keep_bindings: ["secret_text"]` so the values already on
+the deployed Worker survive.
 
 ## Vercel
 

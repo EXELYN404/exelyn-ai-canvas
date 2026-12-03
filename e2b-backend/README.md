@@ -79,8 +79,20 @@ Deploy this directory to a host that supports long-lived HTTP and WebSocket
 connections (Render, Fly.io, Railway, a VPS). Vercel serverless functions are
 not suitable because the Canvas conversation socket is a WebSocket.
 
-Set `E2B_API_KEY` and `E2B_CONTROL_API_KEY` on that host, then set the Vercel
-frontend's `VITE_BACKEND_BASE_URL` to the control plane's public HTTPS URL.
+### Render blueprint
+
+`render.yaml` at the repository root creates a free Docker web service:
+
+1. Create a Render Blueprint from this repository.
+2. Set `E2B_API_KEY` to the `e2b_...` key.
+3. Set `E2B_CONTROL_API_KEY` to a new random secret.
+4. After the service is live, set the Vercel frontend variables:
+   `VITE_BACKEND_BASE_URL=https://<service>.onrender.com` and
+   `VITE_SESSION_API_KEY=<same E2B_CONTROL_API_KEY>`, then redeploy Vercel.
+
+Render free services sleep after inactivity, so the first request after a sleep
+can take a few seconds to wake the control plane. The E2B sandbox TTL still
+closes the paid sandbox independently.
 
 ## Legacy Hugging Face backend
 

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: exelyn-e2b-control
+    runtime: docker
+    plan: free
+    dockerContext: ./e2b-backend
+    dockerfilePath: ./e2b-backend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: E2B_API_KEY
+        sync: false
+      - key: E2B_CONTROL_API_KEY
+        sync: false
+      - key: EXELYN_ALLOWED_ORIGINS
+        value: https://exelyn-ai-cloud.vercel.app
+      - key: E2B_TEMPLATE
+        value: code-interpreter-v1
+      - key: E2B_SESSION_TTL_SECONDS
+        value: "900"
+      - key: E2B_IDLE_CHECK_SECONDS
+        value: "30"

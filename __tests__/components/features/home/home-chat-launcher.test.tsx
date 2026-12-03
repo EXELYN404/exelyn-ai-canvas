@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import { HomeChatLauncher } from "#/components/features/home/home-chat-launcher";
+import { useHomeLauncherModeStore } from "#/stores/home-launcher-mode-store";
 import type { WorkspaceMode } from "#/api/conversation-metadata-store";
 import AgentServerConversationService from "#/api/conversation-service/agent-server-conversation-service.api";
 import AutomationService from "#/api/automation-service/automation-service.api";
@@ -416,6 +417,7 @@ const cloudBackend = {
 describe("HomeChatLauncher", () => {
   beforeEach(() => {
     useConversationLaunchStore.setState({ launches: {} });
+    useHomeLauncherModeStore.setState({ mode: "agent" });
     vi.restoreAllMocks();
     vi.clearAllMocks();
     mockImages = [];

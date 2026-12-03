@@ -33,15 +33,17 @@ export function SettingsDesktopSidebar({
         "lg:sticky lg:top-8 lg:self-start lg:pl-8",
       )}
     >
-      <Typography.Text className="px-2 text-sm font-normal text-contrast">
-        {t(I18nKey.SETTINGS$TITLE)}
-      </Typography.Text>
-      <SettingsNavigationLinks navigationItems={navigationItems} />
-      <div className="flex flex-col gap-2 px-2 pt-3">
-        <AgentCanvasUpdateCard />
-      </div>
-      <div className="px-2 pt-3">
-        <BackendSyncedSettingsBadge />
+      <div className="exelyn-settings-glass flex flex-col gap-2 rounded-2xl p-2.5">
+        <Typography.Text className="px-2 pt-1 text-sm font-normal text-contrast">
+          {t(I18nKey.SETTINGS$TITLE)}
+        </Typography.Text>
+        <SettingsNavigationLinks navigationItems={navigationItems} />
+        <div className="flex flex-col gap-2 px-1 pt-2">
+          <AgentCanvasUpdateCard />
+        </div>
+        <div className="px-1 pt-2">
+          <BackendSyncedSettingsBadge />
+        </div>
       </div>
     </aside>
   );

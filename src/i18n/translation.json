@@ -47933,6 +47933,24 @@
     "ca": "Entorn d'execució",
     "id": "Lingkungan eksekusi"
   },
+  "SANDBOX_MODE$SETTINGS_HINT": {
+    "en": "Choose where previews and generated apps run. This applies to new conversations.",
+    "ja": "プレビューと生成されたアプリを実行する場所を選択します。新しい会話に適用されます。",
+    "zh-CN": "选择预览和生成的应用运行的位置。适用于新对话。",
+    "zh-TW": "選擇預覽和產生的應用程式執行位置。適用於新對話。",
+    "ko-KR": "미리보기와 생성된 앱이 실행될 위치를 선택하세요. 새 대화에 적용됩니다.",
+    "no": "Velg hvor forhåndsvisninger og genererte apper kjører. Dette gjelder nye samtaler.",
+    "it": "Scegli dove vengono eseguiti le anteprime e le app generate. Si applica alle nuove conversazioni.",
+    "pt": "Escolha onde as pré-visualizações e os apps gerados são executados. Aplica-se a novas conversas.",
+    "es": "Elige dónde se ejecutan las vistas previas y las aplicaciones generadas. Se aplica a las conversaciones nuevas.",
+    "ar": "اختر مكان تشغيل المعاينات والتطبيقات المُنشأة. ينطبق على المحادثات الجديدة.",
+    "fr": "Choisissez où s'exécutent les aperçus et les applications générées. Cela s'applique aux nouvelles conversations.",
+    "tr": "Önizlemelerin ve oluşturulan uygulamaların nerede çalışacağını seçin. Yeni konuşmalar için geçerlidir.",
+    "de": "Wählen Sie, wo Vorschauen und generierte Apps ausgeführt werden. Gilt für neue Unterhaltungen.",
+    "uk": "Виберіть, де виконуватимуться попередній перегляд і згенеровані застосунки. Застосовується до нових розмов.",
+    "ca": "Trieu on s'executen les previsualitzacions i les aplicacions generades. S'aplica a les converses noves.",
+    "id": "Pilih tempat pratinjau dan aplikasi yang dihasilkan berjalan. Berlaku untuk percakapan baru."
+  },
   "SANDBOX_MODE$ARIA": {
     "en": "Choose execution environment",
     "ja": "実行環境を選択",

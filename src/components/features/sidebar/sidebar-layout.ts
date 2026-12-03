@@ -4,29 +4,30 @@ import { cn } from "#/utils/utils";
 export const navInteractiveTransitionClassName =
   "transition-none motion-reduce:transition-none";
 
-/** Expanded sidebar icon column beside labels (matches 36px nav rows). */
+/** Expanded sidebar icon tile beside labels (matches 40px nav rows). */
 export const SIDEBAR_ICON_SLOT_CLASS =
-  "flex h-9 w-4.5 shrink-0 items-center justify-center";
+  "flex size-7 shrink-0 items-center justify-center rounded-lg border border-transparent bg-surface/40 transition-colors group-hover:border-border/60 group-hover:bg-surface-raised/70";
 
-/** Collapsed rail: 36px-tall hit target; width follows the row (full rail). */
+/** Collapsed rail: 40px-tall hit target; width follows the row (full rail). */
 export const SIDEBAR_COLLAPSED_ICON_SLOT_CLASS =
-  "relative h-9 min-h-9 max-h-9 w-full shrink-0";
+  "relative h-10 min-h-10 max-h-10 w-full shrink-0";
 
 export function sidebarHeaderRowClassName(collapsed: boolean): string {
   return cn(
-    "flex h-10 min-h-10 shrink-0 items-center w-full",
+    "flex h-12 min-h-12 shrink-0 items-center w-full",
     collapsed ? "px-0" : "gap-2 pl-2.5 pr-2.5",
   );
 }
 
 export const SIDEBAR_ROW_INTERACTIVE_CLASS = {
-  active: "bg-surface-raised text-contrast font-normal",
-  idle: "text-muted hover:text-contrast hover:bg-surface-raised",
+  active:
+    "relative bg-accent/12 text-contrast font-normal ring-1 ring-inset ring-accent/25 before:absolute before:left-1 before:top-1/2 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-accent",
+  idle: "text-muted hover:text-contrast hover:bg-surface-raised/70",
 } as const;
 
 export function sidebarNavListClassName(collapsed: boolean): string {
   return cn(
-    "flex flex-col gap-0.5 w-full shrink-0 items-stretch",
+    "flex flex-col gap-1 w-full shrink-0 items-stretch",
     !collapsed && "pr-2.5",
   );
 }
@@ -37,19 +38,19 @@ export function sidebarNavRowClassName(options?: {
 }): string {
   const { indent = false, collapsed = false } = options ?? {};
   return cn(
-    "flex h-9 min-h-9 min-w-0 items-center rounded-md",
+    "flex h-10 min-h-10 min-w-0 items-center rounded-xl",
     navInteractiveTransitionClassName,
     "text-sm leading-5 w-full",
     collapsed
       ? "group gap-0 px-0 overflow-visible bg-transparent hover:bg-transparent"
-      : "gap-2 px-2.5 overflow-hidden",
+      : "group gap-2.5 px-2 overflow-hidden",
     indent && !collapsed && "pl-7",
   );
 }
 
 export function sidebarCollapsedIconBgClassName(active: boolean): string {
   return cn(
-    "pointer-events-none absolute inset-0 z-0 rounded-md",
+    "pointer-events-none absolute inset-0 z-0 rounded-xl",
     navInteractiveTransitionClassName,
     active
       ? "bg-surface-raised"
@@ -77,7 +78,7 @@ export function sidebarNavLabelClassName(collapsed: boolean): string {
 }
 
 export const SIDEBAR_ICON_BUTTON_CLASS = cn(
-  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
   navInteractiveTransitionClassName,
   "cursor-pointer",
 );

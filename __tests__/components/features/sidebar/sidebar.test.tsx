@@ -17,6 +17,7 @@ import { SidebarMobileNavProvider } from "#/components/features/sidebar/sidebar-
 import { SidebarMobileMenuBar } from "#/components/features/sidebar/sidebar-mobile-menu-bar";
 import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { useSidebarStore } from "#/stores/sidebar-store";
+import { useHomeLauncherModeStore } from "#/stores/home-launcher-mode-store";
 import {
   NavigationProvider,
   type NavigationContextValue,
@@ -120,19 +121,6 @@ vi.mock(
 
 vi.mock("#/components/shared/modals/settings/settings-modal", () => ({
   SettingsModal: () => null,
-}));
-
-vi.mock("#/components/features/settings/agent-canvas-version-tile", () => ({
-  AgentCanvasVersionTile: ({
-    hideWhenUpToDate,
-  }: {
-    hideWhenUpToDate?: boolean;
-  } = {}) =>
-    hideWhenUpToDate ? (
-      <button type="button" data-testid="agent-canvas-version-tile">
-        Agent Canvas version
-      </button>
-    ) : null,
 }));
 
 vi.mock("#/components/features/backends/backend-selector", () => ({
@@ -287,6 +275,7 @@ describe("Sidebar", () => {
     // Zustand store is a module singleton; reset it so collapsed state from
     // a prior test doesn't bleed into this one.
     useSidebarStore.setState({ collapsed: false });
+    useHomeLauncherModeStore.setState({ mode: "agent" });
     sidebarConversationListMockState.renderNestedEscapeMenu = false;
     factoriesSupport.isSupported = false;
   });
@@ -549,25 +538,6 @@ describe("Sidebar", () => {
     expect(sidebar.dataset.collapsed).toBe("false");
   });
 
-  it("shows the version tile above the backend selector when expanded", () => {
-    renderSidebar("/conversations");
-
-    const versionTile = screen.getByTestId("agent-canvas-version-tile");
-    const backendSelector = screen.getByTestId("backend-selector");
-    expect(versionTile.compareDocumentPosition(backendSelector)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-  });
-
-  it("hides the version tile when the sidebar is collapsed", () => {
-    useSidebarStore.setState({ collapsed: true });
-    renderSidebar("/conversations");
-
-    expect(
-      screen.queryByTestId("agent-canvas-version-tile"),
-    ).not.toBeInTheDocument();
-  });
-
   it("shows collapsed server/settings action icons when sidebar is collapsed", () => {
     useSidebarStore.setState({ collapsed: true });
     renderSidebar("/conversations");
@@ -735,23 +705,9 @@ describe("Sidebar", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByTestId("sidebar-automations-link")).toHaveAttribute(
+    expect(screen.getByTestId("sidebar-chat-link")).toHaveAttribute(
       "aria-current",
       "false",
-    );
-  });
-
-  it("selects Automate on the same pages when no factory is in play", () => {
-    factoriesSupport.isSupported = true;
-
-    renderSidebar("/automations/setup");
-
-    expect(screen.getByTestId("sidebar-automations-link")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByTestId("sidebar-factories-link")).not.toHaveAttribute(
-      "aria-current",
     );
   });
 
@@ -760,7 +716,7 @@ describe("Sidebar", () => {
 
     for (const testId of [
       "sidebar-conversations-link",
-      "sidebar-automations-link",
+      "sidebar-chat-link",
       "sidebar-skills-link",
     ]) {
       const link = screen.getByTestId(testId);
@@ -779,8 +735,22 @@ describe("Sidebar", () => {
     expect(screen.getByTestId("sidebar-skills-link")).toHaveTextContent(
       "Customize",
     );
-    expect(screen.getByTestId("sidebar-automations-link")).toHaveTextContent(
-      "Automate",
+    expect(screen.getByTestId("sidebar-chat-link")).toHaveTextContent("Chat");
+  });
+
+  it("opens the Chat launcher mode from the sidebar", () => {
+    renderSidebar("/conversations");
+
+    fireEvent.click(screen.getByTestId("sidebar-chat-link"));
+
+    expect(useHomeLauncherModeStore.getState().mode).toBe("chat");
+    expect(screen.getByTestId("sidebar-chat-link")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByTestId("sidebar-conversations-link")).toHaveAttribute(
+      "aria-current",
+      "false",
     );
   });
 

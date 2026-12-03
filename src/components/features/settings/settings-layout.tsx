@@ -20,11 +20,11 @@ export function SettingsLayout({
   navigationItems,
 }: SettingsLayoutProps) {
   return (
-    <div className="flex h-full flex-col lg:pt-8">
+    <div className="exelyn-settings-aurora flex h-full flex-col lg:pt-8">
       <div className="flex min-h-0 flex-1 gap-10 lg:items-start">
         <SettingsDesktopSidebar navigationItems={navigationItems} />
         <main className={settingsLayoutMainScrollClassName}>
-          <div className="mx-auto flex w-full min-w-0 max-w-200 flex-col gap-6">
+          <div className="exelyn-settings-glass mx-auto flex w-full min-w-0 max-w-200 flex-col gap-6 rounded-3xl p-5 sm:p-6">
             <SettingsCompactNavigation navigationItems={navigationItems} />
             {children}
           </div>

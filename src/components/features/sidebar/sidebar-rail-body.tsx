@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Factory,
+  MessageCircle,
   Plus,
   Server,
   Settings,
@@ -11,11 +12,7 @@ import {
 } from "lucide-react";
 import { OpenHandsLogoButton } from "#/components/shared/buttons/openhands-logo-button";
 import { NavigationLink } from "#/components/shared/navigation-link";
-import {
-  automationListPath,
-  getInterfaceCopy,
-  hasAutomationInterface,
-} from "#/manifests/automation-interface";
+import { hasAutomationInterface } from "#/manifests/automation-interface";
 import {
   CUSTOMIZE_PATH,
   usePinnedHomeRoute,
@@ -28,9 +25,7 @@ import { StyledTooltip } from "#/components/shared/buttons/styled-tooltip";
 import { BackendSelector } from "#/components/features/backends/backend-selector";
 import { BackendStatusDot } from "#/components/features/backends/backend-status-dot";
 import { CommandMenuTrigger } from "#/components/features/command-menu/command-menu-trigger";
-import { AgentCanvasVersionTile } from "#/components/features/settings/agent-canvas-version-tile";
 import { SidebarConversationList } from "./sidebar-conversation-list";
-import AutomationsIcon from "#/icons/automations.svg?react";
 import {
   SIDEBAR_COLLAPSE_TOGGLE_OVERLAY_CLASS,
   SIDEBAR_COLLAPSED_LOGO_WRAPPER_CLASS,
@@ -51,6 +46,7 @@ import { useProjectView } from "#/hooks/query/use-conversation-project";
 import { NEW_PROJECT_PATH, PROJECTS_PATH } from "#/utils/project-paths";
 import { useNavigation } from "#/context/navigation-context";
 import { ExelynAccountTile } from "#/extensions/exelyn/ExelynAccountTile";
+import { useHomeLauncherModeStore } from "#/stores/home-launcher-mode-store";
 
 const ICON_SIZE = 18;
 const SIDEBAR_LOGO_SIZE = 26;
@@ -97,6 +93,8 @@ export function SidebarRailBody({
   onOpenManageBackends,
 }: SidebarRailBodyProps) {
   const { t } = useTranslation("openhands");
+  const setLauncherMode = useHomeLauncherModeStore((state) => state.setMode);
+  const launcherMode = useHomeLauncherModeStore((state) => state.mode);
   const projectsEnabled = useProjectsEnabled();
   const inProject = useProjectView() !== undefined;
   const { navigate } = useNavigation();
@@ -121,7 +119,7 @@ export function SidebarRailBody({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative z-10 flex min-h-0 flex-1 flex-col">
       <div className={sidebarHeaderRowClassName(collapsed)}>
         <div
           className={cn(
@@ -202,6 +200,13 @@ export function SidebarRailBody({
         ) : null}
       </div>
 
+      {!collapsed ? (
+        <div
+          aria-hidden
+          className="mx-2.5 mb-1 h-px bg-linear-to-r from-accent/40 via-border/50 to-transparent"
+        />
+      ) : null}
+
       <nav className={sidebarNavListClassName(collapsed)}>
         {inProject ? (
           // A project has the sidebar to itself: the app's navigation gives
@@ -223,7 +228,20 @@ export function SidebarRailBody({
               label={t(I18nKey.SIDEBAR$NEW_CHAT)}
               testId="sidebar-conversations-link"
               collapsed={collapsed}
+              forceInactive={launcherMode === "chat"}
+              onActivate={() => setLauncherMode("agent")}
               icon={<Plus width={ICON_SIZE} height={ICON_SIZE} />}
+            />
+            <SidebarNavLink
+              to="/conversations"
+              end
+              label={t(I18nKey.HOME$MODE_CHAT)}
+              testId="sidebar-chat-link"
+              collapsed={collapsed}
+              forceActive={launcherMode === "chat"}
+              forceInactive={launcherMode !== "chat"}
+              onActivate={() => setLauncherMode("chat")}
+              icon={<MessageCircle width={ICON_SIZE} height={ICON_SIZE} />}
             />
             <SidebarNavLink
               to={CUSTOMIZE_PATH}
@@ -263,22 +281,6 @@ export function SidebarRailBody({
                 </svg>
               }
             />
-            {/* The interface manifest owns this entry's label, so an absent
-              manifest leaves the rail without it rather than with host copy. */}
-            {hasAutomationInterface() && (
-              <SidebarNavLink
-                to={automationListPath()}
-                label={getInterfaceCopy().sidebarLabel}
-                testId="sidebar-automations-link"
-                collapsed={collapsed}
-                forceInactive={inFactoryFlow}
-                icon={<AutomationsIcon width={ICON_SIZE} height={ICON_SIZE} />}
-                pinAction={buildPinAction(
-                  automationListPath(),
-                  "sidebar-pin-home-toggle-automations",
-                )}
-              />
-            )}
             {projectsEnabled && (
               <SidebarNavLink
                 to={PROJECTS_PATH}
@@ -418,14 +420,8 @@ export function SidebarRailBody({
 
       {!collapsed ? (
         <>
-          <div
-            className={cn(
-              "flex flex-col items-stretch max-w-none box-border shrink-0 gap-2",
-              "-ml-2.5 w-[calc(100%+0.625rem)] border-t border-border pt-2 px-2.5",
-            )}
-          >
+          <div className="mr-2.5 mt-1 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-border/60 bg-surface/40 p-2 backdrop-blur-xl">
             <ExelynAccountTile />
-            <AgentCanvasVersionTile hideWhenUpToDate />
             <BackendSelector
               sidebarCollapsed={collapsed}
               openUpward

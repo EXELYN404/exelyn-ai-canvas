@@ -3,7 +3,6 @@ import { DragOver } from "../drag-over";
 import { UploadedFiles } from "../uploaded-files";
 import { ChatInputRow } from "./chat-input-row";
 import { ChatInputActions } from "./chat-input-actions";
-import { SandboxModeSwitcher } from "./sandbox-mode-switcher";
 import { SlashCommandMenu } from "./slash-command-menu";
 import { ConversationMentionMenu } from "./conversation-mention-menu";
 import { useConversationStore } from "#/stores/conversation-store";
@@ -96,10 +95,6 @@ export function ChatInputContainer({
       {isDragOver && <DragOver />}
 
       <UploadedFiles />
-
-      <div className="mb-2 flex w-full min-w-0 items-center gap-2">
-        <SandboxModeSwitcher />
-      </div>
 
       {/* Wrapper so the slash menu anchors just above the input row,
           not above the entire (possibly resized) container */}

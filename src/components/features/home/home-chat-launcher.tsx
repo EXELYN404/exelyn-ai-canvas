@@ -56,10 +56,8 @@ import { writeHomeRecommendedAutomationsDismissed } from "./home-recommended-aut
 import { PinnedAutomationsDashboard } from "./featured-automations/pinned-automations-dashboard";
 import { RunningAutomationsList } from "./featured-automations/running-automations-list";
 import { HomeHeaderTitle } from "./home-header/home-header-title";
-import {
-  HomeLauncherModeToggle,
-  type HomeLauncherMode,
-} from "./home-launcher-mode-toggle";
+import { HomeLauncherModeToggle } from "./home-launcher-mode-toggle";
+import { useHomeLauncherModeStore } from "#/stores/home-launcher-mode-store";
 import { OpenLauncherButton } from "./open-launcher-button";
 import { OpenWorkspaceDialog } from "./open-workspace-dialog";
 import { OpenRepositoryDialog } from "./open-repository-dialog";
@@ -121,7 +119,8 @@ export function HomeChatLauncher() {
     useHomeRecommendedAutomationsDismissed();
   const [selectedPlugins, setSelectedPlugins] = useState<PluginSpec[]>([]);
   const [isPluginPickerOpen, setIsPluginPickerOpen] = useState(false);
-  const [launcherMode, setLauncherMode] = useState<HomeLauncherMode>("agent");
+  const launcherMode = useHomeLauncherModeStore((state) => state.mode);
+  const setLauncherMode = useHomeLauncherModeStore((state) => state.setMode);
   const displayedLauncherMode = launcherMode;
   const isChatMode = launcherMode === "chat";
   const handleLauncherModeChange = setLauncherMode;

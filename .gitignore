@@ -53,6 +53,10 @@ build-fresh/
 .env.local
 .env*.local
 
+# EXELYN: E2B sandbox state contains a session key and sandbox id
+.e2b-sandbox.json
+e2b-backend/.venv/
+
 # Remotion marketing video
 video/node_modules/
 video/out/

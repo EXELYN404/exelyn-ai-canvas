@@ -1,0 +1,6 @@
+e2b==2.64.0
+fastapi==0.162.7
+uvicorn==0.54.0
+httpx==0.28.1
+websockets==17.3
+python-dotenv==1.2.3

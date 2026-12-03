@@ -38,10 +38,11 @@ function toPublicHttpsUrl(value: string): string {
 }
 
 /**
- * Ask the active agent-server to expose a loopback dev-server port through a
- * public HTTPS tunnel. The Canvas backend implements this at
- * `POST /preview/expose`; a plain agent-server without that route returns 404
- * and callers should fall back to a URL the agent exposed itself.
+ * Ask the active agent-server to expose a loopback dev-server port as a
+ * public HTTPS URL. The Canvas backend implements this at
+ * `POST /preview/expose`; the E2B backend returns `sandbox.get_host(port)`.
+ * A plain agent-server without that route returns 404 and callers should
+ * fall back to a URL the agent exposed itself.
  */
 export async function exposePreview(port: number): Promise<string> {
   const response = await fetch(`${backendOrigin()}/preview/expose`, {

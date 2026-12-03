@@ -33,10 +33,8 @@ describe("canvas_ui client tool", () => {
   it("tells the agent how to open a live localhost preview", () => {
     expect(CANVAS_UI_CLIENT_TOOL.description).toContain("open_preview");
     expect(CANVAS_UI_CLIENT_TOOL.description).toContain("port=3000");
-    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("cloudflared");
-    expect(CANVAS_UI_CLIENT_TOOL.description).toContain(
-      "https://[a-z0-9-]*\\.trycloudflare\\.com",
-    );
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("0.0.0.0");
+    expect(CANVAS_UI_CLIENT_TOOL.description).toContain("get_host");
     expect(CANVAS_UI_CLIENT_TOOL.parameters).toMatchObject({
       properties: {
         command: { enum: expect.arrayContaining(["open_preview"]) },

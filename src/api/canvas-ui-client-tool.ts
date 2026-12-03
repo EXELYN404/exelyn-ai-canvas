@@ -48,17 +48,11 @@ When to call (pick the most specific option that matches your last action):
 * You started a dev server on a port (for example "npm run dev" on 3000)
   and want the user to see it live →
     command="open_preview", port=3000
-    (Start the server with the preview base path when the framework supports
-    it — Vite: --base=/preview/3000/; Next.js: basePath: "/preview/3000".
-    Canvas asks the backend to expose the loopback port as a public HTTPS
-    URL and renders it in the Browser tab. If the backend cannot create a
-    tunnel, expose it yourself with a free Cloudflare quick tunnel:
-      curl -L -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
-      chmod +x /tmp/cloudflared
-      nohup /tmp/cloudflared tunnel --url http://127.0.0.1:3000 --no-autoupdate > /tmp/cloudflared.log 2>&1 &
-      sleep 5
-      grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' /tmp/cloudflared.log | head -1
-    then call command="open_preview", url="<the https URL>".)
+    (Start the dev server with --host 0.0.0.0 --port 3000 so the sandbox
+    proxy can reach it. Canvas asks the backend to expose the loopback port
+    with sandbox.get_host(port) and renders the resulting HTTPS URL in the
+    Browser tab. If the backend cannot expose it, use another public tunnel
+    and pass the resulting URL to open_preview.)
 
 * You browsed to a URL the user should see →
     First call browser_get_state(include_screenshot=true) after your final

@@ -138,6 +138,14 @@ The canvas at https://exelyn-ai-cloud.vercel.app talks to the agent server in
 the HF Space `EXELYN404/exelyn-llm` (https://exelyn404-exelyn-llm.hf.space),
 which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
 
+- **Temporary E2B backend:** `e2b-backend/` is a FastAPI control plane that
+  creates one E2B sandbox, runs `openhands-agent-server==1.63.1` inside it, and
+  proxies `/api/*`, `/server_info`, and `/sockets/*` to the sandbox. Set
+  `VITE_BACKEND_BASE_URL` to that control plane and `E2B_API_KEY` on the
+  control plane only. E2B Cloud keys must start with `e2b_`; a UUID-only key
+  is rejected with a 401 before the sandbox is created. The HF Space below is
+  kept as the rollback path.
+
 - `app.py` proxies `/api/*` forward and hosts `/sockets/*` by mounting a
   Starlette sub-app. The websocket endpoint **must** be annotated
   `websocket: WebSocket`; without the annotation FastAPI never injects the

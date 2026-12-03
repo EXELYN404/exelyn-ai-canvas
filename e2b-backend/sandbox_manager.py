@@ -1,0 +1,267 @@
+"""Create and keep one E2B sandbox running the OpenHands agent server."""
+
+from __future__ import annotations
+
+import json
+import secrets
+import threading
+import time
+from typing import Any, Optional
+
+import httpx
+from e2b import Sandbox
+
+from config import (
+    ALLOWED_ORIGINS,
+    E2B_AGENT_PORT,
+    E2B_API_KEY,
+    E2B_BOOT_TIMEOUT,
+    E2B_PREVIEW_PORT,
+    E2B_SANDBOX_TIMEOUT,
+    E2B_STATE_PATH,
+    E2B_TEMPLATE,
+    OPENHANDS_AGENT_SERVER_VERSION,
+    UV_VERSION,
+)
+
+
+class SandboxError(RuntimeError):
+    """Raised when E2B cannot provide a ready agent server."""
+
+
+class SandboxManager:
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._sandbox: Optional[Sandbox] = None
+        self._sandbox_id: Optional[str] = None
+        self._agent_key = secrets.token_urlsafe(32)
+        self._secret_key = secrets.token_urlsafe(32)
+        self._ready = False
+        self._error: Optional[str] = None
+        self._load_state()
+
+    # ─── state ───────────────────────────────────────────────────────────────
+
+    def _load_state(self) -> None:
+        try:
+            state = json.loads(E2B_STATE_PATH.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        self._sandbox_id = state.get("sandbox_id") or None
+        self._agent_key = state.get("agent_key") or self._agent_key
+        self._secret_key = state.get("secret_key") or self._secret_key
+
+    def _save_state(self) -> None:
+        if not self._sandbox_id:
+            return
+        E2B_STATE_PATH.write_text(
+            json.dumps(
+                {
+                    "sandbox_id": self._sandbox_id,
+                    "agent_key": self._agent_key,
+                    "secret_key": self._secret_key,
+                }
+            ),
+            encoding="utf-8",
+        )
+        try:
+            E2B_STATE_PATH.chmod(0o600)
+        except OSError:
+            pass
+
+    def _clear_state(self) -> None:
+        try:
+            E2B_STATE_PATH.unlink()
+        except OSError:
+            pass
+
+    # ─── sandbox lifecycle ───────────────────────────────────────────────────
+
+    @property
+    def agent_key(self) -> str:
+        return self._agent_key
+
+    def _envs(self) -> dict[str, str]:
+        envs = {
+            "OH_SESSION_API_KEYS_0": self._agent_key,
+            "OH_SECRET_KEY": self._secret_key,
+            "OH_PERSISTENCE_DIR": "/home/user/.openhands",
+            "OH_CONVERSATION_RUNTIME": "local",
+        }
+        for index, origin in enumerate(ALLOWED_ORIGINS):
+            envs[f"OH_ALLOW_CORS_ORIGINS_{index}"] = origin
+        return envs
+
+    def _host(self, port: int) -> str:
+        if self._sandbox is None:
+            raise SandboxError("sandbox is not running")
+        host = self._sandbox.get_host(port)
+        if host.startswith("http://"):
+            host = host[len("http://") :]
+        elif host.startswith("https://"):
+            host = host[len("https://") :]
+        return host.rstrip("/")
+
+    def _agent_url(self) -> str:
+        return f"https://{self._host(E2B_AGENT_PORT)}"
+
+    def _preview_url(self, port: int) -> str:
+        return f"https://{self._host(port)}/"
+
+    def _connect_existing(self) -> bool:
+        if not self._sandbox_id:
+            return False
+        try:
+            self._sandbox = Sandbox.connect(
+                self._sandbox_id, timeout=E2B_SANDBOX_TIMEOUT
+            )
+            self._sandbox.set_timeout(E2B_SANDBOX_TIMEOUT)
+            self._ready = self._probe()
+            return True
+        except Exception as error:  # noqa: BLE001 - stale sandbox is expected
+            self._error = f"could not reconnect: {type(error).__name__}: {error}"
+            self._sandbox = None
+            self._sandbox_id = None
+            self._ready = False
+            self._clear_state()
+            return False
+
+    def _create(self) -> None:
+        if not E2B_API_KEY:
+            raise SandboxError("E2B_API_KEY is not configured")
+        try:
+            self._sandbox = Sandbox.create(
+                template=E2B_TEMPLATE,
+                timeout=E2B_SANDBOX_TIMEOUT,
+                envs=self._envs(),
+            )
+        except Exception as error:  # noqa: BLE001 - surface E2B's message
+            self._error = f"could not create sandbox: {type(error).__name__}: {error}"
+            raise SandboxError(self._error) from error
+
+        self._sandbox_id = self._sandbox.sandbox_id
+        self._save_state()
+        self._ready = False
+
+    def _start_agent_server(self) -> None:
+        if self._sandbox is None:
+            raise SandboxError("sandbox is not running")
+        script = f"""set -e
+export PATH="$HOME/.local/bin:$PATH"
+python3 -m pip install --user --quiet uv=={UV_VERSION}
+"$HOME/.local/bin/uv" python install 3.12
+exec "$HOME/.local/bin/uv" run --python 3.12 --with openhands-agent-server=={OPENHANDS_AGENT_SERVER_VERSION} agent-server --host 0.0.0.0 --port {E2B_AGENT_PORT}
+"""
+        self._sandbox.commands.run(
+            f"{script} > /tmp/agent-server.log 2>&1",
+            background=True,
+            timeout=0,
+        )
+
+    def _probe(self) -> bool:
+        if self._sandbox is None:
+            return False
+        try:
+            response = httpx.get(f"{self._agent_url()}/server_info", timeout=5.0)
+            return response.status_code == 200
+        except httpx.HTTPError:
+            return False
+
+    def _wait_until_ready(self) -> None:
+        deadline = time.monotonic() + E2B_BOOT_TIMEOUT
+        while time.monotonic() < deadline:
+            if self._probe():
+                self._ready = True
+                self._error = None
+                return
+            time.sleep(3)
+        self._ready = False
+        self._error = (
+            "agent server did not answer /server_info within "
+            f"{E2B_BOOT_TIMEOUT}s; log tail: {self._log_tail()}"
+        )
+        raise SandboxError(self._error)
+
+    def _log_tail(self, lines: int = 80) -> str:
+        if self._sandbox is None:
+            return "sandbox is not running"
+        try:
+            result = self._sandbox.commands.run(
+                f"tail -n {lines} /tmp/agent-server.log", timeout=15
+            )
+            return (result.stdout or result.stderr or "").strip()[-4000:]
+        except Exception as error:  # noqa: BLE001 - log retrieval is best effort
+            return f"{type(error).__name__}: {error}"
+
+    def ensure(self) -> dict[str, Any]:
+        """Return a ready sandbox, creating or reconnecting when needed."""
+        with self._lock:
+            if self._sandbox is not None and self._ready:
+                try:
+                    self._sandbox.set_timeout(E2B_SANDBOX_TIMEOUT)
+                except Exception:  # noqa: BLE001 - the next probe decides
+                    pass
+                return self.info()
+
+            if self._connect_existing():
+                if not self._ready:
+                    self._start_agent_server()
+                    self._wait_until_ready()
+                return self.info()
+
+            self._create()
+            self._start_agent_server()
+            self._wait_until_ready()
+            return self.info()
+
+    def warmup(self) -> None:
+        try:
+            self.ensure()
+        except Exception as error:  # noqa: BLE001 - status endpoint reports it
+            self._error = f"{type(error).__name__}: {error}"
+            self._ready = False
+
+    def info(self) -> dict[str, Any]:
+        if self._sandbox is None:
+            return {
+                "ready": False,
+                "configured": bool(E2B_API_KEY),
+                "mode": "e2b",
+                "error": self._error,
+            }
+        return {
+            "ready": self._ready,
+            "configured": bool(E2B_API_KEY),
+            "mode": "e2b",
+            "sandbox_id": self._sandbox_id,
+            "agent_url": self._agent_url(),
+            "preview_url": self._preview_url(E2B_PREVIEW_PORT),
+            "agent_port": E2B_AGENT_PORT,
+            "preview_port": E2B_PREVIEW_PORT,
+            "error": self._error,
+        }
+
+    def preview_url(self, port: int) -> str:
+        with self._lock:
+            self.ensure()
+            return self._preview_url(port)
+
+    def stop(self) -> None:
+        with self._lock:
+            if self._sandbox is not None:
+                try:
+                    self._sandbox.kill()
+                except Exception:  # noqa: BLE001 - already gone is fine
+                    pass
+            self._sandbox = None
+            self._sandbox_id = None
+            self._ready = False
+            self._error = None
+            self._clear_state()
+
+    def log_tail(self) -> str:
+        with self._lock:
+            return self._log_tail()
+
+
+MANAGER = SandboxManager()

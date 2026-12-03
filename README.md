@@ -13,7 +13,8 @@ cyan accents, Newsreader editorial type).
 | Layer | Where | What |
 | --- | --- | --- |
 | Canvas UI | Vercel (`npm run build`) | React Router 8 SPA, static output, talks to the backend over `VITE_BACKEND_BASE_URL`. |
-| Agent server | Hugging Face Space (`hf-space/`) | FastAPI + Gradio on port 7860; proxies HTTP and WebSocket to the agent server, CORS open for the Vercel origin. |
+| Agent backend | E2B (`e2b-backend/`) | FastAPI control plane; creates one E2B sandbox, runs the agent server inside it, and proxies HTTP/WebSocket to `sandbox.get_host(8000)`. |
+| Legacy backend | Hugging Face Space (`hf-space/`) | Kept for rollback; not the active backend. |
 | Auth + history | Supabase | GitHub OAuth via `/auth/v1/authorize`, per-user rows in `exelyn_conversations` / `exelyn_settings` guarded by RLS. |
 
 ## Local development
@@ -30,20 +31,23 @@ npm test               # vitest
 
 ## Deploy
 
-1. **Space** — push `hf-space/` to a Gradio Space (`app_port: 7860`), set
-   `OPENHANDS_AGENT_SERVER_URL`, `EXELYN_ALLOWED_ORIGINS=https://<your-vercel-domain>`,
-   the session key, and `SUPABASE_URL` / `SUPABASE_ANON_KEY` so the proxy can
-   verify sessions and store each user's GitHub token. Point
-   `EXELYN_GITHUB_STORE` at `/data/...` when the Space has persistent storage.
+1. **E2B backend** — deploy `e2b-backend/` to a host that supports WebSocket
+   connections (Render, Fly.io, Railway, or a VPS), set `E2B_API_KEY` (an
+   `e2b_...` key), `E2B_CONTROL_API_KEY`, and `EXELYN_ALLOWED_ORIGINS`, then
+   verify `GET /server_info` through the control plane.
 2. **Vercel** — import this repository; `vercel.json` already pins the install
    script (git dependencies over HTTPS), the build command and asset caching.
-   Set `VITE_BACKEND_BASE_URL`, `VITE_SESSION_API_KEY`, `VITE_SUPABASE_URL`,
+   Set `VITE_BACKEND_BASE_URL` to the E2B control-plane URL,
+   `VITE_SESSION_API_KEY` to `E2B_CONTROL_API_KEY`, `VITE_SUPABASE_URL`,
    `VITE_SUPABASE_ANON_KEY`.
 3. **Supabase** — run `supabase/migrations/0001_exelyn_workspace.sql`, then add
    the Vercel domain to *Authentication → URL Configuration* and enable the
    GitHub provider. Canvas requests the `repo` scope so it can list and clone
-   private repositories; the provider token is handed to the Space once and
+   private repositories; the provider token is handed to the backend once and
    never returned to the browser.
+
+The legacy Hugging Face deployment is documented in `hf-space/README.md` and
+can be restored by pointing `VITE_BACKEND_BASE_URL` back at the Space.
 
 ## Branding
 

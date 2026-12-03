@@ -32,6 +32,7 @@ import { useSelectConversationTab } from "#/hooks/use-select-conversation-tab";
 import { useTaskList } from "#/hooks/use-task-list";
 import { useConversationProjectId } from "#/hooks/query/use-conversation-project";
 import { useActiveBackend } from "#/contexts/active-backend-context";
+import { useSandboxMode } from "#/context/sandbox-mode-context";
 import { useHandleBuildPlanClick } from "#/hooks/use-handle-build-plan-click";
 import { useAgentState, usePlanningAgentState } from "#/hooks/use-agent-state";
 import { AgentState } from "#/types/agent-state";
@@ -57,6 +58,7 @@ export function ConversationTabs({
   const { hasTaskList } = useTaskList();
   const projectId = useConversationProjectId();
   const { backend } = useActiveBackend();
+  const { isSandpack } = useSandboxMode();
 
   const { handleBuildPlanClick } = useHandleBuildPlanClick();
   const { curAgentState } = useAgentState();
@@ -80,6 +82,12 @@ export function ConversationTabs({
   useEffect(() => {
     setSelectedTab(persistedState.selectedTab);
   }, [setSelectedTab, persistedState.selectedTab]);
+
+  useEffect(() => {
+    if (isSandpack && selectedTab === "terminal") {
+      onTabChange("browser");
+    }
+  }, [isSandpack, selectedTab, onTabChange]);
 
   useEffect(() => {
     const handlePanelVisibilityChange = () => {
@@ -188,6 +196,7 @@ export function ConversationTabs({
   // user has that tab selected — then it appears while active so the bar
   // matches the open panel.
   const visibleTabs = tabs.filter((tab) => {
+    if (isSandpack && tab.tabValue === "terminal") return false;
     if (!persistedState.unpinnedTabs.includes(tab.tabValue)) return true;
     return selectedTab === tab.tabValue;
   });
@@ -275,6 +284,7 @@ export function ConversationTabs({
     visibleTabs.length,
     hasTaskList,
     backend.kind,
+    isSandpack,
     selectedTab,
     isRightPanelShown,
     i18n.language,

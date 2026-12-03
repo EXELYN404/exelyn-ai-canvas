@@ -19,17 +19,22 @@ def _int(name: str, default: int) -> int:
 
 
 E2B_API_KEY = (os.environ.get("E2B_API_KEY") or "").strip()
-E2B_TEMPLATE = (os.environ.get("E2B_TEMPLATE") or "base").strip()
+E2B_TEMPLATE = (os.environ.get("E2B_TEMPLATE") or "code-interpreter-v1").strip()
 E2B_AGENT_PORT = _int("E2B_AGENT_PORT", 8000)
 E2B_PREVIEW_PORT = _int("E2B_PREVIEW_PORT", 3000)
 E2B_SANDBOX_TIMEOUT = _int("E2B_SANDBOX_TIMEOUT", 3600)
 E2B_BOOT_TIMEOUT = _int("E2B_BOOT_TIMEOUT", 900)
+E2B_SESSION_TTL_SECONDS = _int("E2B_SESSION_TTL_SECONDS", 900)
+E2B_IDLE_CHECK_SECONDS = _int("E2B_IDLE_CHECK_SECONDS", 30)
 E2B_STATE_PATH = Path(
     os.environ.get("E2B_STATE_PATH", str(ROOT / ".e2b-sandbox.json"))
 )
 
 OPENHANDS_AGENT_SERVER_VERSION = (
     os.environ.get("OPENHANDS_AGENT_SERVER_VERSION") or "1.63.1"
+).strip()
+OPENHANDS_SDK_VERSION = (
+    os.environ.get("OPENHANDS_SDK_VERSION") or OPENHANDS_AGENT_SERVER_VERSION
 ).strip()
 UV_VERSION = (os.environ.get("E2B_UV_VERSION") or "0.13.8").strip()
 

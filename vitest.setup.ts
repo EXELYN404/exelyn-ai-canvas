@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { server } from "#/mocks/node";
 import { __resetAutomationFormSessionsForTests } from "#/api/automation-form-session";
+import { useSandboxModeStore } from "#/stores/sandbox-mode-store";
 import "@testing-library/jest-dom/vitest";
 
 // Some modules read env at import time before Vitest's per-test hooks run.
@@ -206,6 +207,9 @@ beforeAll(() => {
 beforeEach(() => {
   vi.stubEnv("VITE_SESSION_API_KEY", "test-session-key");
   vi.stubEnv("MARS_STATE_DIR", MARS_STATE_DIR);
+  // Existing suites exercise the server-backed tabs (terminal, live preview).
+  // Sandpack is the product default for new accounts; tests that cover it opt in.
+  useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
 });
 
 afterEach(async () => {

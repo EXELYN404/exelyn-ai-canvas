@@ -9,6 +9,7 @@ import { useFilesTabStore } from "#/stores/files-tab-store";
 import type { CanvasUIAction } from "#/types/agent-server/core";
 import { setConversationState } from "#/utils/conversation-local-storage";
 import { toFilesTabPath } from "#/utils/path-utils";
+import { getSandboxMode } from "#/stores/sandbox-mode-store";
 
 const VALID_TABS: ReadonlySet<ConversationTab> = new Set<ConversationTab>([
   "files",
@@ -89,6 +90,7 @@ export function handleCanvasUIAction(
   action: CanvasUIAction,
   conversationId: string | null = null,
 ): void {
+  const isSandpack = getSandboxMode() === "sandpack";
   switch (action.command) {
     case "navigate_to_file":
     case "show_preview": {
@@ -104,7 +106,9 @@ export function handleCanvasUIAction(
       return;
     }
     case "open_tab":
-      if (action.tab === "vscode") {
+      if (isSandpack && action.tab === "terminal") {
+        navigateToTab("browser", conversationId);
+      } else if (action.tab === "vscode") {
         // The in-app VS Code tab was removed — on cloud backends VS Code
         // now opens in a new browser window via the link in the drawer tab
         // row. Route agent requests to Files so the drawer still opens.
@@ -121,6 +125,10 @@ export function handleCanvasUIAction(
       }
       return;
     case "open_preview": {
+      if (isSandpack) {
+        navigateToTab("browser", conversationId);
+        return;
+      }
       if (action.url) {
         if (!/^https:\/\//i.test(action.url)) {
           console.warn(

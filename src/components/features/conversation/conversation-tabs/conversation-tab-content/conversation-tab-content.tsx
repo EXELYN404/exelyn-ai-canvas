@@ -8,6 +8,7 @@ import { useConversationStore } from "#/stores/conversation-store";
 import { useConversationId } from "#/hooks/use-conversation-id";
 import { useConversationProjectId } from "#/hooks/query/use-conversation-project";
 import { CONVERSATION_TAB_LABEL_KEYS } from "../conversation-tab-ids";
+import { useSandboxMode } from "#/context/sandbox-mode-context";
 
 // Lazy load all tab components, including the terminal — xterm + addon-fit +
 // xterm.css are large enough that we don't want them in the conversation
@@ -39,8 +40,13 @@ export function ConversationTabContent() {
   const { conversationId } = useConversationId();
   // The Project tab exists only while the conversation is in a project.
   const projectId = useConversationProjectId();
-  const selectedTab =
+  const { isSandpack } = useSandboxMode();
+  const storedVisibleTab =
     storedTab === "project" && !projectId ? "files" : storedTab;
+  const selectedTab =
+    isSandpack && storedVisibleTab === "terminal"
+      ? "browser"
+      : storedVisibleTab;
 
   const activeTab = useMemo(
     () =>

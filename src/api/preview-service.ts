@@ -65,6 +65,14 @@ export async function exposePreview(port: number): Promise<string> {
   return toPublicHttpsUrl(payload.url);
 }
 
+/** Keep the control plane's idle timer from closing a preview being watched. */
+export async function touchPreview(): Promise<void> {
+  await fetch(`${backendOrigin()}/preview/status`, {
+    headers: requestHeaders(),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => undefined);
+}
+
 export async function stopPreview(port: number): Promise<void> {
   await fetch(`${backendOrigin()}/preview/stop`, {
     method: "POST",

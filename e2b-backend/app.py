@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from config import (
     ALLOWED_ORIGINS,
     CONTROL_API_KEY,
+    E2B_IDLE_CHECK_SECONDS,
     E2B_PREVIEW_PORT,
     HOP_BY_HOP,
 )
@@ -71,8 +72,15 @@ def _error_response(error: Exception) -> JSONResponse:
 @app.on_event("startup")
 def _warmup() -> None:
     import threading
+    import time
+
+    def idle_monitor() -> None:
+        while True:
+            time.sleep(max(5, E2B_IDLE_CHECK_SECONDS))
+            MANAGER.expire_if_idle()
 
     threading.Thread(target=MANAGER.warmup, daemon=True).start()
+    threading.Thread(target=idle_monitor, daemon=True).start()
 
 
 @app.get("/health")
@@ -150,6 +158,7 @@ async def preview_expose(request: Request) -> JSONResponse:
 def preview_status(request: Request) -> JSONResponse:
     if not _authorized(request):
         return _unauthorized()
+    MANAGER.touch()
     return JSONResponse({"mode": "e2b", "ports": [E2B_PREVIEW_PORT]})
 
 
@@ -273,6 +282,7 @@ async def agent_websocket(websocket: WebSocket, path: str) -> None:
                     message = await websocket.receive()
                     if message["type"] == "websocket.disconnect":
                         break
+                    MANAGER.touch()
                     text = message.get("text")
                     if text is not None:
                         try:

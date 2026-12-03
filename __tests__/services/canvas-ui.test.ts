@@ -15,6 +15,7 @@ import {
 import { useConversationStore } from "#/stores/conversation-store";
 import { useBrowserStore } from "#/stores/browser-store";
 import { useFilesTabStore } from "#/stores/files-tab-store";
+import { useSandboxModeStore } from "#/stores/sandbox-mode-store";
 import type { CanvasUIAction } from "#/types/agent-server/core";
 import { isCanvasUIActionEvent } from "#/types/agent-server/type-guards";
 import {
@@ -39,6 +40,7 @@ describe("handleCanvasUIAction", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
     ConversationService.setCurrentConversation(null);
     useConversationStore.setState({
       selectedTab: null,
@@ -172,6 +174,29 @@ describe("handleCanvasUIAction", () => {
         "https://port-3000.trycloudflare.com",
       );
     });
+  });
+
+  it("Sandpack mode keeps terminal actions out of the server-only terminal", () => {
+    useSandboxModeStore.setState({ mode: "sandpack", scope: "anonymous" });
+
+    handleCanvasUIAction(action({ command: "open_tab", tab: "terminal" }));
+
+    expect(useConversationStore.getState().selectedTab).toBe("browser");
+    expect(useConversationStore.getState().isRightPanelShown).toBe(true);
+  });
+
+  it("Sandpack mode shows the local preview instead of asking the backend", () => {
+    useSandboxModeStore.setState({ mode: "sandpack", scope: "anonymous" });
+
+    handleCanvasUIAction(
+      action({ command: "open_preview", port: 3000 }),
+      "conv-1",
+    );
+
+    expect(useConversationStore.getState().selectedTab).toBe("browser");
+    expect(useConversationStore.getState().isRightPanelShown).toBe(true);
+    expect(exposePreview).not.toHaveBeenCalled();
+    expect(useBrowserStore.getState().liveUrl).toBe("");
   });
 
   it("open_preview ignores a non-HTTPS URL", () => {

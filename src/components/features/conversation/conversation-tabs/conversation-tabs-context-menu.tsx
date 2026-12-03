@@ -34,6 +34,7 @@ import {
   dropdownMenuRowIconWrapperClassName,
 } from "#/utils/dropdown-classes";
 import { AppearancePortal } from "#/components/shared/appearance-portal";
+import { useSandboxMode } from "#/context/sandbox-mode-context";
 
 /** Space between the trigger and the portaled menu. */
 const MENU_GAP_PX = 8;
@@ -110,6 +111,7 @@ export function ConversationTabsContextMenu({
   } = useConversationLocalStorageState(conversationId);
   const { selectedTab, isRightPanelShown, setSelectedTab } =
     useConversationStore();
+  const { isSandpack } = useSandboxMode();
 
   const { navigateToTab } = useSelectConversationTab();
 
@@ -153,6 +155,10 @@ export function ConversationTabsContextMenu({
       i18nKey: I18nKey.COMMON$TASK_LIST,
     });
   }
+
+  const visibleTabConfig = isSandpack
+    ? tabConfig.filter(({ tab }) => tab !== "terminal")
+    : tabConfig;
 
   const handleOpenTab = (tab: string) => {
     if (isArchivedConversation) {
@@ -203,7 +209,7 @@ export function ConversationTabsContextMenu({
       spacing={isPortaled ? "none" : "default"}
       className={cn("z-9999 w-fit", isPortaled ? "mt-0" : "mt-2")}
     >
-      {tabConfig.map(({ tab, icon: Icon, i18nKey }) => {
+      {visibleTabConfig.map(({ tab, icon: Icon, i18nKey }) => {
         const pinned = !state.unpinnedTabs.includes(tab);
         return (
           <li key={tab} className="list-none">

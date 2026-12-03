@@ -22,10 +22,16 @@ vi.mock("react-i18next", async () => {
 
 import { BrowserPanel } from "#/components/features/browser/browser";
 import { useBrowserStore } from "#/stores/browser-store";
+import { useSandboxModeStore } from "#/stores/sandbox-mode-store";
+
+vi.mock("#/components/features/browser/sandpack-preview-panel", () => ({
+  SandpackPreviewPanel: () => <div data-testid="sandpack-preview" />,
+}));
 
 describe("Browser", () => {
   beforeEach(() => {
     useBrowserStore.getState().reset();
+    useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
   });
 
   afterEach(() => {
@@ -119,6 +125,40 @@ describe("Browser", () => {
     ).toBeDisabled();
   });
 
+  it("renders the Sandpack local preview without calling a server", async () => {
+    useSandboxModeStore.setState({ mode: "sandpack", scope: "anonymous" });
+
+    render(<BrowserPanel />);
+
+    expect(await screen.findByTestId("sandpack-preview")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("browser-live-preview"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("browser-chrome-url")).toHaveTextContent(
+      "SANDBOX_MODE$SANDPACK",
+    );
+    expect(
+      screen.getByRole("button", { name: "BUTTON$OPEN_IN_NEW_TAB" }),
+    ).toBeDisabled();
+  });
+
+  it("uses the agent live URL in local preview mode", () => {
+    useSandboxModeStore.setState({ mode: "local_preview", scope: "anonymous" });
+    useBrowserStore.setState({
+      url: "http://localhost:3000",
+      liveUrl: "https://demo.trycloudflare.com",
+      screenshotSrc: "",
+    });
+
+    render(<BrowserPanel />);
+
+    expect(screen.getByTestId("browser-live-preview")).toHaveAttribute(
+      "src",
+      "https://demo.trycloudflare.com",
+    );
+    expect(screen.queryByTestId("sandpack-preview")).not.toBeInTheDocument();
+  });
+
   it("does not clear a preloaded screenshot when the browser tab first mounts", () => {
     const screenshotSrc =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN0uGvyHwAFCAJS091fQwAAAABJRU5ErkJggg==";
@@ -132,6 +172,8 @@ describe("Browser", () => {
 
     expect(useBrowserStore.getState().screenshotSrc).toBe(screenshotSrc);
     expect(screen.getByAltText("BROWSER$SCREENSHOT_ALT")).toBeInTheDocument();
-    expect(screen.queryByText("BROWSER$NO_PAGE_LOADED")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("BROWSER$NO_PAGE_LOADED"),
+    ).not.toBeInTheDocument();
   });
 });

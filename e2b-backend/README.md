@@ -64,6 +64,15 @@ The agent-server URL is `https://<sandbox.get_host(8000)>`. The preview URL is
 `https://<sandbox.get_host(3000)>/`; the dev server must bind `0.0.0.0`, not
 `127.0.0.1`, so the E2B proxy can reach it.
 
+## Idle lifecycle
+
+The control plane keeps one sandbox warm, so an abandoned tab would keep
+billing it. `E2B_SESSION_TTL_SECONDS` (default `900`) closes the sandbox after
+15 minutes without an API call or preview request. `E2B_IDLE_CHECK_SECONDS`
+(default `30`) controls how often the monitor checks. `GET /e2b/status` returns
+`session_ttl_seconds`, `expires_at`, and `expires_in_seconds` so the UI can show
+the remaining time. Set the TTL to `0` to disable auto-close.
+
 ## Deployment
 
 Deploy this directory to a host that supports long-lived HTTP and WebSocket

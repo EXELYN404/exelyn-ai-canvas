@@ -16,6 +16,7 @@ import { waitForI18n } from "./i18n";
 import { shouldStartMockWorker } from "./mocks/should-start-mock-worker";
 import { withBasePathSlash } from "./utils/base-path-url";
 import { ExelynSessionProvider } from "./extensions/exelyn";
+import { SandboxModeProvider } from "./context/sandbox-mode-context";
 import { installTransientRetry } from "./api/transient-retry";
 import { ONBOARDING_COMPLETED_STORAGE_KEY } from "./components/features/onboarding/use-onboarding-completion";
 
@@ -67,7 +68,9 @@ prepareApp().then(() =>
           withStyleRoot={false}
         >
           <ExelynSessionProvider>
-            <HydratedRouter />
+            <SandboxModeProvider>
+              <HydratedRouter />
+            </SandboxModeProvider>
           </ExelynSessionProvider>
         </AgentServerUIProviders>
       </StrictMode>,

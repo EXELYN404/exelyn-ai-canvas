@@ -232,3 +232,13 @@ code {
 .environment-switch-overlay > div {
   animation: environment-switch-overlay-fade 980ms ease-in-out forwards;
 }
+
+/* Sandpack fills the Browser drawer instead of its default fixed preview height. */
+.sandpack-preview-fill,
+.sandpack-preview-fill > div,
+.sandpack-preview-fill .sp-preview,
+.sandpack-preview-fill .sp-preview-container,
+.sandpack-preview-fill .sp-preview-iframe {
+  height: 100%;
+  min-height: 0;
+}

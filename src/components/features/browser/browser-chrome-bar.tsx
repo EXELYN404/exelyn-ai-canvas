@@ -22,9 +22,14 @@ function isLocalPreviewUrl(value: string): boolean {
   }
 }
 
+function isHttpUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value);
+}
+
 export function BrowserChromeBar({ url, hasPage }: BrowserChromeBarProps) {
   const { t } = useTranslation("openhands");
-  const canOpenExternally = hasPage && Boolean(url) && !isLocalPreviewUrl(url);
+  const canOpenExternally =
+    hasPage && isHttpUrl(url) && !isLocalPreviewUrl(url);
 
   const disabledButtonClassName = cn(
     "shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md",

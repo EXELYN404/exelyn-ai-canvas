@@ -38,6 +38,13 @@ OPENHANDS_SDK_VERSION = (
 ).strip()
 UV_VERSION = (os.environ.get("E2B_UV_VERSION") or "0.13.8").strip()
 
+LLM_PROXY_BASE_URL = (
+    os.environ.get("LLM_PROXY_BASE_URL")
+    or "https://exelyn-coarena-proxy.vercel.app/api/v1"
+).strip()
+LLM_PROXY_KEY = (os.environ.get("LLM_PROXY_KEY") or "").strip()
+LLM_MODEL = (os.environ.get("LLM_MODEL") or "openai/exelyn-v2").strip()
+
 CONTROL_API_KEY = (os.environ.get("E2B_CONTROL_API_KEY") or "").strip()
 ALLOWED_ORIGINS = [
     origin.strip()

@@ -11,6 +11,12 @@ services:
         sync: false
       - key: E2B_CONTROL_API_KEY
         sync: false
+      - key: LLM_PROXY_KEY
+        sync: false
+      - key: LLM_PROXY_BASE_URL
+        value: https://exelyn-coarena-proxy.vercel.app/api/v1
+      - key: LLM_MODEL
+        value: openai/exelyn-v2
       - key: EXELYN_ALLOWED_ORIGINS
         value: https://exelyn-ai-cloud.vercel.app
       - key: E2B_TEMPLATE

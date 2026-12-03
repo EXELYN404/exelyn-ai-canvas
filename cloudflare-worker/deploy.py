@@ -62,6 +62,15 @@ def upload(token, account):
         {"type": "plain_text", "name": "E2B_SANDBOX_TIMEOUT", "text": os.environ.get("E2B_SANDBOX_TIMEOUT", "3600")},
         {
             "type": "plain_text",
+            "name": "LLM_PROXY_BASE_URL",
+            "text": os.environ.get(
+                "LLM_PROXY_BASE_URL",
+                "https://exelyn-coarena-proxy.vercel.app/api/v1",
+            ),
+        },
+        {"type": "plain_text", "name": "LLM_MODEL", "text": os.environ.get("LLM_MODEL", "openai/exelyn-v2")},
+        {
+            "type": "plain_text",
             "name": "ALLOWED_ORIGINS",
             "text": os.environ.get(
                 "ALLOWED_ORIGINS",
@@ -69,6 +78,14 @@ def upload(token, account):
             ),
         },
     ]
+    if os.environ.get("LLM_PROXY_KEY"):
+        bindings.append(
+            {
+                "type": "secret_text",
+                "name": "LLM_PROXY_KEY",
+                "text": os.environ["LLM_PROXY_KEY"],
+            }
+        )
     metadata = {
         "main_module": "worker.js",
         "compatibility_date": "2026-01-01",

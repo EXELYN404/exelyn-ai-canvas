@@ -141,6 +141,70 @@ function agentBase(env, sandbox) {
   return `https://${env.E2B_AGENT_PORT || 8000}-${sandbox.sandboxID}.e2b.app`;
 }
 
+// E2B can rebuild the sandbox at any time, and the agent server then loses the
+// LLM profile that points at the proxy. Re-create and activate it once per
+// sandbox per isolate; the check is idempotent.
+const configuredSandboxes = new Set();
+
+async function ensureLlmProfile(env, sandbox) {
+  if (!sandbox || !env.LLM_PROXY_KEY || !env.LLM_PROXY_BASE_URL) return;
+  if (configuredSandboxes.has(sandbox.sandboxID)) return;
+
+  const base = agentBase(env, sandbox);
+  const headers = {
+    "x-session-api-key": env.AGENT_KEY,
+    "Content-Type": "application/json",
+  };
+  let needsProfile = true;
+  try {
+    const current = await fetch(`${base}/api/profiles`, {
+      headers,
+      signal: AbortSignal.timeout(5000),
+    });
+    if (current.ok) {
+      const data = await current.json();
+      const profile = (data.profiles || []).find(
+        (entry) => entry.name === "default",
+      );
+      needsProfile =
+        !profile ||
+        profile.base_url !== env.LLM_PROXY_BASE_URL ||
+        !profile.api_key_set ||
+        data.active_profile !== "default";
+    }
+  } catch {
+    // An unreadable profile list is treated as missing.
+  }
+  if (!needsProfile) {
+    configuredSandboxes.add(sandbox.sandboxID);
+    return;
+  }
+
+  const llm = {
+    model: env.LLM_MODEL || "openai/exelyn-v2",
+    base_url: env.LLM_PROXY_BASE_URL,
+    api_key: env.LLM_PROXY_KEY,
+    timeout: 300,
+    num_retries: 5,
+    retry_min_wait: 8,
+    retry_max_wait: 64,
+  };
+  const saved = await fetch(`${base}/api/profiles/default`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ llm }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!saved.ok) return;
+  const activated = await fetch(`${base}/api/profiles/default/activate`, {
+    method: "POST",
+    headers,
+    body: "{}",
+    signal: AbortSignal.timeout(30000),
+  });
+  if (activated.ok) configuredSandboxes.add(sandbox.sandboxID);
+}
+
 function previewUrl(env, sandbox, port) {
   return `https://${port}-${sandbox.sandboxID}.e2b.app/`;
 }
@@ -332,6 +396,7 @@ export default {
         }
         const sandbox = await ensureSandbox(env);
         await waitUntilReady(env, sandbox);
+        await ensureLlmProfile(env, sandbox);
         return jsonResponse(sandboxInfo(env, sandbox), 200, cors);
       } catch (error) {
         return jsonResponse({ error: "e2b sandbox unavailable", detail: String(error) }, 503, cors);
@@ -370,7 +435,10 @@ export default {
     let sandbox;
     try {
       sandbox = await ensureSandbox(env);
-      if (!publicServerInfo) await waitUntilReady(env, sandbox);
+      if (!publicServerInfo) {
+        await waitUntilReady(env, sandbox);
+        await ensureLlmProfile(env, sandbox);
+      }
     } catch (error) {
       return jsonResponse({ error: "e2b sandbox unavailable", detail: String(error) }, 503, cors);
     }

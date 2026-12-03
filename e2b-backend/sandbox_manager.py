@@ -22,6 +22,9 @@ from config import (
     E2B_SESSION_TTL_SECONDS,
     E2B_STATE_PATH,
     E2B_TEMPLATE,
+    LLM_MODEL,
+    LLM_PROXY_BASE_URL,
+    LLM_PROXY_KEY,
     OPENHANDS_AGENT_SERVER_VERSION,
     OPENHANDS_SDK_VERSION,
     UV_VERSION,
@@ -52,6 +55,7 @@ class SandboxManager:
         self._agent_key = secrets.token_urlsafe(32)
         self._secret_key = _new_secret_key()
         self._ready = False
+        self._llm_configured = False
         self._error: Optional[str] = None
         self._created_at: Optional[float] = None
         self._last_activity_at: Optional[float] = None
@@ -204,6 +208,7 @@ class SandboxManager:
         self._error = None
         self._save_state()
         self._ready = False
+        self._llm_configured = False
 
     def _start_agent_server(self) -> None:
         if self._sandbox is None:
@@ -264,6 +269,74 @@ echo $! > /tmp/agent-server.pid
         except Exception as error:  # noqa: BLE001 - log retrieval is best effort
             return f"{type(error).__name__}: {error}"
 
+    def _configure_llm(self) -> None:
+        """Point the agent server at the LLM proxy after a rebuild."""
+        if self._llm_configured:
+            return
+        if not (LLM_PROXY_BASE_URL and LLM_PROXY_KEY):
+            return
+        headers = {"x-session-api-key": self._agent_key}
+        try:
+            current = httpx.get(
+                f"{self._agent_url()}/api/profiles",
+                headers=headers,
+                timeout=10.0,
+            )
+            if current.status_code == 200:
+                data = current.json()
+                profile = next(
+                    (
+                        entry
+                        for entry in data.get("profiles", [])
+                        if entry.get("name") == "default"
+                    ),
+                    None,
+                )
+                if (
+                    profile
+                    and profile.get("base_url") == LLM_PROXY_BASE_URL
+                    and profile.get("api_key_set")
+                    and data.get("active_profile") == "default"
+                ):
+                    self._llm_configured = True
+                    self._error = None
+                    return
+            llm = {
+                "model": LLM_MODEL,
+                "base_url": LLM_PROXY_BASE_URL,
+                "api_key": LLM_PROXY_KEY,
+                "timeout": 300,
+                "num_retries": 5,
+                "retry_min_wait": 8,
+                "retry_max_wait": 64,
+            }
+            saved = httpx.post(
+                f"{self._agent_url()}/api/profiles/default",
+                headers=headers,
+                json={"llm": llm},
+                timeout=30.0,
+            )
+            if saved.status_code >= 400:
+                self._error = (
+                    "could not configure LLM profile: "
+                    f"{saved.status_code} {saved.text[:200]}"
+                )
+                return
+            activated = httpx.post(
+                f"{self._agent_url()}/api/profiles/default/activate",
+                headers=headers,
+                json={},
+                timeout=30.0,
+            )
+            if activated.status_code < 400:
+                self._llm_configured = True
+                self._error = None
+        except Exception as error:  # noqa: BLE001 - keep the sandbox usable
+            self._error = (
+                f"could not configure LLM profile: "
+                f"{type(error).__name__}: {error}"
+            )
+
     def ensure(self) -> dict[str, Any]:
         """Return a ready sandbox, creating or reconnecting when needed."""
         with self._lock:
@@ -274,18 +347,21 @@ echo $! > /tmp/agent-server.pid
                 except Exception:  # noqa: BLE001 - the next probe decides
                     pass
                 self._touch()
+                self._configure_llm()
                 return self.info()
 
             if self._connect_existing():
                 if not self._ready:
                     self._start_agent_server()
                     self._wait_until_ready()
+                self._configure_llm()
                 return self.info()
 
             self._create()
             self._start_agent_server()
             self._wait_until_ready()
             self._touch()
+            self._configure_llm()
             return self.info()
 
     def warmup(self) -> None:
@@ -341,6 +417,7 @@ echo $! > /tmp/agent-server.pid
         self._sandbox = None
         self._sandbox_id = None
         self._ready = False
+        self._llm_configured = False
         self._error = None
         self._created_at = None
         self._last_activity_at = None

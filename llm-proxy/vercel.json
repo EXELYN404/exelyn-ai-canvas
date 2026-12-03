@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": null,
+  "functions": {
+    "api/v1/chat/completions.js": { "maxDuration": 60 },
+    "api/v1/feedback.js": { "maxDuration": 60 }
+  }
+}

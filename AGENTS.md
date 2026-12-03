@@ -165,4 +165,21 @@ which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
   `src/entry.client.tsx` marks onboarding complete so the setup flow only
   exists in Settings.
 - Vercel rejects a production deploy whose git commit author is not a team
-  member: commit as `EXELYN <exelynbooks@gmail.com>`, not `openhands`.
+  member. Commit as `EXELYN404 <gegenasrul@gmail.com>`: `openhands@all-hands.dev`
+  is rejected as having no permission, and `exelynbooks@gmail.com` as having no
+  Git account.
+
+## Sandbox safety
+
+- A Cloud sandbox is paused when the conversation goes idle and deleted after
+  the deletion window; nothing inside it survives a deletion. `scripts/autosave.sh`
+  checkpoints the working tree, including untracked files, to
+  `refs/heads/autosave` on the remote without touching HEAD, the index, or the
+  working tree.
+- Start the watchdog at the beginning of a session and let it run in the
+  background:
+  `nohup bash -c 'while sleep 300; do bash scripts/autosave.sh; done' >/tmp/autosave.log 2>&1 &`
+- Recover a lost sandbox with
+  `git fetch origin autosave && git checkout FETCH_HEAD -- .` in a fresh clone.
+- The autosave ref is a safety net, not a substitute for a clean commit: commit
+  and push finished work to `main`.

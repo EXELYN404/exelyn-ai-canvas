@@ -20,6 +20,11 @@ import { getSkillChatLaunchMessage } from "./get-skill-chat-launch-message";
 import { useLaunchSkillInChat } from "#/hooks/use-launch-skill-in-chat";
 import { copyToClipboard } from "#/utils/copy-to-clipboard";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
+import {
+  skillDisplayDescription,
+  skillDisplayName,
+  skillDisplayText,
+} from "#/extensions/exelyn/branding";
 
 interface SkillDetailModalProps {
   skill: SkillInfo;
@@ -71,6 +76,8 @@ export function SkillDetailModal({
   );
 
   const description = getSkillCardDescription(skill);
+  const displayName = skillDisplayName(skill.name);
+  const displayDescription = skillDisplayDescription(description);
   const pills = React.useMemo(
     () =>
       buildSkillPills(skill, t, {
@@ -103,7 +110,7 @@ export function SkillDetailModal({
   }, [sourceCopied]);
 
   return (
-    <ModalBackdrop onClose={onClose} aria-label={skill.name}>
+    <ModalBackdrop onClose={onClose} aria-label={displayName}>
       <div
         data-testid="skill-detail-modal"
         data-skill-name={skill.name}
@@ -117,16 +124,16 @@ export function SkillDetailModal({
               data-testid={`skill-modal-name-${skill.name}`}
               className={modalTitleLgClassName}
             >
-              {skill.name}
+              {displayName}
             </h2>
             {skill.source ? (
               <div className="mt-0.5 flex min-w-0 items-center gap-1">
                 <p
                   data-testid={`skill-modal-source-${skill.name}`}
                   className="min-w-0 flex-1 truncate text-xs text-tertiary-alt"
-                  title={skill.source}
+                  title={skillDisplayText(skill.source)}
                 >
-                  {skill.source}
+                  {skillDisplayText(skill.source)}
                 </p>
                 {showCopySource ? (
                   <button
@@ -181,7 +188,7 @@ export function SkillDetailModal({
               data-testid={`skill-modal-description-${skill.name}`}
               className="break-words whitespace-pre-line text-xs text-tertiary-light"
             >
-              {description}
+              {displayDescription}
             </p>
           ) : null}
 
@@ -196,7 +203,7 @@ export function SkillDetailModal({
             <ReadonlyTextArea
               testId={`skill-modal-field-content-${skill.name}`}
               label={t(I18nKey.SETTINGS$SKILLS_CONTENT)}
-              value={skill.content}
+              value={skillDisplayText(skill.content)}
             />
           ) : null}
         </div>

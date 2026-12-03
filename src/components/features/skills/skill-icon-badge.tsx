@@ -1,5 +1,6 @@
 import SkillsIcon from "#/icons/skills.svg?react";
 import { cn } from "#/utils/utils";
+import { skillDisplayName } from "#/extensions/exelyn/branding";
 
 interface SkillIconBadgeProps {
   skillName: string;
@@ -10,7 +11,7 @@ export function SkillIconBadge({ skillName, className }: SkillIconBadgeProps) {
   return (
     <span
       aria-hidden="true"
-      title={skillName}
+      title={skillDisplayName(skillName)}
       data-testid={`skill-icon-${skillName}`}
       className={cn(
         "inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden",

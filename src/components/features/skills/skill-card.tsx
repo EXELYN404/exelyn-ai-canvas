@@ -17,6 +17,11 @@ import {
 } from "#/utils/extension-module-card-classes";
 import { copyToClipboard } from "#/utils/copy-to-clipboard";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
+import {
+  skillDisplayDescription,
+  skillDisplayName,
+  skillDisplayText,
+} from "#/extensions/exelyn/branding";
 
 interface SkillCardProps {
   skill: SkillInfo;
@@ -37,6 +42,8 @@ export function SkillCard({
   const [sourceCopied, setSourceCopied] = React.useState(false);
 
   const description = getSkillCardDescription(skill);
+  const displayName = skillDisplayName(skill.name);
+  const displayDescription = skillDisplayDescription(description);
   const pills = React.useMemo(() => buildSkillPills(skill, t), [skill, t]);
   const showCopySource = isCopyableSkillSource(skill.source);
 
@@ -91,16 +98,16 @@ export function SkillCard({
                 data-testid={`skill-name-${skill.name}`}
                 className="truncate text-sm font-semibold text-contrast"
               >
-                {skill.name}
+                {displayName}
               </h3>
               {skill.source ? (
                 <div className="mt-0.5 flex min-w-0 items-center gap-1">
                   <p
                     data-testid={`skill-source-${skill.name}`}
                     className="min-w-0 flex-1 truncate text-xs text-tertiary-alt"
-                    title={skill.source}
+                    title={skillDisplayText(skill.source)}
                   >
-                    {skill.source}
+                    {skillDisplayText(skill.source)}
                   </p>
                   {showCopySource ? (
                     <button
@@ -140,7 +147,7 @@ export function SkillCard({
               className="min-w-0"
             >
               <p className="line-clamp-2 break-words text-xs leading-relaxed text-tertiary-light">
-                {description}
+                {displayDescription}
               </p>
             </div>
           ) : null}

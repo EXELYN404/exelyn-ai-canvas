@@ -37,3 +37,49 @@ export function brandProfileName(name: string | null | undefined): string {
   if (!name) return "";
   return name === "default" ? PRODUCT_BRAND_NAME : name;
 }
+
+/**
+ * Display-only labels for bundled skills whose slug carries the upstream
+ * brand. The identifier stays untouched because it is what enablement,
+ * triggers, settings and the agent-server resolve against.
+ */
+const SKILL_DISPLAY_NAMES: Record<string, string> = {
+  "openhands-automation": "EXELYN Automations",
+  "openhands-api": "EXELYN API",
+  "openhands-sdk": "EXELYN SDK",
+  "openhands-enterprise-troubleshooting": "EXELYN Enterprise Troubleshooting",
+};
+
+export function skillDisplayName(name: string): string {
+  return SKILL_DISPLAY_NAMES[name] ?? name;
+}
+
+/**
+ * Replace upstream product references in skill copy for display only. The
+ * skill's identifier, triggers and stored settings keep their real values.
+ */
+export function skillDisplayText(text: string): string {
+  return text
+    .replace(/OpenHands Enterprise \(OHE\)/gi, "EXELYN Enterprise")
+    .replace(
+      /openhands-enterprise-troubleshooting/gi,
+      "EXELYN Enterprise Troubleshooting",
+    )
+    .replace(/openhands-automation/gi, "EXELYN Automations")
+    .replace(/openhands-api/gi, "EXELYN API")
+    .replace(/openhands-sdk/gi, "EXELYN SDK")
+    .replace(/@openhands\/extensions/gi, "@exelyn/extensions")
+    .replace(/openhands\.dev/gi, "exelyn.ai")
+    .replace(/all-hands\.dev/gi, "exelyn.ai")
+    .replace(/\bOpenHands\b/g, PRODUCT_BRAND_NAME)
+    .replace(/\bopenhands\b/gi, "exelyn")
+    .replace(/\ball-hands\b/gi, "EXELYN AI")
+    .replace(/\bOHE\b/g, "EXELYN Enterprise");
+}
+
+export function skillDisplayDescription(
+  description: string | null | undefined,
+): string | null {
+  if (!description) return description ?? null;
+  return skillDisplayText(description);
+}

@@ -12,6 +12,10 @@ import {
   type SkillScope,
 } from "#/utils/skill-scope";
 import { isRecommendedSkill } from "#/utils/skill-enablement";
+import {
+  skillDisplayName,
+  skillDisplayText,
+} from "#/extensions/exelyn/branding";
 import { getSkillCardDescription } from "./get-skill-card-description";
 
 export const SKILL_FILTER_QUERY_PARAM = "q";
@@ -249,7 +253,9 @@ function matchesQuery(skill: SkillInfo, query: string): boolean {
 
   const haystacks = [
     skill.name,
+    skillDisplayName(skill.name),
     getSkillCardDescription(skill),
+    skillDisplayText(getSkillCardDescription(skill)),
     skill.description ?? "",
     skill.content ?? "",
     skill.license ?? "",

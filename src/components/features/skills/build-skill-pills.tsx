@@ -15,6 +15,7 @@ import {
   UNCATEGORIZED_SKILL_CATEGORY,
 } from "#/utils/skill-category";
 import { isRecommendedSkill } from "#/utils/skill-enablement";
+import { skillDisplayText } from "#/extensions/exelyn/branding";
 
 type SkillPillVariant = "card" | "detail";
 
@@ -125,7 +126,7 @@ export function buildSkillPills(
           data-testid={pillTestId(testIdPrefix, skill.name, "compatibility")}
           className={SKILL_CARD_PILL_CLASS}
         >
-          {skill.compatibility}
+          {skillDisplayText(skill.compatibility)}
         </span>
       ),
     });
@@ -184,7 +185,7 @@ export function buildSkillPills(
             <span className="font-mono text-3xs text-tertiary-light">
               {key}:
             </span>{" "}
-            {value}
+            {skillDisplayText(value)}
           </span>
         ),
       });
@@ -203,7 +204,7 @@ export function buildSkillPills(
           )}
           className={SKILL_CARD_PILL_CLASS}
         >
-          {trigger}
+          {skillDisplayText(trigger)}
         </span>
       ),
     });

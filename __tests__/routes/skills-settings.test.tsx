@@ -16,6 +16,7 @@ import SkillsService from "#/api/skills-service";
 import AgentProfilesService from "#/api/agent-profiles-service/agent-profiles-service.api";
 import { HttpError } from "@openhands/typescript-client";
 import { ADD_SKILL_EXAMPLE_COMMAND } from "#/constants/skills-docs";
+import { skillDisplayText } from "#/extensions/exelyn/branding";
 import { MOCK_DEFAULT_USER_SETTINGS } from "#/mocks/handlers";
 import { Settings, SkillInfo } from "#/types/settings";
 import { ActiveBackendProvider } from "#/contexts/active-backend-context";
@@ -188,7 +189,7 @@ Full skill body.`,
     ).toHaveTextContent(skill.description!);
     expect(
       within(card).getByTestId(`skill-source-${skill.name}`),
-    ).toHaveTextContent(skill.source!);
+    ).toHaveTextContent(skillDisplayText(skill.source!));
     expect(
       within(card).getByTestId(`skill-icon-${skill.name}`),
     ).toBeInTheDocument();

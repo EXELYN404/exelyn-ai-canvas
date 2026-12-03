@@ -36,6 +36,10 @@ import {
   getEffectiveLocalBackend,
   isNoBackend,
 } from "#/api/backend-registry/active-store";
+import {
+  makeDefaultLocalBackend,
+  shouldAdoptLauncherBackend,
+} from "#/api/backend-registry/default-backend";
 import type { Backend } from "#/api/backend-registry/types";
 import { useActiveBackendContext } from "#/contexts/active-backend-context";
 import {
@@ -150,6 +154,33 @@ function AgentServerBootstrapLoading() {
  */
 function MissingAgentServerScreen() {
   const queryClient = useQueryClient();
+  const { active, updateBackend } = useActiveBackendContext();
+  const launcherBackend = makeDefaultLocalBackend();
+  // A browser that seeded the backend before a deployment moved hosts keeps
+  // the retired URL forever, so the app opens on this screen. When that
+  // seeded entry is the one that failed, adopt the launcher's current
+  // connection instead of asking the user to re-add a backend by hand.
+  const canAdoptLauncherBackend = shouldAdoptLauncherBackend(
+    active.backend,
+    launcherBackend,
+  );
+  const launcherHost = launcherBackend?.host;
+  const launcherApiKey = launcherBackend?.apiKey;
+
+  React.useEffect(() => {
+    if (!canAdoptLauncherBackend || !launcherHost || !launcherApiKey) return;
+    updateBackend(active.backend.id, {
+      host: launcherHost,
+      apiKey: launcherApiKey,
+      launcherManaged: true,
+    });
+  }, [
+    canAdoptLauncherBackend,
+    launcherHost,
+    launcherApiKey,
+    active.backend.id,
+    updateBackend,
+  ]);
 
   // The modal is the no-backend gate. Selecting or adding a reachable
   // backend must re-run the /server_info probe; otherwise the app stays
@@ -163,6 +194,8 @@ function MissingAgentServerScreen() {
       });
     }
   }, [queryClient]);
+
+  if (canAdoptLauncherBackend) return <AgentServerBootstrapLoading />;
 
   return (
     <main

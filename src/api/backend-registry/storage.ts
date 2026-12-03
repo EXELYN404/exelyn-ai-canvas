@@ -3,6 +3,7 @@ import {
   makeDefaultLocalBackend,
   makeLockedCloudBackend,
 } from "./default-backend";
+import { resetBackendHealth } from "./health-store";
 import type {
   Backend,
   BackendAuthMode,
@@ -32,6 +33,8 @@ function isValidBackend(value: unknown): value is Backend {
     typeof v.apiKey === "string" &&
     isValidKind(v.kind) &&
     isValidAuthMode(v.authMode) &&
+    (v.launcherManaged === undefined ||
+      typeof v.launcherManaged === "boolean") &&
     (v.connectionRevision === undefined ||
       (typeof v.connectionRevision === "number" &&
         Number.isSafeInteger(v.connectionRevision) &&
@@ -61,6 +64,12 @@ function shouldSyncLauncherDefaultLocalBackend(
     return false;
   }
 
+  if (backend.launcherManaged !== undefined) return backend.launcherManaged;
+
+  // Entries persisted before `launcherManaged` existed are only refreshed
+  // when they still point at the same host (or a loopback alias). A seeded
+  // entry the user pointed elsewhere is theirs; `MissingAgentServerScreen`
+  // re-adopts the launcher host only when that entry actually fails.
   return (
     backend.host === defaultBackend.host ||
     (isLoopbackUrl(backend.host) && isLoopbackUrl(defaultBackend.host))
@@ -77,12 +86,41 @@ function syncLauncherDefaultLocalBackend(backends: Backend[]): Backend[] {
       return backend;
     }
 
-    if (backend.apiKey === defaultBackend.apiKey) return backend;
+    // Only an entry the launcher still owns may move to a new host. Legacy
+    // entries (no flag) are refreshed in place so a browser on a loopback
+    // alias keeps the URL the local CLI chose.
+    const hostChanged =
+      backend.launcherManaged === true && backend.host !== defaultBackend.host;
+    const adoptsLauncherHost =
+      hostChanged || backend.host === defaultBackend.host;
+    const nextLauncherManaged = adoptsLauncherHost
+      ? true
+      : backend.launcherManaged;
+    const apiKeyChanged = backend.apiKey !== defaultBackend.apiKey;
+
+    if (
+      !hostChanged &&
+      !apiKeyChanged &&
+      nextLauncherManaged === backend.launcherManaged
+    ) {
+      return backend;
+    }
 
     didSync = true;
+    if (hostChanged) {
+      // A failed probe against the retired host may have exhausted the
+      // retry budget and persisted `disabled: true`; without clearing it the
+      // backend would stay red and unpolled until the user edits it by hand.
+      resetBackendHealth(backend.id);
+    }
     return {
       ...backend,
+      host: hostChanged ? defaultBackend.host : backend.host,
       apiKey: defaultBackend.apiKey,
+      launcherManaged: nextLauncherManaged,
+      connectionRevision: hostChanged
+        ? (backend.connectionRevision ?? 0) + 1
+        : backend.connectionRevision,
     };
   });
 

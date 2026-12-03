@@ -11,6 +11,13 @@ export interface Backend {
   /** Changes whenever connection credentials change, invalidating keyed data. */
   connectionRevision?: number;
   /**
+   * Set on the seeded `default-local` entry while the deployment launcher
+   * still owns its connection details. The launcher rewrites `host` and
+   * `apiKey` when it changes its backend URL (for example when a deployment
+   * moves off a retired host); editing either field detaches the entry.
+   */
+  launcherManaged?: boolean;
+  /**
    * Set when `host` reaches a DigitalOcean MARS session — the loopback end
    * of a port-forward tunnel (or the web server's proxy for it). The far end is an
    * ordinary agent-server, so the backend stays `kind: "local"`; this only

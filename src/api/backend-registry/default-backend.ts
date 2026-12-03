@@ -66,5 +66,26 @@ export function makeDefaultLocalBackend(): Backend | null {
     host,
     apiKey,
     kind: "local",
+    launcherManaged: true,
   };
+}
+
+/**
+ * Whether the seeded `default-local` entry should follow the launcher's
+ * current backend. Used when that entry fails to connect: a deployment that
+ * moved its backend host leaves every browser that seeded the old URL stuck
+ * on the recovery screen, so the launcher's host wins. An entry the user
+ * detached (`launcherManaged: false`) is never moved.
+ */
+export function shouldAdoptLauncherBackend(
+  backend: Backend,
+  launcherBackend: Backend | null = makeDefaultLocalBackend(),
+): boolean {
+  return (
+    launcherBackend !== null &&
+    backend.id === SEEDED_DEFAULT_BACKEND_ID &&
+    backend.kind === "local" &&
+    backend.launcherManaged !== false &&
+    backend.host !== launcherBackend.host
+  );
 }

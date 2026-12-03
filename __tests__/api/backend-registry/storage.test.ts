@@ -7,6 +7,12 @@ import {
   writeStoredActiveBackend,
   writeStoredBackends,
 } from "#/api/backend-registry/storage";
+import {
+  __resetHealthStoreForTests,
+  getBackendHealthEntry,
+  recordBackendFailure,
+} from "#/api/backend-registry/health-store";
+import { MAX_CONSECUTIVE_FAILURES } from "#/api/backend-registry/health-storage";
 import type { Backend } from "#/api/backend-registry/types";
 
 const ORIGINAL_LOCATION = window.location;
@@ -21,6 +27,7 @@ function mockWindowLocation(url: string) {
 afterEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  __resetHealthStoreForTests();
   delete (window as unknown as Record<string, unknown>)
     .__AGENT_CANVAS_LOCK_TO_CLOUD__;
   Object.defineProperty(window, "location", {
@@ -300,6 +307,109 @@ describe("backend-registry storage", () => {
       id: "default-local",
       host: "https://example.com",
       apiKey: "stored-session-key",
+    });
+  });
+
+  it("moves a launcher-managed default Local backend to the launcher's current host", () => {
+    vi.stubEnv("VITE_BACKEND_BASE_URL", "https://live-backend.example");
+    vi.stubEnv("VITE_SESSION_API_KEY", "live-key");
+    window.localStorage.setItem(
+      BACKENDS_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "default-local",
+          name: "Local",
+          host: "https://retired-host.example",
+          apiKey: "retired-key",
+          kind: "local",
+          launcherManaged: true,
+          connectionRevision: 2,
+        },
+      ]),
+    );
+
+    expect(readStoredBackends()).toEqual([
+      {
+        id: "default-local",
+        name: "Local",
+        host: "https://live-backend.example",
+        apiKey: "live-key",
+        kind: "local",
+        launcherManaged: true,
+        connectionRevision: 3,
+      },
+    ]);
+  });
+
+  it("keeps a launcher-detached default Local backend on its own host", () => {
+    vi.stubEnv("VITE_BACKEND_BASE_URL", "https://live-backend.example");
+    vi.stubEnv("VITE_SESSION_API_KEY", "live-key");
+    const storedBackend: Backend = {
+      id: "default-local",
+      name: "My own backend",
+      host: "https://mine.example",
+      apiKey: "my-key",
+      kind: "local",
+      launcherManaged: false,
+    };
+    window.localStorage.setItem(
+      BACKENDS_STORAGE_KEY,
+      JSON.stringify([storedBackend]),
+    );
+
+    expect(readStoredBackends()).toEqual([storedBackend]);
+  });
+
+  it("clears persisted health when the launcher moves the seeded host", () => {
+    vi.stubEnv("VITE_BACKEND_BASE_URL", "https://live-backend.example");
+    vi.stubEnv("VITE_SESSION_API_KEY", "live-key");
+    for (let i = 0; i < MAX_CONSECUTIVE_FAILURES; i += 1) {
+      recordBackendFailure("default-local", new Error("backend is down"));
+    }
+    window.localStorage.setItem(
+      BACKENDS_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "default-local",
+          name: "Local",
+          host: "https://retired-host.example",
+          apiKey: "retired-key",
+          kind: "local",
+          launcherManaged: true,
+        },
+      ]),
+    );
+
+    readStoredBackends();
+
+    expect(getBackendHealthEntry("default-local")).toBeNull();
+  });
+
+  it("does not move a legacy loopback entry onto the launcher host", () => {
+    vi.stubEnv("VITE_BACKEND_BASE_URL", "http://127.0.0.1:8000");
+    vi.stubEnv("VITE_SESSION_API_KEY", "fresh-session-key");
+    window.localStorage.setItem(
+      BACKENDS_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "default-local",
+          name: "Local",
+          host: "http://localhost:8000",
+          apiKey: "stored-session-key",
+          kind: "local",
+        },
+      ]),
+    );
+
+    // A second read must stay on the local CLI's own port instead of
+    // treating the first refresh as permission to follow the launcher.
+    expect(readStoredBackends()[0]).toMatchObject({
+      host: "http://localhost:8000",
+      apiKey: "fresh-session-key",
+    });
+    expect(readStoredBackends()[0]).toMatchObject({
+      host: "http://localhost:8000",
+      apiKey: "fresh-session-key",
     });
   });
 

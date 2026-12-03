@@ -150,6 +150,12 @@ export function ActiveBackendProvider({
           ? {
               ...b,
               ...patch,
+              // Pointing the launcher-seeded entry somewhere else makes it
+              // the user's own backend; stop following the deployment URL.
+              launcherManaged:
+                hostChanged || apiKeyChanged
+                  ? (patch.launcherManaged ?? false)
+                  : (patch.launcherManaged ?? b.launcherManaged),
               connectionRevision:
                 hostChanged || apiKeyChanged
                   ? (b.connectionRevision ?? 0) + 1

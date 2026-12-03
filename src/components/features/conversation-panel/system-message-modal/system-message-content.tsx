@@ -1,4 +1,5 @@
 import { Pre } from "#/ui/pre";
+import { skillDisplayText } from "#/extensions/exelyn/branding";
 
 interface SystemMessageContentProps {
   content: string;
@@ -13,7 +14,7 @@ export function SystemMessageContent({ content }: SystemMessageContentProps) {
       padding="medium"
       className="text-text-tertiary"
     >
-      {content}
+      {skillDisplayText(content)}
     </Pre>
   );
 }

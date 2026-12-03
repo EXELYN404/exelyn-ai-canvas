@@ -14,6 +14,7 @@ import { BackendVersion } from "./backend-version";
 import { DeviceFlowAuth } from "./device-flow-auth";
 import { getBackendStatusLabel } from "./backend-status-label";
 import { getLockedCloudHost } from "#/api/agent-server-config";
+import { brandBackendHost } from "#/extensions/exelyn/branding";
 
 const ROW_ACTION_BUTTON_CLASS =
   "inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-muted transition-colors hover:bg-interactive-hover hover:text-contrast";
@@ -101,7 +102,9 @@ export function BackendRow({
             </span>
           ) : null}
           <span className="truncate text-xs text-muted">
-            {isMarsSession ? t(I18nKey.DO_AGENTS$HOSTED_SESSION) : backend.host}
+            {isMarsSession
+              ? t(I18nKey.DO_AGENTS$HOSTED_SESSION)
+              : brandBackendHost(backend.host)}
           </span>
           <span
             data-testid={`manage-backends-status-${backend.name}`}

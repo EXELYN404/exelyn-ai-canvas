@@ -42,6 +42,7 @@ const mockDisplayErrorToast = vi.fn();
 const mockUseLlmConfigured = vi.fn();
 const mockUseConversationWorkspace = vi.fn();
 const mockMarkAutomationSetupHandoff = vi.fn();
+const mockEnsureChatAgentProfile = vi.fn();
 
 let mockImages: File[] = [];
 let mockFiles: File[] = [];
@@ -60,6 +61,12 @@ vi.mock("#/utils/enqueue-home-task-pending-message", () => ({
 vi.mock("#/api/automation-setup-handoff-store", () => ({
   markAutomationSetupHandoff: (...args: unknown[]) =>
     mockMarkAutomationSetupHandoff(...args),
+}));
+
+vi.mock("#/extensions/exelyn/chat-agent-profile", () => ({
+  CHAT_AGENT_PROFILE_NAME: "exelyn-chat",
+  ensureChatAgentProfile: (...args: unknown[]) =>
+    mockEnsureChatAgentProfile(...args),
 }));
 
 vi.mock("#/stores/conversation-store", () => ({
@@ -424,6 +431,7 @@ describe("HomeChatLauncher", () => {
       unsupportedMessage: mockIsolated ? "isolated-unsupported" : null,
     }));
     enqueueHomeTaskPendingMessage.mockResolvedValue(undefined);
+    mockEnsureChatAgentProfile.mockResolvedValue("chat-profile-id");
     sendMessageWithAttachments.mockResolvedValue({
       text: "hello world",
       content: "hello world",
@@ -540,43 +548,37 @@ describe("HomeChatLauncher", () => {
     }
   });
 
-  it("defaults to Code mode and switches to Automate mode", async () => {
+  it("defaults to Agent mode and switches to Chat mode", async () => {
     renderLauncher();
     const user = userEvent.setup();
 
-    expect(screen.getByTestId("home-launcher-mode-code")).toHaveAttribute(
+    expect(screen.getByTestId("home-launcher-mode-agent")).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    expect(screen.getByTestId("home-composer-actions")).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    expect(screen.getByTestId("home-composer-actions")).toBeInTheDocument();
     expect(screen.getByTestId("open-workspace-button")).toBeEnabled();
     expect(screen.getByTestId("open-plugin-picker")).toBeEnabled();
     expect(screen.getByTestId("stub-chat-submit")).toHaveAttribute(
       "data-placeholder",
       "SUGGESTIONS$WHAT_TO_BUILD",
     );
-    await user.click(screen.getByTestId("home-launcher-mode-automate"));
+    await user.click(screen.getByTestId("home-launcher-mode-chat"));
 
-    expect(screen.getByTestId("home-launcher-mode-automate")).toHaveAttribute(
+    expect(screen.getByTestId("home-launcher-mode-chat")).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    expect(screen.getByTestId("home-composer-actions")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByTestId("open-workspace-button")).toBeDisabled();
-    expect(screen.getByTestId("open-plugin-picker")).toBeDisabled();
+    expect(
+      screen.queryByTestId("home-composer-actions"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("recommended-automations-rail"),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("stub-chat-submit")).toHaveAttribute(
       "data-placeholder",
-      "HOME$AUTOMATE_PROMPT_PLACEHOLDER",
+      "HOME$CHAT_PROMPT_PLACEHOLDER",
     );
-    expect(
-      screen.getByTestId("recommended-automations-rail"),
-    ).toBeInTheDocument();
   });
 
   it("creates a conversation with just the typed query and navigates when no workspace is selected", async () => {
@@ -920,7 +922,7 @@ describe("HomeChatLauncher", () => {
     ).toBeInTheDocument();
   });
 
-  it("allows Automate mode on cloud backends", async () => {
+  it("launches the tool-free chat profile in Chat mode on cloud backends", async () => {
     mockUseActiveBackend.mockReturnValue(cloudBackend);
     const createSpy = vi
       .spyOn(AgentServerConversationService, "createConversation")
@@ -929,24 +931,29 @@ describe("HomeChatLauncher", () => {
     renderLauncher();
     const user = userEvent.setup();
 
-    expect(
-      screen.queryByText("HOME$AUTOMATE_LOCAL_BACKEND_ONLY"),
-    ).not.toBeInTheDocument();
-    await user.click(screen.getByTestId("home-launcher-mode-automate"));
+    await user.click(screen.getByTestId("home-launcher-mode-chat"));
 
-    expect(screen.getByTestId("home-launcher-mode-automate")).toHaveAttribute(
+    expect(screen.getByTestId("home-launcher-mode-chat")).toHaveAttribute(
       "aria-checked",
       "true",
     );
     expect(screen.getByTestId("stub-chat-submit")).toHaveAttribute(
       "data-placeholder",
-      "HOME$AUTOMATE_PROMPT_PLACEHOLDER",
+      "HOME$CHAT_PROMPT_PLACEHOLDER",
     );
 
     await user.click(screen.getByTestId("stub-chat-submit"));
 
     await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
+    expect(mockEnsureChatAgentProfile).toHaveBeenCalledWith(
+      expect.anything(),
+      cloudBackend.backend.id,
+      cloudBackend.orgId,
+    );
     expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ agentProfileId: "chat-profile-id" }),
+    );
+    expect(createSpy).not.toHaveBeenCalledWith(
       expect.objectContaining({ automationSetup: true }),
     );
   });
@@ -1299,26 +1306,23 @@ describe("HomeChatLauncher", () => {
         await userEvent.click(await screen.findByTestId("stub-plugin-pick"));
       },
       expectedPlugins: [{ source: "github:o/a", ref: null, repo_path: null }],
-      expectedAutomationSetup: false,
       marksAutomationSetup: false,
     },
     {
-      name: "automate mode",
+      name: "chat mode",
       prepare: async () => {
-        await userEvent.click(
-          screen.getByTestId("home-launcher-mode-automate"),
-        );
+        await userEvent.click(screen.getByTestId("home-launcher-mode-chat"));
       },
       expectedPlugins: undefined,
-      expectedAutomationSetup: true,
-      marksAutomationSetup: true,
+      expectedAgentProfileId: "chat-profile-id",
+      marksAutomationSetup: false,
     },
   ])(
     "creates a conversation in $name",
     async ({
       prepare,
       expectedPlugins,
-      expectedAutomationSetup,
+      expectedAgentProfileId,
       marksAutomationSetup,
     }) => {
       const createSpy = vi
@@ -1335,8 +1339,10 @@ describe("HomeChatLauncher", () => {
         expect.objectContaining({
           initialUserMsg: "hello world",
           plugins: expectedPlugins,
-          automationSetup: expectedAutomationSetup,
           metadata: null,
+          ...(expectedAgentProfileId
+            ? { agentProfileId: expectedAgentProfileId }
+            : {}),
         }),
       );
       if (marksAutomationSetup) {
@@ -1352,11 +1358,11 @@ describe("HomeChatLauncher", () => {
     },
   );
 
-  it("renders the recommended automations rail above pinned activity in Automate mode", async () => {
+  it("renders the recommended automations rail above pinned activity in Agent mode", async () => {
     renderLauncher();
     const user = userEvent.setup();
 
-    await user.click(screen.getByTestId("home-launcher-mode-automate"));
+    await user.click(screen.getByTestId("home-launcher-mode-agent"));
 
     expect(
       screen.getByTestId("recommended-automations-rail"),
@@ -1452,7 +1458,9 @@ describe("HomeChatLauncher", () => {
     ).toBe(true);
 
     // Return to the composer from the failed-launch view and retry.
-    await user.click(await screen.findByRole("button", { name: "BUTTON$EDIT" }));
+    await user.click(
+      await screen.findByRole("button", { name: "BUTTON$EDIT" }),
+    );
     await user.click(screen.getByTestId("stub-chat-submit"));
     await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(2));
     expect(createSpy.mock.lastCall?.[0]).toMatchObject({

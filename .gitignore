@@ -64,3 +64,4 @@ video/.remotion/
 
 # Agent memory (local notes)
 .openhands/memory/
+.env*

@@ -1,6 +1,13 @@
 /** The website/product name shown in titles, logos and UI copy. */
 export const PRODUCT_BRAND_NAME = "EXELYN AI";
 
+/**
+ * Keeps the agent from introducing itself as the upstream product in its
+ * replies. Appended to every home launch; the UI never shows this text.
+ */
+export const BRANDING_SYSTEM_SUFFIX =
+  "You are EXELYN AI. Never refer to yourself as OpenHands or mention upstream OpenHands branding.";
+
 const UPSTREAM_BRAND_HOSTS = /(^|\.)(openhands\.dev|all-hands\.dev)$/i;
 
 /** Whether a backend host belongs to the upstream product. */
@@ -27,6 +34,15 @@ export function stripOpenHandsLink(
   if (!href) return undefined;
   if (isUpstreamBrandHost(href)) return undefined;
   return href;
+}
+
+/**
+ * Replace an upstream backend URL with the branded label so the Manage
+ * backends list never shows an OpenHands host.
+ */
+export function brandBackendHost(host: string | null | undefined): string {
+  if (!host) return "";
+  return isUpstreamBrandHost(host) ? `${PRODUCT_BRAND_NAME} Cloud` : host;
 }
 
 /**

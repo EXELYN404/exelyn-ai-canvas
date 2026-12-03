@@ -1,10 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
 
-export type HomeLauncherMode = "code" | "automate";
+export type HomeLauncherMode = "agent" | "chat";
 
 interface HomeLauncherModeToggleProps {
   mode: HomeLauncherMode;
@@ -50,57 +50,41 @@ function CodeBracketsIcon({ active }: { active: boolean }) {
   );
 }
 
-function AutomateClockIcon({ active }: { active: boolean }) {
-  const handRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const node = handRef.current;
-    if (!node || !active || import.meta.env.MODE === "test") {
-      return undefined;
-    }
-
-    const animation = node.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      {
-        duration: 700,
-        easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
-        fill: "forwards",
-      },
-    );
-
-    return () => {
-      animation.cancel();
-    };
-  }, [active]);
-
+function ChatBubbleIcon({ active }: { active: boolean }) {
   return (
-    <span className="relative inline-flex size-4" aria-hidden>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="absolute inset-0 size-4"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 12V8" />
-      </svg>
-      <span ref={handRef} className="absolute inset-0 size-4 origin-center">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-4"
-        >
-          <path d="M12 12L16.5 15" />
-        </svg>
-      </span>
-    </span>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+      aria-hidden
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      {[0, 1, 2].map((dot) => (
+        <motion.circle
+          key={dot}
+          cx={8.5 + dot * 3.5}
+          cy="12"
+          r="0.9"
+          fill="currentColor"
+          stroke="none"
+          animate={active ? { opacity: [1, 0.25, 1] } : { opacity: 1 }}
+          transition={
+            active
+              ? {
+                  duration: 1.1,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: dot * 0.15,
+                }
+              : { duration: 0.15 }
+          }
+        />
+      ))}
+    </svg>
   );
 }
 
@@ -118,16 +102,16 @@ export function HomeLauncherModeToggle({
     icon: (active: boolean) => ReactNode;
   }> = [
     {
-      value: "code",
-      label: t(I18nKey.COMMON$CODE),
+      value: "agent",
+      label: t(I18nKey.HOME$MODE_AGENT),
       icon: (active) => (
         <CodeBracketsIcon active={active && !disableAnimation} />
       ),
     },
     {
-      value: "automate",
-      label: t(I18nKey.AUTOMATE$SECTION_TITLE),
-      icon: (active) => <AutomateClockIcon active={active} />,
+      value: "chat",
+      label: t(I18nKey.HOME$MODE_CHAT),
+      icon: (active) => <ChatBubbleIcon active={active && !disableAnimation} />,
     },
   ];
 
@@ -140,36 +124,45 @@ export function HomeLauncherModeToggle({
           data-testid="home-launcher-mode-toggle"
           className="inline-flex items-center rounded-full bg-surface-raised p-1 text-sm font-medium"
         >
-          {options.map((option) => {
+          {options.map((option, index) => {
             const isActive = option.value === mode;
             return (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={isActive}
-                data-testid={`home-launcher-mode-${option.value}`}
-                onClick={() => onChange(option.value)}
-                className={cn(
-                  "relative inline-flex items-center gap-2 rounded-full px-5 py-2",
-                  "cursor-pointer transition-colors",
-                  // @spec HL-001 — Labels on the hover pill use the theme's high-emphasis ink
-                  isActive ? "text-contrast" : "text-muted hover:text-contrast",
-                  disableAnimation && isActive && "bg-interactive-hover",
-                )}
-              >
-                {!disableAnimation && isActive ? (
-                  <motion.span
-                    layoutId="home-launch-mode-pill"
-                    className="absolute inset-0 rounded-full bg-interactive-hover"
-                    transition={PILL_TRANSITION}
+              <Fragment key={option.value}>
+                {index > 0 && (
+                  <span
+                    aria-hidden
+                    className="mx-1 h-4 w-px shrink-0 bg-border"
                   />
-                ) : null}
-                <span className="relative z-10 inline-flex size-4 shrink-0 items-center justify-center">
-                  {option.icon(isActive)}
-                </span>
-                <span className="relative z-10">{option.label}</span>
-              </button>
+                )}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  data-testid={`home-launcher-mode-${option.value}`}
+                  onClick={() => onChange(option.value)}
+                  className={cn(
+                    "relative inline-flex items-center gap-2 rounded-full px-5 py-2",
+                    "cursor-pointer transition-colors",
+                    // @spec HL-001 — Labels on the hover pill use the theme's high-emphasis ink
+                    isActive
+                      ? "text-contrast"
+                      : "text-muted hover:text-contrast",
+                    disableAnimation && isActive && "bg-interactive-hover",
+                  )}
+                >
+                  {!disableAnimation && isActive ? (
+                    <motion.span
+                      layoutId="home-launch-mode-pill"
+                      className="absolute inset-0 rounded-full bg-interactive-hover"
+                      transition={PILL_TRANSITION}
+                    />
+                  ) : null}
+                  <span className="relative z-10 inline-flex size-4 shrink-0 items-center justify-center">
+                    {option.icon(isActive)}
+                  </span>
+                  <span className="relative z-10">{option.label}</span>
+                </button>
+              </Fragment>
             );
           })}
         </div>

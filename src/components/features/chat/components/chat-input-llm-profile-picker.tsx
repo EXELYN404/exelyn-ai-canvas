@@ -21,7 +21,7 @@ import { brandProfileName } from "#/extensions/exelyn/branding";
 import { useModelCatalogWarning } from "#/hooks/use-model-catalog-warning";
 import { ModelCatalogWarning } from "#/components/shared/model-catalog-warning";
 
-const PROFILE_LABEL_MAX_CHARS = 18;
+const PROFILE_LABEL_MAX_CHARS = 28;
 
 function truncateLabel(label: string): string {
   return label.length <= PROFILE_LABEL_MAX_CHARS
@@ -79,7 +79,7 @@ export function ChatInputLlmProfileMenuContent({
               ContextMenu <ul> without exposing the label as a menu item. */}
           <li role="presentation" className="px-2 pt-1 pb-0.5">
             <Typography.Text className="menu-caption-text font-medium text-text-dim uppercase tracking-wide leading-4">
-              {t(I18nKey.SETTINGS$AVAILABLE_PROFILES)}
+              {t(I18nKey.HOME$MODEL_LABEL)}
             </Typography.Text>
           </li>
           {profiles.map((profile) => {
@@ -184,6 +184,7 @@ export function ChatInputLlmProfilePicker() {
     isLoading,
     isSwitching,
   } = useChatInputLlmProfileState();
+  const freeModels = useFreeModels();
   const isModelUnlisted = useModelCatalogWarning();
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -225,8 +226,13 @@ export function ChatInputLlmProfilePicker() {
     return null;
   }
 
+  const modelLabel = currentProfileModel
+    ? formatModelPillLabel(currentProfileModel, freeModels)
+    : null;
   const label = currentProfileName
-    ? brandProfileName(currentProfileName)
+    ? modelLabel
+      ? `${brandProfileName(currentProfileName)} · ${modelLabel}`
+      : brandProfileName(currentProfileName)
     : t(I18nKey.LLM$SELECT_MODEL_PLACEHOLDER);
 
   return (
@@ -234,8 +240,8 @@ export function ChatInputLlmProfilePicker() {
       <button
         ref={triggerRef}
         type="button"
-        className={cn(chatInputPillButtonClassName, "max-w-50")}
-        title={currentProfileName ?? undefined}
+        className={cn(chatInputPillButtonClassName, "max-w-60")}
+        title={currentProfileName ? label : undefined}
         data-testid="chat-input-llm-profile"
         aria-expanded={isPopoverOpen}
         aria-haspopup="dialog"

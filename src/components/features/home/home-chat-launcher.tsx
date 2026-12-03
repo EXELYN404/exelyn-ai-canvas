@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ConversationStartupProgress } from "#/components/features/chat/conversation-startup-progress";
 import { CustomChatInput } from "#/components/features/chat/custom-chat-input";
 import { useActiveBackend } from "#/contexts/active-backend-context";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCreateConversation } from "#/hooks/mutation/use-create-conversation";
 import { useLocalWorkspaces } from "#/hooks/query/use-local-workspaces";
 import { useLlmProfiles } from "#/hooks/query/use-llm-profiles";
@@ -45,10 +46,11 @@ import {
 import { useSettings } from "#/hooks/query/use-settings";
 import { WorkspaceModeSelector } from "#/components/features/chat/workspace-mode-selector";
 import type { PluginSpec } from "#/api/conversation-service/agent-server-conversation-service.types";
-import { markAutomationSetupHandoff } from "#/api/automation-setup-handoff-store";
 import { PluginPickerModal } from "#/components/features/plugins/plugin-picker-modal";
 import { PluginPickerTrigger } from "#/components/features/plugins/plugin-picker-trigger";
 import { RecommendedAutomationsLauncher } from "#/components/features/automations/recommended-automations-launcher";
+import { ensureChatAgentProfile } from "#/extensions/exelyn/chat-agent-profile";
+import { BRANDING_SYSTEM_SUFFIX } from "#/extensions/exelyn/branding";
 import { useHomeRecommendedAutomationsDismissed } from "./use-home-recommended-automations-dismissed";
 import { writeHomeRecommendedAutomationsDismissed } from "./home-recommended-automations-storage";
 import { PinnedAutomationsDashboard } from "./featured-automations/pinned-automations-dashboard";
@@ -119,9 +121,9 @@ export function HomeChatLauncher() {
     useHomeRecommendedAutomationsDismissed();
   const [selectedPlugins, setSelectedPlugins] = useState<PluginSpec[]>([]);
   const [isPluginPickerOpen, setIsPluginPickerOpen] = useState(false);
-  const [launcherMode, setLauncherMode] = useState<HomeLauncherMode>("code");
+  const [launcherMode, setLauncherMode] = useState<HomeLauncherMode>("agent");
   const displayedLauncherMode = launcherMode;
-  const isAutomateMode = launcherMode === "automate";
+  const isChatMode = launcherMode === "chat";
   const handleLauncherModeChange = setLauncherMode;
   const isMountedRef = useRef(true);
 
@@ -134,6 +136,7 @@ export function HomeChatLauncher() {
 
   // The launcher reports a failed create itself (see handleSubmit), so the
   // global mutation error toast is turned off to keep it to one toast.
+  const queryClient = useQueryClient();
   const { mutateAsync: createConversation, isPending } = useCreateConversation({
     disableToast: true,
   });
@@ -230,8 +233,8 @@ export function HomeChatLauncher() {
     const suppressRouterAtStart = hasPendingHomeModelPick(backend.id, orgId);
     let variables: Parameters<typeof createConversation>[0] = {
       query: hasAttachments ? undefined : trimmed || undefined,
-      automationSetup: isAutomateMode,
       entryPoint: "home_chat_launcher",
+      systemMessageSuffix: BRANDING_SYSTEM_SUFFIX,
       ...(suppressRouterAtStart ? { suppressRouterAtStart: true } : {}),
     };
     // An isolated backend owns its workspace, so a host selection left over
@@ -265,7 +268,7 @@ export function HomeChatLauncher() {
     // Explicitly-attached plugins are additive on top of any ambient set and
     // are resolved from git at run time. Omitted entirely when none selected so
     // nothing attaches unless the user picked it.
-    if (!isAutomateMode && selectedPlugins.length > 0) {
+    if (!isChatMode && selectedPlugins.length > 0) {
       variables = { ...variables, plugins: selectedPlugins };
     }
 
@@ -277,11 +280,6 @@ export function HomeChatLauncher() {
     ) {
       variables = { ...variables, llmProfile: homeLlmProfile };
     }
-
-    const openAutomationSetupMode = (conversationId: string) => {
-      if (!isAutomateMode) return;
-      markAutomationSetupHandoff(conversationId);
-    };
 
     // Most creates resolve quickly and navigate away, so an immediate loading
     // toast only flashes. Show it only once the request is noticeably slow,
@@ -316,6 +314,19 @@ export function HomeChatLauncher() {
       let createdTarget: string | null = null;
       let launchGithubSelection: typeof homeGithubSelection = null;
       try {
+        // Chat mode launches the tool-free EXELYN chat profile. If the backend
+        // cannot host profiles, the normal launch still works (just with tools).
+        if (isChatMode) {
+          const chatProfileId = await ensureChatAgentProfile(
+            queryClient,
+            backend.id,
+            orgId,
+          ).catch(() => null);
+          if (chatProfileId) {
+            variables = { ...variables, agentProfileId: chatProfileId };
+          }
+        }
+
         if (isLocal && !isolated && homeGithubSelection) {
           // Re-clone right before the launch: the Space's /tmp is lost on a
           // restart even though the selection persists in localStorage.
@@ -342,12 +353,15 @@ export function HomeChatLauncher() {
               gitProvider: "github",
               branch: refreshed.branch,
             },
-            systemMessageSuffix: buildRepoContext(
-              refreshed,
-              (tree?.items ?? [])
-                .filter((entry) => entry.type === "blob")
-                .map((entry) => entry.path),
-            ),
+            systemMessageSuffix: [
+              buildRepoContext(
+                refreshed,
+                (tree?.items ?? [])
+                  .filter((entry) => entry.type === "blob")
+                  .map((entry) => entry.path),
+              ),
+              BRANDING_SYSTEM_SUFFIX,
+            ].join("\n\n"),
           };
           launchGithubSelection = refreshed;
           setHomeGithubSelection(refreshed);
@@ -414,14 +428,12 @@ export function HomeChatLauncher() {
               imagesMarkedUploadAsFile,
             });
             if (clientLaunchId) {
-              openAutomationSetupMode(targetConversationId);
               useConversationLaunchStore
                 .getState()
                 .update(clientLaunchId, { targetId: targetConversationId });
               return;
             }
             if (!ownsLaunch()) return;
-            openAutomationSetupMode(targetConversationId);
             navigate(`/conversations/${targetConversationId}`);
             return;
           } else {
@@ -452,14 +464,12 @@ export function HomeChatLauncher() {
         }
 
         if (clientLaunchId) {
-          openAutomationSetupMode(targetConversationId);
           useConversationLaunchStore
             .getState()
             .update(clientLaunchId, { targetId: targetConversationId });
           return;
         }
         if (!ownsLaunch()) return;
-        openAutomationSetupMode(targetConversationId);
         navigate(`/conversations/${targetConversationId}`);
       } catch (error) {
         dismissCreatingToast({ immediately: true });
@@ -574,8 +584,8 @@ export function HomeChatLauncher() {
             onFilesPaste={handleUpload}
             disabled={isCreating || llmBlocked || !!activeLaunch}
             placeholder={
-              isAutomateMode
-                ? t(I18nKey.HOME$AUTOMATE_PROMPT_PLACEHOLDER)
+              isChatMode
+                ? t(I18nKey.HOME$CHAT_PROMPT_PLACEHOLDER)
                 : t(I18nKey.SUGGESTIONS$WHAT_TO_BUILD)
             }
           />
@@ -597,92 +607,90 @@ export function HomeChatLauncher() {
             )}
           </p>
         )}
-        <div
-          data-testid="home-composer-actions"
-          aria-disabled={isAutomateMode}
-          className={cn(
-            "flex items-center justify-start gap-2",
-            activeLaunch && "hidden",
-            isAutomateMode && "pointer-events-none opacity-40",
-          )}
-        >
-          {hasSelection ? (
-            <HomeGitControlBarPreview
-              workspace={pendingWorkspace}
-              repository={repositorySelection?.repository}
-              branch={repositorySelection?.branch}
-              provider={repositorySelection?.provider}
-              workspaceMode={effectiveWorkspaceMode}
-              workspaceModes={workspaceModes}
-              backendKind={backend.kind}
-              onRepoClick={() => setIsDialogOpen(true)}
-              onClear={
-                isLocal
-                  ? () => setPendingWorkspace(null)
-                  : clearRepositorySelection
-              }
-              onWorkspaceModeChange={setWorkspaceMode}
+        {!isChatMode && (
+          <div
+            data-testid="home-composer-actions"
+            className={cn(
+              "flex items-center justify-start gap-2",
+              activeLaunch && "hidden",
+            )}
+          >
+            {hasSelection ? (
+              <HomeGitControlBarPreview
+                workspace={pendingWorkspace}
+                repository={repositorySelection?.repository}
+                branch={repositorySelection?.branch}
+                provider={repositorySelection?.provider}
+                workspaceMode={effectiveWorkspaceMode}
+                workspaceModes={workspaceModes}
+                backendKind={backend.kind}
+                onRepoClick={() => setIsDialogOpen(true)}
+                onClear={
+                  isLocal
+                    ? () => setPendingWorkspace(null)
+                    : clearRepositorySelection
+                }
+                onWorkspaceModeChange={setWorkspaceMode}
+              />
+            ) : homeGithubSelection && !isolated ? null : (
+              <OpenLauncherButton
+                kind={isLocal ? "local" : "cloud"}
+                onClick={() => setIsDialogOpen(true)}
+                disabled={isCreating || Boolean(workspacesUnsupportedMessage)}
+                disabledTooltip={workspacesUnsupportedMessage}
+              />
+            )}
+            {isLocal && !isolated ? (
+              <GithubRepoSelector
+                variant="home"
+                onSelected={() => {
+                  setPendingWorkspace(null);
+                  setPickedWorkspaceMode("local_repo");
+                }}
+                onCleared={() => {
+                  setHomeGithubSelection(null);
+                  setPickedWorkspaceMode(null);
+                }}
+              />
+            ) : null}
+            {isLocal &&
+            !hasSelection &&
+            !homeGithubSelection &&
+            workspaceModes.length > 0 ? (
+              <WorkspaceModeSelector
+                value={effectiveWorkspaceMode}
+                options={workspaceModes}
+                backendKind={backend.kind}
+                onChange={setWorkspaceMode}
+              />
+            ) : null}
+            <PluginPickerTrigger
+              count={selectedPlugins.length}
+              onClick={() => setIsPluginPickerOpen(true)}
+              disabled={isCreating}
             />
-          ) : homeGithubSelection && !isolated ? null : (
-            <OpenLauncherButton
-              kind={isLocal ? "local" : "cloud"}
-              onClick={() => setIsDialogOpen(true)}
-              disabled={
-                isCreating ||
-                isAutomateMode ||
-                Boolean(workspacesUnsupportedMessage)
-              }
-              disabledTooltip={workspacesUnsupportedMessage}
-            />
-          )}
-          {isLocal && !isolated && !isAutomateMode ? (
-            <GithubRepoSelector
-              variant="home"
-              onSelected={() => {
-                setPendingWorkspace(null);
-                setPickedWorkspaceMode("local_repo");
-              }}
-              onCleared={() => {
-                setHomeGithubSelection(null);
-                setPickedWorkspaceMode(null);
-              }}
-            />
-          ) : null}
-          {isLocal &&
-          !hasSelection &&
-          !homeGithubSelection &&
-          workspaceModes.length > 0 ? (
-            <WorkspaceModeSelector
-              value={effectiveWorkspaceMode}
-              options={workspaceModes}
-              backendKind={backend.kind}
-              onChange={setWorkspaceMode}
-            />
-          ) : null}
-          <PluginPickerTrigger
-            count={selectedPlugins.length}
-            onClick={() => setIsPluginPickerOpen(true)}
-            disabled={isCreating || isAutomateMode}
-          />
-        </div>
+          </div>
+        )}
 
-        <div
-          className={cn(
-            "mt-8 flex w-full flex-col gap-8",
-            activeLaunch && "hidden",
-          )}
-        >
-          {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
-          {!isRecommendedAutomationsDismissed && (
-            <RecommendedAutomationsLauncher
-              variant="rail"
-              dismissible
-              onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
-            />
-          )}
-          <PinnedAutomationsDashboard />
-          <RunningAutomationsList />
-        </div>
+        {!isChatMode && (
+          <div
+            className={cn(
+              "mt-8 flex w-full flex-col gap-8",
+              activeLaunch && "hidden",
+            )}
+          >
+            {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
+            {!isRecommendedAutomationsDismissed && (
+              <RecommendedAutomationsLauncher
+                variant="rail"
+                dismissible
+                onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
+              />
+            )}
+            <PinnedAutomationsDashboard />
+            <RunningAutomationsList />
+          </div>
+        )}
       </div>
 
       {isLocal ? (

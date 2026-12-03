@@ -59,6 +59,8 @@ interface SidebarNavLinkProps {
   forceActive?: boolean;
   /** When true, never shows the active style, even on a matching path. */
   forceInactive?: boolean;
+  /** Runs before navigation, e.g. to preselect the launcher mode. */
+  onActivate?: () => void;
   /** Pin-as-home toggle; rendered only when the sidebar is expanded. */
   pinAction?: SidebarNavLinkPinAction;
   /** Always-visible "+" action; rendered only when the sidebar is expanded. */
@@ -77,6 +79,7 @@ export function SidebarNavLink({
   hoverContent,
   forceActive = false,
   forceInactive = false,
+  onActivate,
   pinAction,
   addAction,
 }: SidebarNavLinkProps) {
@@ -105,7 +108,9 @@ export function SidebarNavLink({
       onClick={(e) => {
         if (disabled) {
           e.preventDefault();
+          return;
         }
+        onActivate?.();
       }}
       className={cn(
         sidebarNavRowClassName({ indent, collapsed }),

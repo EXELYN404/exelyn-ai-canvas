@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import type { HomeLauncherMode } from "#/stores/home-launcher-mode-store";
 
-export type HomeLauncherMode = "agent" | "chat";
+export type { HomeLauncherMode };
 
 interface HomeLauncherModeToggleProps {
   mode: HomeLauncherMode;

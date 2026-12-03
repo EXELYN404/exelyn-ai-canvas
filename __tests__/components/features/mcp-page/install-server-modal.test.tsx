@@ -1587,7 +1587,7 @@ describe("InstallServerModal", () => {
         {
           id: "cloud-1",
           name: "Cloud",
-          host: "https://app.all-hands.dev",
+          host: "https://cloud.example.com",
           apiKey: "k",
           kind: "cloud",
         },
@@ -1667,7 +1667,7 @@ describe("InstallServerModal", () => {
 
       // Assert
       expect(openSpy).toHaveBeenCalledWith(
-        "https://app.all-hands.dev/settings/integrations",
+        "https://cloud.example.com/settings/integrations",
         "_blank",
         "noopener,noreferrer",
       );

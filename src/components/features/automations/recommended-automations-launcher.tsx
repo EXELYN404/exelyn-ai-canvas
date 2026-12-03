@@ -426,12 +426,18 @@ export function RecommendedAutomationsLauncher({
   };
 
   const handleUseBuiltInIntegration = () => {
+    const automation = builtInChoice?.automation;
     setBuiltInChoice(null);
-    window.open(
-      cloudIntegrationsUrl(activeBackend.backend, activeBackend.orgId),
-      "_blank",
-      "noopener,noreferrer",
+    const url = cloudIntegrationsUrl(
+      activeBackend.backend,
+      activeBackend.orgId,
     );
+    if (!url) {
+      // Upstream hosts have no EXELYN integrations page; install locally.
+      if (automation) proceedWithLocalLaunch(automation);
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleContinuePollingSetup = () => {

@@ -1,13 +1,9 @@
 import { http, HttpResponse } from "msw";
 
-// Block both the direct PostHog ingestion endpoint and the EXELYN AI reverse
-// proxy (z.openhands.dev) used by the library telemetry service so mock-mode
-// builds never send analytics events to PostHog.
+// Block the PostHog ingestion endpoints so mock-mode builds never send
+// analytics events.
 export const ANALYTICS_HANDLERS = [
-  http.post("https://us.i.posthog.com/e", async () =>
-    HttpResponse.json(null, { status: 200 }),
-  ),
-  http.post("https://z.openhands.dev/*", async () =>
+  http.post("https://us.i.posthog.com/*", async () =>
     HttpResponse.json(null, { status: 200 }),
   ),
 ];

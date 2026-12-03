@@ -3,6 +3,20 @@ export const PRODUCT_BRAND_NAME = "EXELYN AI";
 
 const UPSTREAM_BRAND_HOSTS = /(^|\.)(openhands\.dev|all-hands\.dev)$/i;
 
+/** Whether a backend host belongs to the upstream product. */
+export function isUpstreamBrandHost(host: string | null | undefined): boolean {
+  if (!host) return false;
+  try {
+    const url = new URL(
+      host.includes("://") ? host : `https://${host}`,
+      "https://exelyn.invalid",
+    );
+    return UPSTREAM_BRAND_HOSTS.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Drop links to the upstream product's sites. Callers render the link text as
  * plain text instead, so no OpenHands URL reaches the UI.
@@ -11,12 +25,7 @@ export function stripOpenHandsLink(
   href: string | undefined,
 ): string | undefined {
   if (!href) return undefined;
-  try {
-    const url = new URL(href, "https://exelyn.invalid");
-    if (UPSTREAM_BRAND_HOSTS.test(url.hostname)) return undefined;
-  } catch {
-    return href;
-  }
+  if (isUpstreamBrandHost(href)) return undefined;
   return href;
 }
 

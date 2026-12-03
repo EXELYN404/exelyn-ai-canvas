@@ -4,6 +4,7 @@ import { I18nKey } from "#/i18n/declaration";
 import { useActiveBackendContext } from "#/contexts/active-backend-context";
 import { isNoBackend } from "#/api/backend-registry/active-store";
 import { getLockedCloudHost } from "#/api/agent-server-config";
+import { isUpstreamBrandHost } from "#/extensions/exelyn/branding";
 import { cn } from "#/utils/utils";
 import {
   SIDEBAR_ICON_SLOT_CLASS,
@@ -24,6 +25,8 @@ export function CloudSettingsLink() {
   const { backend, orgId } = active;
 
   if (isNoBackend(backend) || backend.kind !== "cloud") return null;
+  // Never send users to the upstream product's settings page.
+  if (isUpstreamBrandHost(backend.host)) return null;
 
   const isLockedToCloud = getLockedCloudHost() !== null;
 

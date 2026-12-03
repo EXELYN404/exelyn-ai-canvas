@@ -4,6 +4,7 @@ import { I18nKey } from "#/i18n/declaration";
 import { useActiveBackendContext } from "#/contexts/active-backend-context";
 import { isNoBackend } from "#/api/backend-registry/active-store";
 import { cloudIntegrationsUrl } from "#/utils/cloud-integrations-url";
+import { isUpstreamBrandHost } from "#/extensions/exelyn/branding";
 import { cn } from "#/utils/utils";
 import {
   SIDEBAR_ICON_SLOT_CLASS,
@@ -23,8 +24,11 @@ export function IntegrationsSettingsLink() {
   const { backend, orgId } = active;
 
   if (isNoBackend(backend) || backend.kind !== "cloud") return null;
+  // Never send users to the upstream product's integrations page.
+  if (isUpstreamBrandHost(backend.host)) return null;
 
   const integrationsUrl = cloudIntegrationsUrl(backend, orgId);
+  if (!integrationsUrl) return null;
 
   return (
     <a

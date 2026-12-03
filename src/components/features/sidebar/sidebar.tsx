@@ -294,8 +294,6 @@ export function Sidebar() {
     showCollapsedExpandButton,
     isExtensionsActive,
     currentPath,
-    activeBackend: active.backend,
-    activeOrgId: active.orgId,
     activeBackendHealth,
     collapsedBackendPopoverOpen,
     setCollapsedBackendPopoverOpen,

@@ -45,11 +45,9 @@ export function NativeIntegrationPanel({
   }
 
   const openIntegrations = () => {
-    window.open(
-      cloudIntegrationsUrl(backend, orgId),
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const url = cloudIntegrationsUrl(backend, orgId);
+    if (!url) return;
+    window.open(url, "_blank", "noopener,noreferrer");
     setHasOpenedIntegrations(true);
   };
 

@@ -13,7 +13,7 @@ import { CloudSettingsLink } from "#/components/features/settings/cloud-settings
 const cloudBackend: Backend = {
   id: "cloud-1",
   name: "EXELYN AI Cloud",
-  host: "https://app.all-hands.dev",
+  host: "https://cloud.exelyn.example",
   apiKey: "token",
   kind: "cloud",
 };
@@ -58,7 +58,10 @@ describe("CloudSettingsLink", () => {
     renderWithProviders();
 
     const link = screen.getByTestId("settings-cloud-link");
-    expect(link).toHaveAttribute("href", "https://app.all-hands.dev/settings");
+    expect(link).toHaveAttribute(
+      "href",
+      "https://cloud.exelyn.example/settings",
+    );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     // The test i18n mock returns the key verbatim; the human label
@@ -68,7 +71,7 @@ describe("CloudSettingsLink", () => {
 
   it("strips a trailing slash when building the cloud settings URL", () => {
     setRegisteredBackends([
-      { ...cloudBackend, host: "https://app.all-hands.dev/" },
+      { ...cloudBackend, host: "https://cloud.exelyn.example/" },
     ]);
     setActiveSelection({ backendId: cloudBackend.id });
 
@@ -76,13 +79,13 @@ describe("CloudSettingsLink", () => {
 
     expect(screen.getByTestId("settings-cloud-link")).toHaveAttribute(
       "href",
-      "https://app.all-hands.dev/settings",
+      "https://cloud.exelyn.example/settings",
     );
   });
 
   it("opens in the same tab without the external-link icon when locked to Cloud", () => {
     // Arrange: an OHE/SaaS-hosted canvas locked to the active cloud host
-    vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://app.all-hands.dev");
+    vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://cloud.exelyn.example");
     setRegisteredBackends([cloudBackend]);
     setActiveSelection({ backendId: cloudBackend.id });
 
@@ -91,7 +94,10 @@ describe("CloudSettingsLink", () => {
 
     // Assert: same tab (Back returns to the canvas) and no "new tab" hint
     const link = screen.getByTestId("settings-cloud-link");
-    expect(link).toHaveAttribute("href", "https://app.all-hands.dev/settings");
+    expect(link).toHaveAttribute(
+      "href",
+      "https://cloud.exelyn.example/settings",
+    );
     expect(link).not.toHaveAttribute("target");
     expect(link).not.toHaveAttribute("rel");
     expect(link.querySelector("svg.lucide-external-link")).toBeNull();
@@ -105,8 +111,19 @@ describe("CloudSettingsLink", () => {
 
     expect(screen.getByTestId("settings-cloud-link")).toHaveAttribute(
       "href",
-      "https://app.all-hands.dev/settings?org=org-123",
+      "https://cloud.exelyn.example/settings?org=org-123",
     );
+  });
+
+  it("renders nothing for an upstream OpenHands cloud host", () => {
+    setRegisteredBackends([
+      { ...cloudBackend, host: "https://app.all-hands.dev" },
+    ]);
+    setActiveSelection({ backendId: cloudBackend.id });
+
+    renderWithProviders();
+
+    expect(screen.queryByTestId("settings-cloud-link")).toBeNull();
   });
 
   it("renders nothing when a local backend is active", () => {

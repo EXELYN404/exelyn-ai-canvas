@@ -226,39 +226,29 @@ describe("Sidebar with Cloud Backend", () => {
     vi.unstubAllEnvs();
   });
 
-  it("opens cloud settings in new tab when connected to cloud backend", () => {
+  it("opens in-app settings when connected to a cloud backend", () => {
     useSidebarStore.setState({ collapsed: true });
     renderSidebar("/conversations");
 
     const settingsLink = screen.getByTestId("collapsed-settings-link");
     expect(settingsLink).toBeInTheDocument();
-    expect(settingsLink).toHaveAttribute("target", "_blank");
-    expect(settingsLink).toHaveAttribute(
-      "href",
-      "https://cloud.example.com/settings?org=org-1",
-    );
+    expect(settingsLink).toHaveAttribute("href", "/settings");
+    expect(settingsLink).not.toHaveAttribute("target");
+    expect(settingsLink).not.toHaveAttribute("rel");
   });
 
-  it("omits the org param from the cloud settings link when no org is active", () => {
+  it("keeps settings in-app regardless of the active org", () => {
     cloudBackendMock.orgId = null;
     useSidebarStore.setState({ collapsed: true });
     renderSidebar("/conversations");
 
     expect(screen.getByTestId("collapsed-settings-link")).toHaveAttribute(
       "href",
-      "https://cloud.example.com/settings",
+      "/settings",
     );
   });
 
-  it("cloud settings link has correct rel attribute", () => {
-    useSidebarStore.setState({ collapsed: true });
-    renderSidebar("/conversations");
-
-    const settingsLink = screen.getByTestId("collapsed-settings-link");
-    expect(settingsLink).toHaveAttribute("rel", "noopener noreferrer");
-  });
-
-  it("opens cloud settings in the same tab when locked to Cloud", () => {
+  it("keeps settings in-app when locked to Cloud", () => {
     // Arrange: an OHE/SaaS-hosted canvas locked to the active cloud host
     vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://cloud.example.com");
     useSidebarStore.setState({ collapsed: true });
@@ -266,12 +256,9 @@ describe("Sidebar with Cloud Backend", () => {
     // Act
     renderSidebar("/conversations");
 
-    // Assert: same tab, so browser Back returns to the canvas
+    // Assert: settings never leave the canvas for the upstream host
     const settingsLink = screen.getByTestId("collapsed-settings-link");
-    expect(settingsLink).toHaveAttribute(
-      "href",
-      "https://cloud.example.com/settings?org=org-1",
-    );
+    expect(settingsLink).toHaveAttribute("href", "/settings");
     expect(settingsLink).not.toHaveAttribute("target");
     expect(settingsLink).not.toHaveAttribute("rel");
   });

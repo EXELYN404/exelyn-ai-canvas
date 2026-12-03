@@ -13,7 +13,7 @@ import { IntegrationsSettingsLink } from "#/components/features/settings/integra
 const cloudBackend: Backend = {
   id: "cloud-1",
   name: "EXELYN AI Cloud",
-  host: "https://app.all-hands.dev",
+  host: "https://cloud.exelyn.example",
   apiKey: "token",
   kind: "cloud",
 };
@@ -55,7 +55,7 @@ describe("IntegrationsSettingsLink", () => {
     const link = screen.getByTestId("settings-integrations-link");
     expect(link).toHaveAttribute(
       "href",
-      "https://app.all-hands.dev/settings/integrations",
+      "https://cloud.exelyn.example/settings/integrations",
     );
     expect(link).toHaveAttribute("target", "_blank");
   });
@@ -71,24 +71,21 @@ describe("IntegrationsSettingsLink", () => {
     // Assert
     expect(screen.getByTestId("settings-integrations-link")).toHaveAttribute(
       "href",
-      "https://app.all-hands.dev/settings/integrations?org=org-123",
+      "https://cloud.exelyn.example/settings/integrations?org=org-123",
     );
   });
 
-  it("renders a direct Integrations shortcut when the canvas is locked to a Cloud host", () => {
-    // Arrange — SaaS / self-hosted OHE serve the canvas with `--lock-to-cloud`;
-    // keep Integrations visible beside the broader All Cloud Settings link.
-    vi.stubEnv("VITE_LOCK_TO_CLOUD", "https://app.all-hands.dev");
-    setRegisteredBackends([cloudBackend]);
+  it("renders nothing for an upstream OpenHands cloud host", () => {
+    // Arrange
+    setRegisteredBackends([
+      { ...cloudBackend, host: "https://app.all-hands.dev" },
+    ]);
     setActiveSelection({ backendId: cloudBackend.id });
 
     // Act
     renderWithProviders();
 
     // Assert
-    expect(screen.getByTestId("settings-integrations-link")).toHaveAttribute(
-      "href",
-      "https://app.all-hands.dev/settings/integrations",
-    );
+    expect(screen.queryByTestId("settings-integrations-link")).toBeNull();
   });
 });

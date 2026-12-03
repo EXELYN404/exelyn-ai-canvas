@@ -545,7 +545,7 @@ describe("BackendSelector", () => {
       );
       expect(
         screen.getByTestId("backend-selector-settings-link"),
-      ).toHaveAttribute("href", `${backend.host}/settings?org=current-org`);
+      ).toHaveAttribute("href", "/settings");
       expect(getCloudOrganizationMe).not.toHaveBeenCalledWith(
         "removed-org",
         expect.anything(),
@@ -1076,7 +1076,7 @@ describe("BackendSelector", () => {
       expect(link).not.toHaveAttribute("target", "_blank");
     });
 
-    it("renders the settings link as an external anchor for a cloud backend", async () => {
+    it("renders the settings link as an in-app link for a cloud backend", async () => {
       let cloudId = "";
       renderWithProviders(
         <TestSeed
@@ -1090,15 +1090,12 @@ describe("BackendSelector", () => {
       );
 
       const link = screen.getByTestId("backend-selector-settings-link");
-      expect(link).toHaveAttribute(
-        "href",
-        `${SEED_CLOUD_PRODUCTION.host}/settings`,
-      );
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(link).toHaveAttribute("href", "/settings");
+      expect(link).not.toHaveAttribute("target", "_blank");
+      expect(link).not.toHaveAttribute("rel");
     });
 
-    it("passes the active org to the cloud settings link", () => {
+    it("keeps the settings link in-app regardless of the active org", () => {
       let cloudId = "";
       renderWithProviders(
         <TestSeed
@@ -1113,13 +1110,10 @@ describe("BackendSelector", () => {
 
       expect(
         screen.getByTestId("backend-selector-settings-link"),
-      ).toHaveAttribute(
-        "href",
-        `${SEED_CLOUD_PRODUCTION.host}/settings?org=org-2`,
-      );
+      ).toHaveAttribute("href", "/settings");
     });
 
-    it("renders the cloud settings link as a same-tab anchor when locked to Cloud", async () => {
+    it("keeps the settings link in-app when locked to Cloud", async () => {
       // Arrange: an OHE/SaaS-hosted canvas locked to the active cloud host
       vi.stubEnv("VITE_LOCK_TO_CLOUD", SEED_CLOUD_PRODUCTION.host);
       let cloudId = "";
@@ -1136,12 +1130,9 @@ describe("BackendSelector", () => {
         </TestSeed>,
       );
 
-      // Assert: same tab, so browser Back returns to the canvas
+      // Assert: settings stay inside the canvas, never the upstream host
       const link = screen.getByTestId("backend-selector-settings-link");
-      expect(link).toHaveAttribute(
-        "href",
-        `${SEED_CLOUD_PRODUCTION.host}/settings`,
-      );
+      expect(link).toHaveAttribute("href", "/settings");
       expect(link).not.toHaveAttribute("target");
       expect(link).not.toHaveAttribute("rel");
     });

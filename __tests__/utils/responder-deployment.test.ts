@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AUTOMATION_CATALOG } from "@openhands/extensions/automations";
 import {
-  OPENHANDS_CLOUD_INTEGRATIONS_URL,
+  VISIBLE_RESPONDER_DEPLOYMENT_TARGETS,
   isResponderAutomation,
   resolveResponderDeploymentOption,
 } from "#/utils/responder-deployment";
@@ -50,17 +50,11 @@ describe("isResponderAutomation", () => {
 });
 
 describe("resolveResponderDeploymentOption", () => {
-  it("resolves each supported target to its action and rejects unsupported targets", () => {
+  it("resolves the local target and rejects unsupported targets", () => {
     expect(resolveResponderDeploymentOption("local").action).toEqual({
       kind: "launch-local",
     });
-    expect(resolveResponderDeploymentOption("openhands-cloud").action).toEqual({
-      kind: "open-url",
-      url: OPENHANDS_CLOUD_INTEGRATIONS_URL,
-    });
-    expect(OPENHANDS_CLOUD_INTEGRATIONS_URL).toBe(
-      "https://app.all-hands.dev/settings/integrations",
-    );
+    expect(VISIBLE_RESPONDER_DEPLOYMENT_TARGETS).toEqual(["local"]);
     expect(() => resolveResponderDeploymentOption("user-cloud")).toThrow();
   });
 });

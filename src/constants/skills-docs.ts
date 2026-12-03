@@ -1,5 +1,6 @@
-export const ADD_SKILL_DOCS_URL =
-  "https://docs.openhands.dev/overview/skills/adding#adding-new-skills";
+// The upstream docs page is intentionally omitted in the EXELYN fork; an empty
+// value keeps the modal's docs link hidden.
+export const ADD_SKILL_DOCS_URL = "";
 
 export const ADD_SKILL_SKILL_NAME = "add-skill";
 

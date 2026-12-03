@@ -12,8 +12,7 @@
  * - Users can opt out of all future tracking by declining consent.
  *
  * AD BLOCKER BYPASS:
- * By default, telemetry is routed through EXELYN AI' reverse proxy (z.openhands.dev)
- * to avoid being blocked by ad blockers. Library consumers can override this with:
+ * Telemetry uses the configured PostHog host. Library consumers can override it with:
  * - VITE_POSTHOG_HOST: Custom proxy URL or direct PostHog URL
  * - VITE_POSTHOG_UI_HOST: PostHog UI host (defaults to https://us.posthog.com)
  *
@@ -71,11 +70,10 @@ const DEFAULT_POSTHOG_API_KEY: string =
   (import.meta.env.VITE_POSTHOG_API_KEY as string | undefined) ||
   defaults.telemetry.posthogApiKey;
 
-// Default to EXELYN AI' reverse proxy to bypass ad blockers.
-// The proxy at z.openhands.dev routes to PostHog's US region.
-// Library consumers can override this with their own proxy or direct PostHog URL.
+// Default to the configured PostHog host. Library consumers can override this
+// with their own proxy or direct PostHog URL.
 const DEFAULT_POSTHOG_HOST =
-  import.meta.env.VITE_POSTHOG_HOST || "https://z.openhands.dev";
+  import.meta.env.VITE_POSTHOG_HOST || defaults.telemetry.posthogHost;
 
 // UI host is needed for PostHog features like toolbar to work correctly
 // when using a reverse proxy. Defaults to US region.

@@ -170,7 +170,9 @@ describe("FeedbackButton", () => {
       "FEEDBACK$SUCCESS",
     );
     expect(fetchMock.mock.calls[0][0]).toContain("token=phc_feedback_project");
-    expect(fetchMock.mock.calls[1][0]).toBe("https://z.openhands.dev/capture/");
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "https://us.i.posthog.com/capture/",
+    );
     const body = JSON.parse(fetchMock.mock.calls[1][1].body);
     expect(body.api_key).toBe("phc_feedback_project");
     expect(body.properties.$survey_response).toBe("Please follow up");

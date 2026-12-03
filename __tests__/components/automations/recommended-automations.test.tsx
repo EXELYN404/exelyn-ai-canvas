@@ -96,7 +96,7 @@ const GITHUB_HOSTED_MCP_URL = "https://api.githubcopilot.com/mcp/";
 const cloudBackend: Backend = {
   id: "cloud-backend",
   name: "Cloud",
-  host: "https://staging.all-hands.dev/",
+  host: "https://cloud.example.com/",
   apiKey: "cloud-token",
   kind: "cloud",
 };
@@ -953,8 +953,8 @@ describe("recommended automations", () => {
       screen.getByTestId("responder-deployment-modal-close"),
     ).toBeDisabled();
     expect(
-      screen.getByTestId("responder-deployment-open-openhands-cloud"),
-    ).toBeDisabled();
+      screen.queryByTestId("responder-deployment-open-openhands-cloud"),
+    ).toBeNull();
     expect(mockCreateSecret).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -1270,7 +1270,7 @@ describe("recommended automations", () => {
 
     // Assert
     expect(openSpy).toHaveBeenCalledWith(
-      "https://staging.all-hands.dev/settings/integrations",
+      "https://cloud.example.com/settings/integrations",
       "_blank",
       "noopener,noreferrer",
     );
@@ -1854,27 +1854,19 @@ describe("recommended automations", () => {
     );
   });
 
-  it("opens the EXELYN AI Cloud integrations page without launching when the cloud option is chosen", () => {
-    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
-
+  it("offers only the local deployment option for responder automations", () => {
     renderLauncher();
 
     fireEvent.click(
       screen.getByTestId("recommended-automation-card-github-repo-monitor"),
     );
-    fireEvent.click(
-      screen.getByTestId("responder-deployment-open-openhands-cloud"),
-    );
 
-    expect(openSpy).toHaveBeenCalledWith(
-      "https://app.all-hands.dev/settings/integrations",
-      "_blank",
-      "noopener,noreferrer",
-    );
-    expect(mockCreateConversationMutate).not.toHaveBeenCalled();
-    expect(mockCreateSecret).not.toHaveBeenCalled();
-
-    openSpy.mockRestore();
+    expect(
+      screen.getByTestId("responder-deployment-continue-local"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("responder-deployment-open-openhands-cloud"),
+    ).toBeNull();
   });
 
   it("does not show the deployment choice modal for non-responder automations", () => {

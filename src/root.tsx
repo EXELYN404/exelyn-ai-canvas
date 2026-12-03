@@ -238,7 +238,7 @@ function FirstRunOnboardingScreen({ onClose }: { onClose: () => void }) {
 
   // In locked-to-Cloud mode, show the Add Backend modal directly with Cloud
   // login, instead of the full onboarding flow with progress bars. This
-  // matches the UX expectation for canvas.openhands.dev where Cloud is the
+  // matches the UX expectation for canvas.example.com where Cloud is the
   // only backend option.
   if (isLockedToCloud) {
     return (

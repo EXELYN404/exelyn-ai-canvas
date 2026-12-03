@@ -340,6 +340,12 @@ describe("AddBackendModal – connection chooser", () => {
 
     expect(screen.getByTestId("add-backend-advanced-toggle")).toBeVisible();
 
+    await user.click(screen.getByTestId("add-backend-advanced-toggle"));
+    await user.type(
+      screen.getByTestId("add-backend-cloud-host"),
+      "https://cloud.example.com",
+    );
+
     await user.click(screen.getByTestId("add-backend-login-button"));
 
     expect(

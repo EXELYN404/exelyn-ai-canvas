@@ -61,3 +61,6 @@ e2b-backend/.venv/
 video/node_modules/
 video/out/
 video/.remotion/
+
+# Agent memory (local notes)
+.openhands/memory/

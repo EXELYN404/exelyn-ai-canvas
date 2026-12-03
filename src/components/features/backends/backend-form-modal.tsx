@@ -157,7 +157,7 @@ function isValidHostUrl(host: string): boolean {
   }
 }
 
-const DEFAULT_OPENHANDS_CLOUD_HOST = "https://app.all-hands.dev";
+const CLOUD_HOST_PLACEHOLDER = "https://your-exelyn-cloud.example";
 const LOCAL_BACKEND_COMMAND = "agent-canvas --backend-only --port 8001";
 const LOCAL_AGENT_SERVER_DOCS_URL =
   "https://github.com/EXELYN404/exelyn-ai-canvas/blob/main/docs/DEVELOPMENT.md#alternative-development-workflows";
@@ -640,7 +640,7 @@ export function BackendForm({
                 }
           }
           onBlur={() => setHostTouched(true)}
-          placeholder={DEFAULT_OPENHANDS_CLOUD_HOST}
+          placeholder={CLOUD_HOST_PLACEHOLDER}
           className="w-full"
           showRequiredTag
           error={hostError}
@@ -993,8 +993,7 @@ function CloudLoginColumn({
   const [customHost, setCustomHost] = React.useState("");
   const advancedPanelId = `${testIdRoot}-advanced-panel`;
 
-  const effectiveHost =
-    lockedHost ?? (customHost.trim() || DEFAULT_OPENHANDS_CLOUD_HOST);
+  const effectiveHost = lockedHost ?? customHost.trim();
 
   const handleLoginSuccess = (apiKey: string) => {
     onConnected(
@@ -1025,6 +1024,7 @@ function CloudLoginColumn({
 
       <DeviceFlowAuth
         host={effectiveHost}
+        isDisabled={!effectiveHost}
         onSuccess={handleLoginSuccess}
         testIdRoot={testIdRoot}
         analyticsSource={analyticsSource}
@@ -1092,7 +1092,7 @@ function CloudLoginColumn({
                       label={t(I18nKey.BACKEND$HOST_LABEL)}
                       value={customHost}
                       onChange={setCustomHost}
-                      placeholder={DEFAULT_OPENHANDS_CLOUD_HOST}
+                      placeholder={CLOUD_HOST_PLACEHOLDER}
                       className="w-full"
                     />
                     <p className="mt-1 text-xs text-muted">

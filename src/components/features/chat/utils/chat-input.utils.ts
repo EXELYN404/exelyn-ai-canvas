@@ -172,6 +172,44 @@ export const focusContentEditableAtEnd = (
 };
 
 /**
+ * Replace the whole composer text and fire an `input` event so the caller's
+ * resize, draft persistence and submit state stay in sync. Uses the same
+ * `insertText` path as plain-text paste to keep undo history where possible.
+ */
+export const replaceContentEditableText = (
+  element: HTMLElement | null,
+  text: string,
+): void => {
+  if (!element) {
+    return;
+  }
+
+  element.focus();
+
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+
+  const inserted =
+    typeof document.execCommand === "function" &&
+    document.execCommand("insertText", false, text);
+
+  if (inserted) {
+    return;
+  }
+
+  element.textContent = text;
+  const caret = document.createRange();
+  caret.selectNodeContents(element);
+  caret.collapse(false);
+  selection?.removeAllRanges();
+  selection?.addRange(caret);
+  element.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+/**
  * Insert text at the caret (or the end when the caret is elsewhere), padded
  * with spaces so it doesn't fuse with neighbouring words.
  */

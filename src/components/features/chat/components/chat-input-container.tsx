@@ -25,6 +25,8 @@ interface ChatInputContainerProps {
   placeholder?: string;
   handleFileIconClick: (isDisabled: boolean) => void;
   handleSubmit: () => void;
+  onMagicPrompt?: () => void;
+  canMagicPrompt?: boolean;
   onDragOver: (e: React.DragEvent, isDisabled: boolean) => void;
   onDragLeave: (e: React.DragEvent, isDisabled: boolean) => void;
   onDrop: (e: React.DragEvent, isDisabled: boolean) => void;
@@ -56,6 +58,8 @@ export function ChatInputContainer({
   placeholder,
   handleFileIconClick,
   handleSubmit,
+  onMagicPrompt,
+  canMagicPrompt = false,
   onDragOver,
   onDragLeave,
   onDrop,
@@ -135,6 +139,8 @@ export function ChatInputContainer({
         showButton={showButton}
         buttonClassName={buttonClassName}
         handleSubmit={handleSubmit}
+        onMagicPrompt={onMagicPrompt}
+        canMagicPrompt={canMagicPrompt}
         onDictationTranscript={(text) =>
           insertTextAtCaret(chatInputRef.current, text)
         }

@@ -13,6 +13,7 @@ import { resolvePickerKind } from "./resolve-picker-kind";
 import { ChatAddFileButton } from "../chat-add-file-button";
 import { ChatSendButton } from "../chat-send-button";
 import { ChatDictationButton } from "../chat-dictation-button";
+import { ChatMagicPromptButton } from "../chat-magic-prompt-button";
 import { ContextWindowMeter } from "./context-window-meter";
 import CarretRightFillIcon from "#/icons/carret-right-fill.svg?react";
 import LessonPlanIcon from "#/icons/lesson-plan.svg?react";
@@ -58,6 +59,9 @@ interface ChatInputActionsProps {
   onDictationTranscript?: (text: string) => void;
   /** Tracks the text field's editability, not submit availability. */
   isDictationDisabled?: boolean;
+  onMagicPrompt?: () => void;
+  /** Magic prompt needs typed text; attachments alone are not enough. */
+  canMagicPrompt?: boolean;
 }
 
 export function ChatInputActions({
@@ -70,6 +74,8 @@ export function ChatInputActions({
   handleSubmit = () => {},
   onDictationTranscript,
   isDictationDisabled = false,
+  onMagicPrompt,
+  canMagicPrompt = false,
 }: ChatInputActionsProps) {
   const { t } = useTranslation("openhands");
   const isComposerDockedMinimal = useComposerDockedMinimal();
@@ -496,6 +502,12 @@ export function ChatInputActions({
         data-testid="chat-input-actions-minimal"
         className="w-full min-w-0 flex items-center justify-end gap-2"
       >
+        {onMagicPrompt ? (
+          <ChatMagicPromptButton
+            onClick={onMagicPrompt}
+            disabled={disabled || !canMagicPrompt}
+          />
+        ) : null}
         {showButton ? (
           <ChatSendButton
             buttonClassName={buttonClassName}
@@ -595,6 +607,12 @@ export function ChatInputActions({
           <ChatDictationButton
             onTranscript={onDictationTranscript}
             disabled={isDictationDisabled}
+          />
+        )}
+        {onMagicPrompt && (
+          <ChatMagicPromptButton
+            onClick={onMagicPrompt}
+            disabled={disabled || !canMagicPrompt}
           />
         )}
         {showButton && (

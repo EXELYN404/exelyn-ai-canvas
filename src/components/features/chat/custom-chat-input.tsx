@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useChatInputLogic } from "#/hooks/chat/use-chat-input-logic";
 import { useFileHandling } from "#/hooks/chat/use-file-handling";
 import { useGripResize } from "#/hooks/chat/use-grip-resize";
@@ -9,7 +10,14 @@ import { useConversationMentionPicker } from "#/hooks/chat/use-conversation-ment
 import { ChatInputGrip } from "./components/chat-input-grip";
 import { ChatInputContainer } from "./components/chat-input-container";
 import { HiddenFileInput } from "./components/hidden-file-input";
+import {
+  getTextContent,
+  replaceContentEditableText,
+} from "./utils/chat-input.utils";
+import { buildMagicPrompt } from "./utils/magic-prompt";
 import { useConversationStore } from "#/stores/conversation-store";
+import { displayWarningToast } from "#/utils/custom-toast-handlers";
+import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
 
 export interface CustomChatInputProps {
@@ -49,7 +57,9 @@ export function CustomChatInput({
   className = "",
   buttonClassName = "",
 }: CustomChatInputProps) {
+  const { t } = useTranslation("openhands");
   const [canSubmit, setCanSubmit] = React.useState(false);
+  const [hasText, setHasText] = React.useState(false);
   const {
     submittedMessage,
     clearAllFiles,
@@ -94,8 +104,28 @@ export function CustomChatInput({
   const syncCanSubmit = React.useCallback(() => {
     const text = chatInputRef.current?.innerText ?? "";
     const hasAttachments = images.length > 0 || files.length > 0;
+    setHasText(text.trim().length > 0);
     setCanSubmit(text.trim().length > 0 || hasAttachments);
   }, [chatInputRef, images, files]);
+
+  const handleMagicPrompt = React.useCallback(() => {
+    const element = chatInputRef.current;
+    const brief = getTextContent(element).trim();
+    if (!element || !brief) {
+      return;
+    }
+
+    const result = buildMagicPrompt(brief);
+    if (result.alreadyDetailed) {
+      displayWarningToast(
+        t(I18nKey.CHAT_INTERFACE$MAGIC_PROMPT_ALREADY_DETAILED),
+      );
+      return;
+    }
+
+    // The dispatched input event re-runs resize, draft save, and submit state.
+    replaceContentEditableText(element, result.prompt);
+  }, [chatInputRef, t]);
 
   const {
     fileInputRef,
@@ -204,6 +234,8 @@ export function CustomChatInput({
           placeholder={placeholder}
           handleFileIconClick={handleFileIconClick}
           handleSubmit={handleSubmitAndSync}
+          onMagicPrompt={handleMagicPrompt}
+          canMagicPrompt={hasText}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}

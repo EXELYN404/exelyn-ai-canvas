@@ -48112,5 +48112,42 @@
     "uk": "Термінал доступний лише на EXELYN AI SERVER.",
     "ca": "El terminal només està disponible a EXELYN AI SERVER.",
     "id": "Terminal hanya tersedia di EXELYN AI SERVER."
+  },
+  "CHAT_INTERFACE$MAGIC_PROMPT": {
+    "en": "Magic prompt — expand this into a detailed brief",
+    "ja": "マジックプロンプト — 詳細なブリーフに展開",
+    "zh-CN": "魔法提示词 — 展开为详细需求说明",
+    "zh-TW": "魔法提示詞 — 展開為詳細需求說明",
+    "ko-KR": "매직 프롬프트 — 상세 브리프로 확장",
+    "no": "Magisk prompt – utvid til en detaljert brief",
+    "it": "Prompt magico — espandi in un brief dettagliato",
+    "pt": "Prompt mágico — expanda em um briefing detalhado",
+    "es": "Prompt mágico: amplía a un brief detallado",
+    "ar": "الموجّه السحري — وسّع هذا إلى موجز مفصّل",
+    "fr": "Prompt magique — transformez-le en brief détaillé",
+    "tr": "Sihirli istem — ayrıntılı bir brief'e dönüştür",
+    "de": "Magischer Prompt – zu einem detaillierten Brief erweitern",
+    "uk": "Магічний промпт — розгорнути в детальний бриф",
+    "ca": "Prompt màgic: amplia-ho a un brief detallat",
+    "id": "Magic prompt — ubah menjadi brief detail"
+  },
+  "CHAT_INTERFACE$MAGIC_PROMPT_ALREADY_DETAILED": {
+    "en": "This prompt is already detailed. Add or change specifics instead.",
+    "ja": "このプロンプトはすでに詳細です。具体的な内容を追加・変更してください。",
+    "zh-CN": "该提示词已足够详细，请直接补充或修改具体内容。",
+    "zh-TW": "此提示詞已足夠詳細，請直接補充或修改具體內容。",
+    "ko-KR": "이 프롬프트는 이미 상세합니다. 구체적인 내용을 추가하거나 수정하세요.",
+    "no": "Denne prompten er allerede detaljert. Legg til eller endre detaljer i stedet.",
+    "it": "Questo prompt è già dettagliato. Aggiungi o modifica i dettagli specifici.",
+    "pt": "Este prompt já está detalhado. Adicione ou altere os detalhes específicos.",
+    "es": "Este prompt ya es detallado. Añade o cambia los detalles concretos.",
+    "ar": "هذا الموجّه مفصّل بالفعل. أضف تفاصيل محددة أو عدّلها بدلًا من ذلك.",
+    "fr": "Ce prompt est déjà détaillé. Ajoutez ou modifiez plutôt des éléments précis.",
+    "tr": "Bu istem zaten ayrıntılı. Bunun yerine belirli ayrıntıları ekleyin veya değiştirin.",
+    "de": "Dieser Prompt ist bereits detailliert. Ergänze oder ändere stattdessen konkrete Angaben.",
+    "uk": "Цей промпт уже детальний. Натомість додайте або змініть конкретні деталі.",
+    "ca": "Aquest prompt ja és detallat. Afegeix o canvia'n els detalls concrets.",
+    "id": "Prompt ini sudah cukup detail. Tambahkan atau ubah bagian yang spesifik."
   }
+
 }

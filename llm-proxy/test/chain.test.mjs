@@ -8,6 +8,7 @@ process.env.COARENA_API_KEY = "";
 process.env.COARENA_MODELS = "exelyn-v2=gpt-6-luna";
 process.env.COARENA_FALLBACK_MODELS = "";
 process.env.KILO_API_KEY = "kilo-key";
+process.env.GROQ_API_KEY = "";
 process.env.GITHUB_MODELS_TOKEN = "github-key";
 process.env.OPENAI_API_KEY = "";
 process.env.HF_TOKEN = "";

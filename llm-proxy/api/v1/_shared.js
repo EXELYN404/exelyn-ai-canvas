@@ -95,6 +95,14 @@ export const KILO = provider(
   "KILO_MODELS",
   "kilo-auto/free",
 );
+export const GROQ = provider(
+  "groq",
+  "GROQ_BASE_URL",
+  "https://api.groq.com/openai/v1",
+  ["GROQ_API_KEY"],
+  "GROQ_MODELS",
+  "openai/gpt-oss-120b",
+);
 export const GITHUB_MODELS = provider(
   "github-models",
   "GITHUB_MODELS_BASE_URL",
@@ -120,11 +128,15 @@ export const HF_ROUTER = provider(
   "",
 );
 
-// Chain order after the Coarena keys: Kilo, GitHub Models, then optional
-// OpenAI and HF Router. A provider without a key or model is skipped.
-export const EXTRA_PROVIDERS = [KILO, GITHUB_MODELS, OPENAI, HF_ROUTER].filter(
-  (entry) => entry.key && entry.models.length,
-);
+// Chain order after the Coarena keys: Kilo, Groq, GitHub Models, then
+// optional OpenAI and HF Router. A provider without a key or model is skipped.
+export const EXTRA_PROVIDERS = [
+  KILO,
+  GROQ,
+  GITHUB_MODELS,
+  OPENAI,
+  HF_ROUTER,
+].filter((entry) => entry.key && entry.models.length);
 
 export function providerSummary() {
   const summary = COARENA_KEYS.map((_, index) => ({

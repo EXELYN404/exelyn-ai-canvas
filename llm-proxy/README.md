@@ -8,9 +8,10 @@ OpenAI-compatible proxy in front of Coarena with a provider fallback chain.
 2. Coarena key 2, 3, … (extra entries of `COARENA_API_KEYS`, different accounts)
 3. Coarena fallback models (`COARENA_FALLBACK_MODELS`, optional)
 4. Kilo (`KILO_API_KEY` / `LLM_API_KEY`, default model `kilo-auto/free`)
-5. GitHub Models (`GITHUB_MODELS_TOKEN` / `GITHUB_TOKEN`, default `openai/gpt-4o-mini`)
-6. OpenAI (`OPENAI_API_KEY`, default `gpt-4.1-mini`, optional)
-7. HF Router (`HF_ROUTER_API_KEY` / `HF_TOKEN`, optional)
+5. Groq (`GROQ_API_KEY`, default model `openai/gpt-oss-120b`)
+6. GitHub Models (`GITHUB_MODELS_TOKEN` / `GITHUB_TOKEN`, default `openai/gpt-4o-mini`)
+7. OpenAI (`OPENAI_API_KEY`, default `gpt-4.1-mini`, optional)
+8. HF Router (`HF_ROUTER_API_KEY` / `HF_TOKEN`, optional)
 
 A provider without a key or model is skipped. The proxy returns the first
 non-retryable response and adds `x-exelyn-provider`, `x-exelyn-model`,
@@ -42,6 +43,9 @@ does.
 | `KILO_API_KEY` | — | Kilo key (falls back to `LLM_API_KEY`) |
 | `KILO_BASE_URL` | `https://api.kilo.ai/api/openrouter` | Kilo OpenAI-compatible base |
 | `KILO_MODELS` | `kilo-auto/free` | Comma-separated Kilo models |
+| `GROQ_API_KEY` | — | Groq key |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Groq OpenAI-compatible base |
+| `GROQ_MODELS` | `openai/gpt-oss-120b` | Comma-separated Groq models |
 | `GITHUB_MODELS_TOKEN` | — | GitHub Models token (falls back to `GITHUB_TOKEN`) |
 | `GITHUB_MODELS_BASE_URL` | `https://models.github.ai/inference` | GitHub Models base |
 | `GITHUB_MODELS_MODELS` | `openai/gpt-4o-mini` | Comma-separated GitHub Models models |

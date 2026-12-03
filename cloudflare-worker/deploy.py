@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Deploy the EXELYN control-plane Worker with the Cloudflare API.
+
+Required environment (or a .env.deploy file next to this script):
+  CLOUDFLARE_API_TOKEN   token with Workers Scripts:Edit
+  CLOUDFLARE_ACCOUNT_ID
+  E2B_API_KEY
+  CONTROL_API_KEY        key the Canvas SPA sends as VITE_SESSION_API_KEY
+  AGENT_KEY              OH_SESSION_API_KEYS_0 baked into the exelyn-agent template
+"""
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+API = "https://api.cloudflare.com/client/v4"
+SCRIPT = os.environ.get("WORKER_NAME", "exelyn-control")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_env(path):
+    if not os.path.exists(path):
+        return
+    for line in open(path):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+def api(token, method, path, body=None):
+    data = None
+    headers = {"Authorization": f"Bearer {token}"}
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(API + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"{method} {path} -> {error.code}: {error.read().decode()[:1000]}")
+
+
+def required(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"missing {name}")
+    return value
+
+
+def upload(token, account):
+    bindings = [
+        {"type": "secret_text", "name": "E2B_API_KEY", "text": required("E2B_API_KEY")},
+        {"type": "secret_text", "name": "CONTROL_API_KEY", "text": required("CONTROL_API_KEY")},
+        {"type": "secret_text", "name": "AGENT_KEY", "text": required("AGENT_KEY")},
+        {"type": "plain_text", "name": "E2B_TEMPLATE", "text": os.environ.get("E2B_TEMPLATE", "exelyn-agent")},
+        {"type": "plain_text", "name": "E2B_AGENT_PORT", "text": os.environ.get("E2B_AGENT_PORT", "8000")},
+        {"type": "plain_text", "name": "E2B_PREVIEW_PORT", "text": os.environ.get("E2B_PREVIEW_PORT", "3000")},
+        {"type": "plain_text", "name": "E2B_SANDBOX_TIMEOUT", "text": os.environ.get("E2B_SANDBOX_TIMEOUT", "3600")},
+        {
+            "type": "plain_text",
+            "name": "ALLOWED_ORIGINS",
+            "text": os.environ.get(
+                "ALLOWED_ORIGINS",
+                "https://exelyn-ai-cloud.vercel.app,http://localhost:3001,http://localhost:5173",
+            ),
+        },
+    ]
+    metadata = {
+        "main_module": "worker.js",
+        "compatibility_date": "2026-01-01",
+        "bindings": bindings,
+    }
+
+    boundary = "----exelynboundary1234"
+    worker = open(os.path.join(HERE, "worker.js"), "rb").read()
+    body = b"".join(
+        [
+            f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
+            f"Content-Type: application/json\r\n\r\n{json.dumps(metadata)}\r\n".encode(),
+            f'--{boundary}\r\nContent-Disposition: form-data; name="worker.js"; '
+            f'filename="worker.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
+            + worker
+            + b"\r\n",
+            f"--{boundary}--\r\n".encode(),
+        ]
+    )
+    request = urllib.request.Request(
+        f"{API}/accounts/{account}/workers/scripts/{SCRIPT}",
+        data=body,
+        method="PUT",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"upload failed -> {error.code}: {error.read().decode()[:1000]}")
+
+
+def ensure_subdomain(token, account):
+    result = api(token, "GET", f"/accounts/{account}/workers/subdomain").get("result") or {}
+    if result.get("subdomain"):
+        return result["subdomain"]
+    wanted = os.environ.get("WORKERS_SUBDOMAIN", "exelyn")
+    api(token, "PUT", f"/accounts/{account}/workers/subdomain", {"subdomain": wanted})
+    return wanted
+
+
+def main():
+    load_env(os.path.join(HERE, ".env.deploy"))
+    token = required("CLOUDFLARE_API_TOKEN")
+    account = required("CLOUDFLARE_ACCOUNT_ID")
+
+    upload(token, account)
+    print(f"uploaded {SCRIPT}")
+
+    api(token, "POST", f"/accounts/{account}/workers/scripts/{SCRIPT}/subdomain", {"enabled": True})
+    subdomain = ensure_subdomain(token, account)
+    print(f"https://{SCRIPT}.{subdomain}.workers.dev")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

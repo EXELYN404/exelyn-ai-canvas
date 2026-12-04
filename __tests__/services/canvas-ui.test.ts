@@ -40,7 +40,7 @@ describe("handleCanvasUIAction", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
-    useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
+    useSandboxModeStore.setState({ mode: "local_preview", scope: "anonymous" });
     ConversationService.setCurrentConversation(null);
     useConversationStore.setState({
       selectedTab: null,

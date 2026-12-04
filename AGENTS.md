@@ -138,13 +138,17 @@ The canvas at https://exelyn-ai-cloud.vercel.app talks to the agent server in
 the HF Space `EXELYN404/exelyn-llm` (https://exelyn404-exelyn-llm.hf.space),
 which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
 
-- **Temporary E2B backend:** `e2b-backend/` is a FastAPI control plane that
-  creates one E2B sandbox, runs `openhands-agent-server==1.63.1` inside it, and
-  proxies `/api/*`, `/server_info`, and `/sockets/*` to the sandbox. Set
-  `VITE_BACKEND_BASE_URL` to that control plane and `E2B_API_KEY` on the
-  control plane only. E2B Cloud keys must start with `e2b_`; a UUID-only key
-  is rejected with a 401 before the sandbox is created. The HF Space below is
-  kept as the rollback path.
+- **Control plane:** `cloudflare-worker/` (deployed with `deploy.py`) is the
+  active backend. It owns the sandboxed agent server and proxies `/api/*`,
+  `/server_info`, `/sockets/*`, `/preview/*` and the `/api/github/*` routes to
+  it. Set `VITE_BACKEND_BASE_URL` to that Worker origin and
+  `VITE_SESSION_API_KEY` to its `CONTROL_API_KEY`. The retired FastAPI
+  `e2b-backend/` control plane and its `render.yaml` service were removed; the
+  HF Space below is kept as the rollback path.
+- **Execution environment:** the product default is Sandpack Local
+  (`sandbox-mode-store.ts`, `DEFAULT_SANDBOX_MODE = "sandpack"`), rendered by
+  `sandpack-preview-panel.tsx`. The retired `e2b` mode is no longer selectable;
+  a stored `e2b` choice migrates to Sandpack.
 
 - `app.py` proxies `/api/*` forward and hosts `/sockets/*` by mounting a
   Starlette sub-app. The websocket endpoint **must** be annotated
@@ -156,7 +160,7 @@ which runs Gradio plus a hand-rolled proxy in the Space's `app.py`.
   `POST /api/profiles/default/activate`. With `OH_SECRET_KEY` set the key is
   stored encrypted and the settings no longer derive a profile on their own.
 - The Kilo key lives only in Space secrets (`LLM_API_KEY`). The browser gets
-  `**********` from `/api/settings` and at most an encrypted blob from the
+  `**********` from `/api/settings` and only an encrypted blob from the
   profile endpoint; keep it that way.
 - `src/extensions/exelyn/branding.ts` brands the product name and the seeded
   `default` profile as `EXELYN AI`. Model ids are shown as-is (for example

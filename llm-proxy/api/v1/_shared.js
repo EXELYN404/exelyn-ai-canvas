@@ -210,8 +210,108 @@ const NON_COARENA_FIELDS = [
   "output_cost_per_token",
 ];
 
+// A tool call the model made but never got a result for (an interrupted run)
+// still needs an answer, otherwise OpenAI-compatible gateways reject the whole
+// history with "insufficient tool messages following tool_calls message".
+const MISSING_TOOL_RESULT =
+  "Tool call was interrupted before it returned a result.";
+
+function isBlankMessage(message) {
+  if (!message || typeof message !== "object") return false;
+  if (message.role !== "assistant") return false;
+  if (Array.isArray(message.tool_calls) && message.tool_calls.length) {
+    return false;
+  }
+  if (message.function_call) return false;
+  const content = message.content;
+  if (Array.isArray(content)) return content.length === 0;
+  return content === undefined || content === null || !String(content).trim();
+}
+
+function toolContent(content) {
+  if (typeof content === "string") return content;
+  if (content === undefined || content === null) return "";
+  try {
+    return JSON.stringify(content);
+  } catch {
+    return String(content);
+  }
+}
+
+// An orphaned tool result would be rejected as "a tool message must follow the
+// assistant message whose tool_calls it answers". Replaying it as user text
+// keeps the observation without breaking the contract.
+function asUserMessage(message) {
+  const label = message.name ? ` (${message.name})` : "";
+  return {
+    role: "user",
+    content: `Tool output${label}:\n${toolContent(message.content)}`,
+  };
+}
+
+/**
+ * Make a chat-completions history satisfy the OpenAI tool-calling contract:
+ * every assistant `tool_calls` turn is answered by one `tool` message per call,
+ * and every `tool` message answers the assistant turn right before it.
+ *
+ * LiteLLM-backed gateways (Coarena) validate this strictly and reject the
+ * request before the model sees it, so repair happens here for every provider
+ * in the chain.
+ */
+export function sanitizeToolMessages(messages) {
+  if (!Array.isArray(messages)) return messages;
+
+  const cleaned = messages.filter((message) => !isBlankMessage(message));
+  const result = [];
+  let pending = null;
+
+  const closePending = () => {
+    if (!pending) return;
+    for (const id of pending.ids) {
+      if (!pending.answered.has(id)) {
+        result.push({
+          role: "tool",
+          tool_call_id: id,
+          content: MISSING_TOOL_RESULT,
+        });
+      }
+    }
+    pending = null;
+  };
+
+  for (const message of cleaned) {
+    if (message && message.role === "tool") {
+      const id = message.tool_call_id;
+      if (pending && id && pending.ids.has(id) && !pending.answered.has(id)) {
+        result.push(message);
+        pending.answered.add(id);
+        if (pending.answered.size === pending.ids.size) pending = null;
+      } else {
+        result.push(asUserMessage(message));
+      }
+      continue;
+    }
+
+    closePending();
+    result.push(message);
+
+    if (message && message.role === "assistant") {
+      const ids = (Array.isArray(message.tool_calls) ? message.tool_calls : [])
+        .map((call) => call && call.id)
+        .filter(Boolean);
+      if (ids.length) pending = { ids: new Set(ids), answered: new Set() };
+    }
+  }
+
+  closePending();
+  return result;
+}
+
 export function requestBodyFor(attempt, payload) {
   const body = { ...payload, model: attempt.model };
+  if (Array.isArray(body.messages)) {
+    body.messages = sanitizeToolMessages(body.messages);
+  }
   if (!attempt.coarena) {
     for (const key of NON_COARENA_FIELDS) delete body[key];
   }

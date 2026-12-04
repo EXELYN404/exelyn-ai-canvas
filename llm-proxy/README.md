@@ -22,6 +22,27 @@ treated as "this route is unusable" and the chain keeps walking. When every
 provider fails, the proxy returns the primary Coarena response (a 429 the agent
 retries) instead of a fallback 401 that would end the session.
 
+## Message repair
+
+The agent server can replay a history the OpenAI tool-calling contract rejects:
+a `tool` message answering a call the assistant turn before it did not make
+(after a dropped assistant turn, or when the run was interrupted and only the
+result was kept). LiteLLM-backed gateways validate this strictly and answer
+`messages[N] answers tool call … which the assistant message before it did not
+make`, which ends the conversation.
+
+`sanitizeToolMessages` in `api/v1/_shared.js` repairs every outgoing payload
+before it reaches any provider in the chain:
+
+- a `tool` message with no matching assistant `tool_calls` is replayed as a
+  `user` message, so the observation is kept and the contract holds;
+- an assistant `tool_calls` turn missing results gets a synthetic `tool`
+  result per unanswered call;
+- blank assistant messages between a call and its results are dropped;
+- a duplicate answer to the same `tool_call_id` is replayed as `user` text.
+
+A history that is already valid is forwarded unchanged.
+
 ## Why multiple Coarena keys must be different accounts
 
 Coarena enforces `requests_per_minute_account=10` in addition to

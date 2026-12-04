@@ -61,12 +61,18 @@ async function e2bFetch(env, path, init = {}) {
   return fetch(`${E2B_API}${path}`, { ...init, headers });
 }
 
+const sandboxState = (sandbox) => String((sandbox && sandbox.state) || "").toLowerCase();
+
+// A paused sandbox keeps the agent server's conversation store, so it has to be
+// a candidate even though it is not running right now. Killed sandboxes are
+// gone for good and must never be reused.
 async function listSandboxes(env) {
   const response = await e2bFetch(env, "/sandboxes");
   if (!response.ok) throw new Error(`E2B list failed: ${response.status} ${await response.text()}`);
   const sandboxes = await response.json();
   return (Array.isArray(sandboxes) ? sandboxes : []).filter(
-    (sandbox) => sandbox.state === "running" && sandbox.metadata && sandbox.metadata.app === APP_TAG,
+    (sandbox) =>
+      sandbox.metadata && sandbox.metadata.app === APP_TAG && sandboxState(sandbox) !== "killed",
   );
 }
 
@@ -74,30 +80,71 @@ async function findSandbox(env) {
   try {
     const sandboxes = await listSandboxes(env);
     sandboxes.sort((a, b) => Date.parse(b.startedAt || 0) - Date.parse(a.startedAt || 0));
-    return sandboxes[0] || null;
+    // Prefer one that is already awake; otherwise hand back the newest paused
+    // sandbox so its history can be resumed instead of replaced.
+    return sandboxes.find((sandbox) => sandboxState(sandbox) === "running") || sandboxes[0] || null;
   } catch {
     return null;
   }
 }
 
 async function createSandbox(env) {
+  const base = {
+    templateID: env.E2B_TEMPLATE || "exelyn-agent",
+    timeout: Number(env.E2B_SANDBOX_TIMEOUT || 3600),
+    metadata: { app: APP_TAG },
+    network: { allowPublicTraffic: true },
+  };
+  // E2B terminates a sandbox on timeout by default, and that takes the agent
+  // server's conversations with it — the reason threads used to disappear after
+  // an idle hour. Pausing keeps the filesystem (and memory), and auto-resume
+  // wakes it up again on the next request.
+  const lifecycle = { autoPause: true, autoPauseMemory: true, autoResume: { enabled: true } };
   const response = await e2bFetch(env, "/sandboxes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      templateID: env.E2B_TEMPLATE || "exelyn-agent",
-      timeout: Number(env.E2B_SANDBOX_TIMEOUT || 3600),
-      metadata: { app: APP_TAG },
-      network: { allowPublicTraffic: true },
-    }),
+    body: JSON.stringify({ ...base, ...lifecycle }),
   });
-  if (!response.ok) throw new Error(`E2B create failed: ${response.status} ${await response.text()}`);
-  return await response.json();
+  if (response.ok) return await response.json();
+  const detail = await response.text();
+  if (response.status === 400) {
+    // Older API versions reject the lifecycle fields. A sandbox that may be
+    // killed later still beats no sandbox at all.
+    const fallback = await e2bFetch(env, "/sandboxes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(base),
+    });
+    if (fallback.ok) return await fallback.json();
+    throw new Error(`E2B create failed: ${fallback.status} ${await fallback.text()}`);
+  }
+  throw new Error(`E2B create failed: ${response.status} ${detail}`);
+}
+
+// A paused sandbox has to be woken up before its agent server can answer. When
+// auto-resume is not available the resume call does it explicitly; a sandbox
+// that refuses both is left alone and a fresh one is created instead.
+async function resumeSandbox(env, sandbox) {
+  if (!sandbox) return null;
+  if (sandboxState(sandbox) === "running") return sandbox;
+  const response = await e2bFetch(env, `/sandboxes/${sandbox.sandboxID}/resume`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ timeout: Number(env.E2B_SANDBOX_TIMEOUT || 3600) }),
+  });
+  if (response.ok) return await response.json();
+  // 409 means it is already running, or its snapshot cannot be restored with
+  // memory; traffic may still wake it, so keep the sandbox and let the caller try.
+  if (response.status === 409) return sandbox;
+  return null;
 }
 
 async function ensureSandbox(env) {
   const existing = await findSandbox(env);
-  if (existing) return existing;
+  if (existing) {
+    const usable = await resumeSandbox(env, existing);
+    if (usable) return usable;
+  }
   return await createSandbox(env);
 }
 

@@ -1,4 +1,4 @@
-import { EXELYN_BACKEND_URL } from "./config";
+import { EXELYN_BACKEND_URL, EXELYN_SESSION_API_KEY } from "./config";
 
 /**
  * EXELYN's GitHub endpoints live on the Space proxy in front of the agent
@@ -115,14 +115,19 @@ async function githubRequest<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    // The EXELYN Space proxy owns these routes; they are not part of the
-    // typed agent-server surface.
+    // The control plane owns these routes; they are not part of the typed
+    // agent-server surface.
     response = await fetch(`${EXELYN_BACKEND_URL}${path}`, {
       ...init,
       headers: {
         accept: "application/json",
         "content-type": "application/json",
         authorization: `Bearer ${accessToken}`,
+        // The control plane guards every route with the session key; the
+        // GitHub routes are served by the Worker itself, not the agent server.
+        ...(EXELYN_SESSION_API_KEY
+          ? { "x-session-api-key": EXELYN_SESSION_API_KEY }
+          : {}),
         ...(init.headers ?? {}),
       },
     });

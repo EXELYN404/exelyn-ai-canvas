@@ -53,6 +53,10 @@ def required(name):
 
 SECRETS = ("E2B_API_KEY", "CONTROL_API_KEY", "AGENT_KEY")
 
+# KV namespace that holds the linked GitHub token (`GITHUB_STORE`). A namespace
+# id is not a credential, so it lives here; override with GITHUB_KV_ID.
+GITHUB_KV_ID = os.environ.get("GITHUB_KV_ID", "b44439699b7f460bbcd69291495d5e8c")
+
 
 def upload(token, account):
     bindings = []
@@ -86,6 +90,14 @@ def upload(token, account):
             ),
         },
     ]
+    if GITHUB_KV_ID:
+        bindings.append(
+            {
+                "type": "kv_namespace",
+                "name": "GITHUB_STORE",
+                "namespace_id": GITHUB_KV_ID,
+            }
+        )
     if os.environ.get("LLM_PROXY_KEY"):
         bindings.append(
             {

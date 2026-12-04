@@ -7,10 +7,10 @@ import { isSupabaseConfigured } from "./config";
 /**
  * Mirror the conversation the user is looking at into Supabase.
  *
- * The agent server's own history lives inside the E2B sandbox, and a sandbox
- * can still be lost (an explicit stop, an E2B failure, a switch to another
- * backend). This keeps a readable copy in the account so `/history` can still
- * show the thread afterwards.
+ * The agent server's own history lives inside the backend sandbox, and that
+ * sandbox can still be lost (an explicit stop, a backend failure, a switch to
+ * another backend). This keeps a readable copy in the account so `/history` can
+ * still show the thread afterwards.
  */
 
 /** The transcript has to stay unchanged this long before it is written. */

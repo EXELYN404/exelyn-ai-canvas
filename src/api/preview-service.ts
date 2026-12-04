@@ -40,7 +40,8 @@ function toPublicHttpsUrl(value: string): string {
 /**
  * Ask the active agent-server to expose a loopback dev-server port as a
  * public HTTPS URL. The Canvas backend implements this at
- * `POST /preview/expose`; the E2B backend returns `sandbox.get_host(port)`.
+ * `POST /preview/expose`; the control plane returns the sandbox host for the
+ * port.
  * A plain agent-server without that route returns 404 and callers should
  * fall back to a URL the agent exposed itself.
  */

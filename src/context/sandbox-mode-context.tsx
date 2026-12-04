@@ -15,7 +15,6 @@ import {
 export interface SandboxModeContextValue {
   mode: SandboxMode;
   isSandpack: boolean;
-  isE2B: boolean;
   isLocalPreview: boolean;
   setMode: (mode: SandboxMode) => void;
 }
@@ -40,7 +39,6 @@ export function SandboxModeProvider({ children }: { children: ReactNode }) {
     () => ({
       mode,
       isSandpack: mode === "sandpack",
-      isE2B: mode === "e2b",
       isLocalPreview: mode === "local_preview",
       setMode,
     }),
@@ -63,7 +61,6 @@ export function useSandboxMode(): SandboxModeContextValue {
   return {
     mode: storeMode ?? DEFAULT_SANDBOX_MODE,
     isSandpack: storeMode === "sandpack",
-    isE2B: storeMode === "e2b",
     isLocalPreview: storeMode === "local_preview",
     setMode: storeSetMode,
   };

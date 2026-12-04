@@ -28,20 +28,10 @@ describe("SandboxModeSettings", () => {
     );
   });
 
-  it("switches the execution environment to E2B", () => {
+  it("no longer offers the retired cloud-sandbox environment", () => {
     renderSettings();
 
-    fireEvent.click(screen.getByTestId("sandbox-mode-setting-e2b"));
-
-    expect(useSandboxModeStore.getState().mode).toBe("e2b");
-    expect(screen.getByTestId("sandbox-mode-setting-e2b")).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByTestId("sandbox-mode-setting-sandpack")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
+    expect(screen.queryByTestId("sandbox-mode-setting-e2b")).toBeNull();
   });
 
   it("switches to the local dev-server preview", () => {

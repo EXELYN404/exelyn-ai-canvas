@@ -13,7 +13,8 @@ cyan accents, Newsreader editorial type).
 | Layer | Where | What |
 | --- | --- | --- |
 | Canvas UI | Vercel (`npm run build`) | React Router 8 SPA, static output, talks to the backend over `VITE_BACKEND_BASE_URL`. |
-| Agent backend | E2B (`e2b-backend/`) | FastAPI control plane; creates one E2B sandbox, runs the agent server inside it, and proxies HTTP/WebSocket to `sandbox.get_host(8000)`. |
+| Agent backend | Cloudflare Worker (`cloudflare-worker/`) | Control plane that owns the sandboxed agent server and proxies `/api/*`, `/server_info`, `/sockets/*` and `/preview/*` to it. Deployed with `cloudflare-worker/deploy.py`. |
+| Execution environment | Sandpack (`@codesandbox/sandpack-react`) | Browser-side default: generated files run in the Sandpack preview, no cloud sandbox needed. Settings → Application picks between Sandpack Local and the server dev-server preview. |
 | Legacy backend | Hugging Face Space (`hf-space/`) | Kept for rollback; not the active backend. |
 | Auth + history | Supabase | GitHub OAuth via `/auth/v1/authorize`, per-user rows in `exelyn_conversations` / `exelyn_settings` guarded by RLS. |
 
@@ -31,14 +32,13 @@ npm test               # vitest
 
 ## Deploy
 
-1. **E2B backend** — deploy `e2b-backend/` to a host that supports WebSocket
-   connections (Render, Fly.io, Railway, or a VPS), set `E2B_API_KEY` (an
-   `e2b_...` key), `E2B_CONTROL_API_KEY`, and `EXELYN_ALLOWED_ORIGINS`, then
-   verify `GET /server_info` through the control plane.
+1. **Control plane** — `cd cloudflare-worker && python3 deploy.py` (needs
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; the agent keys are kept on
+   redeploy), then verify `GET /health` on the printed `*.workers.dev` origin.
 2. **Vercel** — import this repository; `vercel.json` already pins the install
    script (git dependencies over HTTPS), the build command and asset caching.
-   Set `VITE_BACKEND_BASE_URL` to the E2B control-plane URL,
-   `VITE_SESSION_API_KEY` to `E2B_CONTROL_API_KEY`, `VITE_SUPABASE_URL`,
+   Set `VITE_BACKEND_BASE_URL` to the control-plane URL,
+   `VITE_SESSION_API_KEY` to the control `CONTROL_API_KEY`, `VITE_SUPABASE_URL`,
    `VITE_SUPABASE_ANON_KEY`.
 3. **Supabase** — run `supabase/migrations/0001_exelyn_workspace.sql`, then add
    the Vercel domain to *Authentication → URL Configuration* and enable the

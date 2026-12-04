@@ -209,7 +209,7 @@ beforeEach(() => {
   vi.stubEnv("MARS_STATE_DIR", MARS_STATE_DIR);
   // Existing suites exercise the server-backed tabs (terminal, live preview).
   // Sandpack is the product default for new accounts; tests that cover it opt in.
-  useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
+  useSandboxModeStore.setState({ mode: "local_preview", scope: "anonymous" });
 });
 
 afterEach(async () => {

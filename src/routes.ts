@@ -11,6 +11,7 @@ export default [
   route("register", "routes/register.tsx"),
   layout("routes/root-layout.tsx", [
     route("conversations", "routes/home.tsx"),
+    route("history", "routes/history.tsx"),
     route(
       "conversations/:conversationId/panel",
       "routes/conversation-panel.tsx",

@@ -35,6 +35,7 @@ import { WebSocketProviderWrapper } from "#/contexts/websocket-provider-wrapper"
 import { useErrorMessageStore } from "#/stores/error-message-store";
 import { I18nKey } from "#/i18n/declaration";
 import { useCloudSandboxAutoResume } from "#/hooks/mutation/use-cloud-sandbox-auto-resume";
+import { ExelynHistorySync } from "#/extensions/exelyn/history-sync";
 
 function AppContent() {
   const { t } = useTranslation("openhands");
@@ -78,6 +79,9 @@ function AppContent() {
     owner.current.orgId !== active.orgId;
 
   const { data: conversation, isFetched, isSuccess } = useActiveConversation();
+  // Snapshotted to Supabase so the thread survives losing its sandbox.
+  const conversationTitle =
+    (conversation as { title?: string | null } | undefined)?.title ?? null;
   const { data: isAuthed } = useIsAuthed();
   const { resetConversationState } = useConversationStore();
   const resetConversationRuntimeState = useConversationStateStore(
@@ -238,6 +242,10 @@ function AppContent() {
     <EventHandler>
       <ConversationOverviewDrawerProvider>
         <div data-testid="app-route" className="flex h-full min-h-0 flex-col">
+          <ExelynHistorySync
+            conversationId={conversationId}
+            title={conversationTitle}
+          />
           {showsMobilePanelPage ? (
             <ConversationMobilePanelPage
               onNavigateBack={() =>

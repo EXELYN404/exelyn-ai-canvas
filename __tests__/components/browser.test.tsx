@@ -31,7 +31,7 @@ vi.mock("#/components/features/browser/sandpack-preview-panel", () => ({
 describe("Browser", () => {
   beforeEach(() => {
     useBrowserStore.getState().reset();
-    useSandboxModeStore.setState({ mode: "e2b", scope: "anonymous" });
+    useSandboxModeStore.setState({ mode: "local_preview", scope: "anonymous" });
   });
 
   afterEach(() => {

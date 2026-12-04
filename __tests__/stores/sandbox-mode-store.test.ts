@@ -24,15 +24,11 @@ describe("sandbox-mode-store", () => {
     expect(useSandboxModeStore.getState().mode).toBe("local_preview");
   });
 
-  it("keeps a chosen mode per account and restores it on return", () => {
-    const store = useSandboxModeStore.getState();
-    store.setScope("user-a");
-    store.setMode("e2b");
+  it("lands on Sandpack when the stored choice is the retired e2b mode", () => {
+    localStorage.setItem("exelyn.sandbox-mode.v1:user-a", "e2b");
 
-    store.setScope("user-b");
+    useSandboxModeStore.getState().setScope("user-a");
+
     expect(useSandboxModeStore.getState().mode).toBe("sandpack");
-
-    store.setScope("user-a");
-    expect(useSandboxModeStore.getState().mode).toBe("e2b");
   });
 });

@@ -167,11 +167,33 @@ class SandboxManager:
 
     def _expire_locked(self) -> None:
         if self._is_expired_locked():
-            self._stop_locked()
+            self._pause_locked()
             self._error = (
-                "E2B session closed automatically after "
-                f"{E2B_SESSION_TTL_SECONDS}s of inactivity"
+                "E2B session paused automatically after "
+                f"{E2B_SESSION_TTL_SECONDS}s of inactivity; the next request "
+                "resumes it with its conversations intact"
             )
+
+    def _pause_locked(self) -> None:
+        """Suspend the sandbox instead of destroying it.
+
+        The agent server keeps its conversations on the sandbox filesystem, so a
+        kill erases every thread. A paused sandbox keeps the disk (and memory)
+        and `_connect_existing` resumes it through `Sandbox.connect` later; the
+        sandbox id stays in the state file exactly for that.
+        """
+        sandbox = self._sandbox
+        if sandbox is not None:
+            try:
+                sandbox.pause()
+            except Exception:  # noqa: BLE001 - a busy guest can refuse; retry later
+                pass
+        self._sandbox = None
+        self._ready = False
+        self._llm_configured = False
+        self._created_at = None
+        self._last_activity_at = None
+        self._save_state()
 
     def expire_if_idle(self) -> None:
         """Close a sandbox the user stopped using; called by a background loop."""
@@ -184,20 +206,35 @@ class SandboxManager:
             if self._sandbox is not None:
                 self._touch()
 
+    def _spawn(self, lifecycle: Optional[dict[str, Any]] = None) -> Sandbox:
+        kwargs: dict[str, Any] = {
+            "template": E2B_TEMPLATE,
+            "timeout": E2B_SANDBOX_TIMEOUT,
+            "envs": self._envs(),
+            # E2B projects created after 2026-10-30 default to private ingress.
+            # The Browser panel iframes the preview URL without a token header,
+            # so make ingress public; the agent server keeps its own session key.
+            "network": {"allow_public_traffic": True},
+        }
+        if lifecycle is not None:
+            kwargs["lifecycle"] = lifecycle
+        return Sandbox.create(**kwargs)
+
     def _create(self) -> None:
         if not E2B_API_KEY:
             raise SandboxError("E2B_API_KEY is not configured")
+        # E2B kills a sandbox when its timeout is reached unless it is told to
+        # pause instead, and the agent server's conversation store lives in that
+        # filesystem: a kill takes every thread with it. Pausing keeps the disk
+        # and memory, and auto-resume wakes it on the next request.
+        lifecycle = {"on_timeout": "pause", "auto_resume": True}
         try:
-            self._sandbox = Sandbox.create(
-                template=E2B_TEMPLATE,
-                timeout=E2B_SANDBOX_TIMEOUT,
-                envs=self._envs(),
-                # E2B projects created after 2026-10-30 default to private
-                # ingress. The Browser panel iframes the preview URL without a
-                # token header, so make ingress public; the agent server keeps
-                # its own session key.
-                network={"allow_public_traffic": True},
-            )
+            try:
+                self._sandbox = self._spawn(lifecycle)
+            except TypeError:
+                # SDK builds without lifecycle support would reject the kwarg;
+                # a sandbox that may be killed later beats no sandbox at all.
+                self._sandbox = self._spawn()
         except Exception as error:  # noqa: BLE001 - surface E2B's message
             self._error = f"could not create sandbox: {type(error).__name__}: {error}"
             raise SandboxError(self._error) from error
@@ -409,6 +446,8 @@ echo $! > /tmp/agent-server.pid
             return self._preview_url(port)
 
     def _stop_locked(self) -> None:
+        # Explicit stop (DELETE /e2b/sandbox) really does destroy the sandbox,
+        # conversations included; only idle expiry is allowed to pause.
         if self._sandbox is not None:
             try:
                 self._sandbox.kill()

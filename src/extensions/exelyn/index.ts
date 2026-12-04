@@ -25,6 +25,7 @@ export {
   saveSettings,
   type StoredConversation,
 } from "./history-store";
+export { ExelynHistorySync } from "./history-sync";
 export {
   EXELYN_BACKEND_URL,
   EXELYN_SESSION_API_KEY,

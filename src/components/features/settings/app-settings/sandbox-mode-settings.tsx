@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Check, Cloud, Code2, MonitorPlay } from "lucide-react";
+import { Check, Code2, MonitorPlay } from "lucide-react";
 import { I18nKey } from "#/i18n/declaration";
 import { useSandboxMode } from "#/context/sandbox-mode-context";
 import type { SandboxMode } from "#/stores/sandbox-mode-store";
@@ -10,7 +10,7 @@ interface SandboxOption {
   labelKey: I18nKey;
   badgeKey: I18nKey;
   hintKey: I18nKey;
-  Icon: typeof Cloud;
+  Icon: typeof Code2;
   accentClassName: string;
 }
 
@@ -22,14 +22,6 @@ const OPTIONS: SandboxOption[] = [
     hintKey: I18nKey.SANDBOX_MODE$SANDPACK_HINT,
     Icon: Code2,
     accentClassName: "text-success",
-  },
-  {
-    mode: "e2b",
-    labelKey: I18nKey.SANDBOX_MODE$E2B,
-    badgeKey: I18nKey.SANDBOX_MODE$LIMITED,
-    hintKey: I18nKey.SANDBOX_MODE$E2B_HINT,
-    Icon: Cloud,
-    accentClassName: "text-warning",
   },
   {
     mode: "local_preview",
@@ -58,7 +50,7 @@ export function SandboxModeSettings() {
       <div
         role="radiogroup"
         aria-label={t(I18nKey.SANDBOX_MODE$ARIA)}
-        className="grid gap-3 sm:grid-cols-3"
+        className="grid gap-3 sm:grid-cols-2"
       >
         {OPTIONS.map((option) => {
           const isSelected = option.mode === mode;

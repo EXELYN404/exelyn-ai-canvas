@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type SandboxMode = "sandpack" | "e2b" | "local_preview";
+export type SandboxMode = "sandpack" | "local_preview";
 
 export const DEFAULT_SANDBOX_MODE: SandboxMode = "sandpack";
 
@@ -12,12 +12,14 @@ function storageKey(scope: string): string {
 }
 
 function isSandboxMode(value: unknown): value is SandboxMode {
-  return value === "sandpack" || value === "e2b" || value === "local_preview";
+  return value === "sandpack" || value === "local_preview";
 }
 
 function readStoredMode(scope: string): SandboxMode {
   try {
     const value = window.localStorage.getItem(storageKey(scope));
+    // A stored "e2b" from before the cloud sandbox was retired is no longer a
+    // valid mode, so it falls back to the Sandpack default.
     return isSandboxMode(value) ? value : DEFAULT_SANDBOX_MODE;
   } catch {
     return DEFAULT_SANDBOX_MODE;

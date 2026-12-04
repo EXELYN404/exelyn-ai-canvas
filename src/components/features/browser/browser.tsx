@@ -17,7 +17,7 @@ const SandpackPreviewPanel = lazy(() =>
 
 export function BrowserPanel() {
   const { t } = useTranslation("openhands");
-  const { mode, isE2B } = useSandboxMode();
+  const { mode } = useSandboxMode();
   const { url, liveUrl, screenshotSrc } = useBrowserStore();
   const isSandpack = mode === "sandpack";
   const displayUrl = isSandpack
@@ -26,10 +26,10 @@ export function BrowserPanel() {
   const hasPage = isSandpack || Boolean(liveUrl || screenshotSrc);
 
   useEffect(() => {
-    if (!isE2B || !liveUrl) return undefined;
+    if (isSandpack || !liveUrl) return undefined;
     const timer = window.setInterval(() => void touchPreview(), 5 * 60 * 1000);
     return () => window.clearInterval(timer);
-  }, [isE2B, liveUrl]);
+  }, [isSandpack, liveUrl]);
 
   const imgSrc = screenshotSrc?.startsWith("data:image/png;base64,")
     ? screenshotSrc

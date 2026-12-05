@@ -3,6 +3,7 @@ import {
   Brain,
   Container,
   FlaskConical,
+  Plug,
   Route as RouteIcon,
   Shield,
 } from "lucide-react";
@@ -21,10 +22,6 @@ export interface SettingsNavItem {
 
 export const OSS_NAV_ITEMS: SettingsNavItem[] = [
   {
-    // "Agent" is the Agent Profile library: it lists the user's agent profiles
-    // and its create/edit view is the reused Agent settings form plus a name.
-    // The active profile is the current agent (#1571). Replaces the old split
-    // of a global "Agent" form + a separate "Agent profiles" library.
     icon: <RobotIcon width={16} height={16} />,
     to: "/settings/agents",
     text: "SETTINGS$NAV_AGENT",
@@ -49,10 +46,6 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     subtitle: "SETTINGS$PAGE_CONDENSER_SUBLINE",
   },
   {
-    // The agent's ``agent_context`` section, whatever the schema exposes in it
-    // — today only persistent memory (``agent_context.load_memory``). Not
-    // ``disabledByAcp``: the agent-server stamps the stored flag onto every
-    // profile-resolved agent, ACP included.
     icon: <Brain className="size-4" strokeWidth={2} aria-hidden />,
     to: "/settings/agent-context",
     text: "SETTINGS$NAV_AGENT_CONTEXT",
@@ -83,7 +76,12 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     subtitle: "SETTINGS$PAGE_SECRETS_SUBLINE",
   },
   {
-    // Experimental features the user turns on or off, listed by the agent server.
+    icon: <Plug className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/integrations",
+    text: "SETTINGS$NAV_INTEGRATIONS",
+    subtitle: "SETTINGS$PAGE_INTEGRATIONS_SUBLINE",
+  },
+  {
     icon: <FlaskConical className="size-4" strokeWidth={2} aria-hidden />,
     to: "/settings/experimental",
     text: "SETTINGS$NAV_EXPERIMENTAL",
@@ -91,11 +89,4 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
   },
 ];
 
-/**
- * The only OSS nav entry listed when the canvas is locked to a Cloud host —
- * i.e. deployed into SaaS / self-hosted OHE next to the OHE web app, whose own
- * settings shell (reached via "All Cloud Settings") owns everything else
- * (OHE-3168). The other pages are not reachable there either: the settings
- * layout redirects them here (OHE-3457).
- */
 export const LOCKED_CLOUD_SETTINGS_NAV_PATH = "/settings/app";

@@ -30,4 +30,4 @@ fi
 git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
 git config --global url."https://github.com/".insteadOf "git@github.com:"
 
-npm ci
+npm install

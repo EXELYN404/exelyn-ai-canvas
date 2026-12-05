@@ -4,8 +4,8 @@
   "buildCommand": "npm run build",
   "framework": "react-router",
   "functions": {
-    "api/office/generate.ts": { "maxDuration": 60 },
-    "api/office/download.ts": { "maxDuration": 60 }
+    "office/generate.ts": { "maxDuration": 60 },
+    "office/download.ts": { "maxDuration": 60 }
   },
   "headers": [
     {

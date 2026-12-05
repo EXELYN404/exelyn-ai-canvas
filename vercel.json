@@ -4,7 +4,6 @@
   "buildCommand": "npm run build",
   "framework": "react-router",
   "builds": [
-    { "src": "api/office/generator.ts", "use": "@vercel/node" },
     { "src": "api/office/generate.ts", "use": "@vercel/node" },
     { "src": "api/office/download.ts", "use": "@vercel/node" }
   ],

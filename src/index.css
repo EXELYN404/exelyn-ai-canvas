@@ -1,1 +1,313 @@
-FULL_INDEX_CSS_CONTENT_PLACEHOLDER
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Outfit:wght@100..900&display=swap");
+
+@import "./themes/color-theme/definitions/paper/newsreader.css";
+
+:root {
+  --oh-bg-dark: var(--cool-grey-950);
+  --oh-bg-light: var(--cool-grey-900);
+  --oh-bg-input: var(--cool-grey-800);
+  --oh-bg-workspace: var(--cool-grey-925);
+  --oh-text-editor-base: var(--cool-grey-400);
+  --oh-text-editor-active: var(--cool-grey-300);
+  --oh-bg-editor-sidebar: var(--cool-grey-925);
+  --oh-bg-editor-active: var(--cool-grey-900);
+  --oh-border-editor-sidebar: var(--cool-grey-800);
+  --oh-bg-neutral-muted: color-mix(
+    in srgb,
+    var(--cool-grey-300) 20%,
+    transparent
+  );
+  --bg-dark: var(--oh-bg-dark);
+  --bg-light: var(--oh-bg-light);
+  --bg-input: var(--oh-bg-input);
+  --bg-workspace: var(--oh-bg-workspace);
+  --text-editor-base: var(--oh-text-editor-base);
+  --text-editor-active: var(--oh-text-editor-active);
+  --bg-editor-sidebar: var(--oh-bg-editor-sidebar);
+  --bg-editor-active: var(--oh-bg-editor-active);
+  --border-editor-sidebar: var(--oh-border-editor-sidebar);
+  --bg-neutral-muted: var(--oh-bg-neutral-muted);
+  background-color: var(--oh-color-base) !important;
+
+  /* ── EXELYN obsidian scale (13 shades + 2 pure anchors) ─────────────────
+     Mirrors `exelyn-obsidian` in themes/color-theme/definitions so the first
+     paint, before the theme bootstrap script runs, is already on-brand. */
+  --cool-grey-50: #fafafa;
+  --cool-grey-100: #f4f4f5;
+  --cool-grey-200: #e4e4e7;
+  --cool-grey-300: #d4d4d8;
+  --cool-grey-400: #a1a1aa;
+  --cool-grey-500: #71717a;
+  --cool-grey-600: #52525b;
+  --cool-grey-700: #3f3f46;
+  --cool-grey-800: #1f1f23;
+  --cool-grey-900: #141417;
+  --cool-grey-925: #121215;
+  --cool-grey-950: #09090b;
+  --cool-grey-975: #050507;
+  /* ─────────────────────────────────────────────────────────────────────── */
+
+  /* ── EXELYN brand tokens ──────────────────────────────────────────────── */
+  --exelyn-obsidian: #09090b;
+  --exelyn-glass: rgba(18, 18, 21, 0.72);
+  --exelyn-glass-strong: rgba(9, 9, 11, 0.88);
+  --exelyn-glass-border: rgba(255, 255, 255, 0.08);
+  --exelyn-glass-highlight: rgba(255, 255, 255, 0.06);
+  --exelyn-glow:
+    0 0 0 1px var(--exelyn-glass-border), 0 24px 60px -32px rgba(0, 0, 0, 0.85);
+  --font-exelyn-sans:
+    "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  --font-exelyn-editorial:
+    "Canvas Newsreader", "Newsreader", "Iowan Old Style", Georgia, serif;
+}
+
+.app-shell-safe-area {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.mobile-sidebar-drawer-safe-area {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  padding-left: calc(env(safe-area-inset-left, 0px) + 0.625rem);
+}
+
+.app-shell-titlebar-inset {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.75rem);
+}
+
+body {
+  margin: 0;
+  background-color: var(--oh-color-base);
+  /* A faint neutral mesh so the liquid-glass panels have something to
+     refract; kept very light so the canvas still reads as obsidian. */
+  background-image:
+    radial-gradient(
+      120% 70% at 0% 0%,
+      rgba(255, 255, 255, 0.05),
+      transparent 62%
+    ),
+    radial-gradient(
+      100% 60% at 100% 100%,
+      rgba(148, 163, 184, 0.06),
+      transparent 60%
+    );
+  background-attachment: fixed;
+  font-family: var(--font-exelyn-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1;
+}
+
+h1,
+h2,
+h3,
+.exelyn-editorial {
+  font-family: var(--font-exelyn-editorial);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Liquid-glass surface: used by the shell, panels and modals. */
+.exelyn-glass {
+  background:
+    linear-gradient(180deg, var(--exelyn-glass-highlight), transparent 42%),
+    var(--exelyn-glass);
+  border: 1px solid var(--exelyn-glass-border);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    var(--exelyn-glow),
+    inset 0 1px 0 var(--exelyn-glass-highlight);
+}
+
+.exelyn-glass-strong {
+  background: var(--exelyn-glass-strong);
+  border: 1px solid var(--exelyn-glass-border);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+}
+
+/* Settings: a light liquid-glass sheet over the obsidian canvas. */
+.exelyn-settings-aurora {
+  position: relative;
+  isolation: isolate;
+}
+
+.exelyn-settings-aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Cool neutral light, no brand hue: the sheet reads as glass, not orange. */
+  background:
+    radial-gradient(
+      55% 40% at 18% 0%,
+      rgba(255, 255, 255, 0.07),
+      transparent 72%
+    ),
+    radial-gradient(
+      50% 38% at 88% 8%,
+      rgba(148, 163, 184, 0.07),
+      transparent 70%
+    );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+}
+
+.exelyn-settings-glass {
+  /* Liquid glass: a lit top edge over a translucent pane, with a soft bottom
+     bounce so the sheet has thickness instead of reading as flat grey. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.085),
+      rgba(255, 255, 255, 0.02) 48%,
+      rgba(255, 255, 255, 0.04)
+    ),
+    rgba(12, 12, 15, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+  box-shadow:
+    0 30px 70px -45px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Neutral focus ring. Lives in the base layer so component utilities
+   (outline-none, focus-visible:ring-*) can still override it. */
+@layer base {
+  :where(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"]
+  ):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--oh-foreground) 42%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+code {
+  font-family:
+    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+.markdown-body code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 85%;
+  white-space: break-spaces;
+  background-color: var(--cool-grey-900);
+  border-radius: 4px;
+  color: var(--cool-grey-100);
+  border: 1px solid var(--cool-grey-900);
+  letter-spacing: -0.2px;
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background-color: inherit;
+}
+
+.markdown-body {
+  white-space: pre-wrap; /* Handles line breaks */
+}
+
+.markdown-body th {
+  text-align: left;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.1rem 1rem;
+}
+
+/* Fast smooth scrolling for chat interface */
+.fast-smooth-scroll {
+  scroll-behavior: smooth;
+  scroll-timeline: 100ms;
+}
+
+/* Words of a streamed reply fade in as they are revealed. The duration must
+   match STREAM_WORD_FADE_MS in rehype-fade-in-words.ts. */
+@keyframes stream-word-fade {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.stream-word-fade {
+  animation: stream-word-fade 280ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-word-fade {
+    animation: none;
+  }
+}
+
+@keyframes environment-switch-content-refresh {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+:host[data-environment-switching="true"] [data-testid="root-layout"] {
+  animation: environment-switch-content-refresh 980ms ease-in-out forwards;
+}
+
+@keyframes environment-switch-overlay-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.environment-switch-overlay > div {
+  animation: environment-switch-overlay-fade 980ms ease-in-out forwards;
+}
+
+/* Sandpack fills the Browser drawer instead of its default fixed preview height. */
+.sandpack-preview-fill,
+.sandpack-preview-fill > div,
+.sandpack-preview-fill .sp-preview,
+.sandpack-preview-fill .sp-preview-container,
+.sandpack-preview-fill .sp-preview-iframe {
+  height: 100%;
+  min-height: 0;
+}

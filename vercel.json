@@ -4,18 +4,11 @@
   "buildCommand": "npm run build",
   "framework": "react-router",
   "builds": [
-    { "src": "api/health.ts", "use": "@vercel/node" },
-    { "src": "api/test-excel.ts", "use": "@vercel/node" },
-    { "src": "api/test-docx.ts", "use": "@vercel/node" },
-    { "src": "api/test-gen-import.ts", "use": "@vercel/node" },
+    { "src": "api/office/generator.ts", "use": "@vercel/node" },
     { "src": "api/office/generate.ts", "use": "@vercel/node" },
     { "src": "api/office/download.ts", "use": "@vercel/node" }
   ],
   "routes": [
-    { "src": "/api/health", "dest": "/api/health.ts" },
-    { "src": "/api/test-excel", "dest": "/api/test-excel.ts" },
-    { "src": "/api/test-docx", "dest": "/api/test-docx.ts" },
-    { "src": "/api/test-gen-import", "dest": "/api/test-gen-import.ts" },
     { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
     { "src": "/api/office/download", "dest": "/api/office/download.ts" }
   ],

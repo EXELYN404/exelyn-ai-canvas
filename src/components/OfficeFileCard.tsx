@@ -46,13 +46,25 @@ export function OfficeFileCard({
         </div>
       </div>
       <div className="flex gap-2">
-        <a
-          href={downloadUrl}
-          download={fileName}
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              const a = document.createElement("a");
+              a.href = downloadUrl;
+              a.download = fileName;
+              a.rel = "noopener";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            } catch {
+              window.open(downloadUrl, "_blank");
+            }
+          }}
           className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white"
         >
           Download {isExcel ? ".xlsx" : ".docx"}
-        </a>
+        </button>
         {isExcel && excelSheets.length > 0 && (
           <button
             type="button"

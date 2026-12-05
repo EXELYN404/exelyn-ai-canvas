@@ -1,5 +1,12 @@
-export async function GET(request: Request): Promise<Response> {
-  const url = new URL(request.url);
+export default async function handler(req: any, res: any) {
+  if (req.method !== "GET") {
+    res.statusCode = 405;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "Method not allowed" }));
+    return;
+  }
+
+  const url = new URL(req.url, `https://${req.headers.host}`);
   const params = url.searchParams;
   const data = params.get("data");
   const name = params.get("name") || "file.bin";
@@ -8,10 +15,10 @@ export async function GET(request: Request): Promise<Response> {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
   if (!data) {
-    return new Response(JSON.stringify({ error: "Missing data" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "Missing data" }));
+    return;
   }
 
   let b64 = data.replace(/-/g, "+").replace(/_/g, "/");
@@ -20,21 +27,18 @@ export async function GET(request: Request): Promise<Response> {
   try {
     buffer = Buffer.from(b64, "base64");
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid data" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "Invalid data" }));
+    return;
   }
 
   const safeName = name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
-  return new Response(buffer as unknown as BodyInit, {
-    status: 200,
-    headers: {
-      "Content-Type": type,
-      "Content-Disposition": `attachment; filename="${safeName}"`,
-      "Content-Length": String(buffer.length),
-      "Cache-Control": "no-store",
-    },
-  });
+  res.statusCode = 200;
+  res.setHeader("Content-Type", type);
+  res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+  res.setHeader("Content-Length", String(buffer.length));
+  res.setHeader("Cache-Control", "no-store");
+  res.end(buffer);
 }

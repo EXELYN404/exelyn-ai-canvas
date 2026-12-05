@@ -19,32 +19,51 @@ interface GenerateBody {
   sections?: WordSectionInput[];
 }
 
-export async function POST(request: Request): Promise<Response> {
+function readBody(req: any): Promise<any> {
+  return new Promise((resolve, reject) => {
+    let data = "";
+    req.on("data", (chunk: any) => {
+      data += chunk;
+    });
+    req.on("end", () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+export default async function handler(req: any, res: any) {
+  if (req.method !== "POST") {
+    res.statusCode = 405;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "Method not allowed" }));
+    return;
+  }
+
   let body: GenerateBody;
   try {
-    body = (await request.json()) as GenerateBody;
+    body = (await readBody(req)) as GenerateBody;
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "Invalid JSON" }));
+    return;
   }
 
   const type = body.type === "word" ? "word" : "excel";
   const fileName =
-    body.fileName?.trim() ||
-    (type === "word" ? "document.docx" : "workbook.xlsx");
+    body.fileName?.trim() || (type === "word" ? "document.docx" : "workbook.xlsx");
 
   let buffer: Buffer;
   let contentType: string;
   let downloadName: string;
 
   if (type === "word") {
-    buffer = await buildWordBuffer(
-      fileName,
-      body.title ?? "",
-      body.sections ?? [],
-    );
+    buffer = await buildWordBuffer(fileName, body.title ?? "", body.sections ?? []);
     contentType =
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     downloadName = fileName.endsWith(".docx") ? fileName : `${fileName}.docx`;
@@ -64,7 +83,7 @@ export async function POST(request: Request): Promise<Response> {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-  const origin = new URL(request.url).origin;
+  const origin = `https://${req.headers.host}`;
   const params = new URLSearchParams({
     data: base64url,
     name: downloadName,
@@ -72,7 +91,9 @@ export async function POST(request: Request): Promise<Response> {
   });
   const finalUrl = `${origin}/api/office/download?${params.toString()}`;
 
-  return new Response(
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "application/json");
+  res.end(
     JSON.stringify({
       downloadUrl: finalUrl,
       fileName: downloadName,
@@ -92,6 +113,5 @@ export async function POST(request: Request): Promise<Response> {
             }))
           : { title: body.title ?? "", sections: body.sections ?? [] },
     }),
-    { status: 200, headers: { "Content-Type": "application/json" } },
   );
 }

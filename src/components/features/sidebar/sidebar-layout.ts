@@ -20,8 +20,10 @@ export function sidebarHeaderRowClassName(collapsed: boolean): string {
 }
 
 export const SIDEBAR_ROW_INTERACTIVE_CLASS = {
+  // Neutral liquid-glass highlight: the brand accent stays off the nav so the
+  // selected row reads as frosted glass rather than a gold/orange chip.
   active:
-    "relative bg-accent/12 text-contrast font-normal ring-1 ring-inset ring-accent/25 before:absolute before:left-1 before:top-1/2 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-accent",
+    "relative bg-contrast/10 text-contrast font-normal ring-1 ring-inset ring-contrast/10 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] before:absolute before:left-1 before:top-1/2 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-contrast/50",
   idle: "text-muted hover:text-contrast hover:bg-surface-raised/70",
 } as const;
 

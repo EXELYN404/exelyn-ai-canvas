@@ -225,7 +225,7 @@ export function OpenAISubscriptionAuthCard({
             }
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-sm text-accent underline"
+            className="inline-flex items-center gap-1 text-sm text-contrast underline"
           >
             {t(I18nKey.SETTINGS$SUBSCRIPTION_OPEN_LOGIN)}
             <ExternalLink size={14} aria-hidden />

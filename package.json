@@ -1,1 +1,4 @@
-RESTORE_FROM_LOCAL
+{
+  "name": "@openhands/agent-canvas",
+  "version": "1.47.0"
+}

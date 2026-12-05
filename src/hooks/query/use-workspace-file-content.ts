@@ -28,6 +28,15 @@ const PDF_EXTENSIONS = new Set(["pdf"]);
 
 export type WorkspaceFileKind = "text" | "image" | "pdf" | "binary";
 
+function appendWorkspaceSessionApiKey(
+  url: string,
+  apiKey: string | null | undefined,
+): string {
+  if (!apiKey) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}session_api_key=${encodeURIComponent(apiKey)}`;
+}
+
 export interface WorkspaceFileContent {
   path: string;
   kind: WorkspaceFileKind;
@@ -162,6 +171,14 @@ export function useWorkspaceFileContent(relativePath: string | null) {
   const workingDir = conversation?.workspace?.working_dir?.trim();
   const baseUrl = workspaceSession?.baseUrl;
   const isCloud = getActiveBackend().backend.kind === "cloud";
+  // The control plane (Cloudflare Worker) only forwards requests that carry
+  // the shared session API key — either as an `x-session-api-key` header or
+  // as a `session_api_key` query parameter. An `<iframe src>` / `<img src>`
+  // can't set headers, and a cookie-only fetch hits the worker's auth gate
+  // and comes back 401, so embed the key in the URL itself (the worker strips
+  // it before forwarding upstream).
+  const backendSessionApiKey =
+    (getActiveBackend().backend as { apiKey?: string | null }).apiKey ?? null;
 
   // The cloud `/file` endpoint downloads via the runtime's
   // `/api/file/download`, which rejects relative paths (400 → the cloud API
@@ -250,7 +267,10 @@ export function useWorkspaceFileContent(relativePath: string | null) {
       // fileserver fetch.
       if (!baseUrl) throw new Error("No workspace session");
 
-      const staticUrl = joinWorkspaceUrl(baseUrl, relativePath);
+      const staticUrl = appendWorkspaceSessionApiKey(
+        joinWorkspaceUrl(baseUrl, relativePath),
+        backendSessionApiKey,
+      );
 
       // Image / PDF: don't fetch the bytes — the consumer renders them
       // directly via `staticUrl` in an iframe or <img>. The browser

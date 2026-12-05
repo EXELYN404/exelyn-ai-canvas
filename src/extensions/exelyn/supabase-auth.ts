@@ -5,14 +5,6 @@ import {
 } from "./config";
 import { clearGithubSession } from "./github-api";
 
-/**
- * Supabase Auth over its REST API.
- *
- * The canvas ships as a static SPA on Vercel, so a session is nothing but an
- * access/refresh token pair plus the user record: keeping it in localStorage
- * and calling `/auth/v1/*` directly avoids pulling the Supabase SDK (and its
- * ~120 kB) into the bundle.
- */
 export interface ExelynUser {
   id: string;
   email: string | null;
@@ -32,11 +24,6 @@ const listeners = new Set<(session: ExelynSession | null) => void>();
 
 let current: ExelynSession | null = null;
 
-/**
- * The GitHub provider token only exists in the OAuth redirect fragment.
- * `ExelynSessionProvider` hands it to the backend on the next tick; it is
- * never written to storage and expires here long before a user could reuse it.
- */
 let pendingGithubToken: string | null = null;
 let pendingGithubTokenAt = 0;
 
@@ -137,7 +124,6 @@ const AUTH_ERROR_MESSAGES: Array<{ match: RegExp; message: string }> = [
   },
 ];
 
-/** Turn a raw Supabase auth error into something a user can act on. */
 export function describeAuthError(raw: string | null | undefined): string {
   const text = (raw ?? "").trim();
   if (!text) return "Login gagal. Coba lagi.";
@@ -166,22 +152,16 @@ async function readAuthError(
   }
 }
 
-/** Full-page redirect to Supabase's GitHub provider. */
 export function signInWithGitHub(nextPath = "/conversations") {
   if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
   const redirectTo = new URL(nextPath, window.location.origin).toString();
   const url = new URL(authUrl("/authorize"));
   url.searchParams.set("provider", "github");
   url.searchParams.set("redirect_to", redirectTo);
-  // `repo` is required to list private repositories and to clone them.
   url.searchParams.set("scopes", "repo,read:user,user:email");
   window.location.assign(url.toString());
 }
 
-/**
- * Email + password sign-in. The Supabase project confirms new addresses
- * automatically, so there is no OTP or verification mail in this flow.
- */
 export async function signInWithPassword(
   email: string,
   password: string,
@@ -206,11 +186,6 @@ export async function signInWithPassword(
   return session;
 }
 
-/**
- * Create an email + password account. Supabase returns a session immediately
- * when `mailer_autoconfirm` is on; if the project ever turns that off we fall
- * back to a normal password sign-in so the user still lands in the workspace.
- */
 export async function signUpWithPassword(
   email: string,
   password: string,
@@ -254,9 +229,22 @@ export async function signUpWithPassword(
   return signInWithPassword(email, password);
 }
 
-/** Picks `#access_token=...&refresh_token=...` up after the OAuth round trip. */
 export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
   const hash = window.location.hash.replace(/^#/, "");
+  if (hash.includes("error=")) {
+    const params = new URLSearchParams(hash);
+    const desc =
+      params.get("error_description") ??
+      params.get("error") ??
+      "Login gagal.";
+    window.history.replaceState(null, "", window.location.pathname);
+    try {
+      window.alert(decodeURIComponent(desc.replace(/\+/g, " ")));
+    } catch {
+      window.alert(desc);
+    }
+    return null;
+  }
   if (!hash.includes("access_token=")) return null;
   const params = new URLSearchParams(hash);
   const accessToken = params.get("access_token");
@@ -301,9 +289,6 @@ export async function refreshSession(): Promise<ExelynSession | null> {
     body: JSON.stringify({ refresh_token: session.refreshToken }),
   });
   if (!response.ok) {
-    // Never wipe the session on a transient refresh failure: keep the existing
-    // session so conversations and workspace state are not lost. The next
-    // request will retry the refresh.
     return session;
   }
   const next = toSession(await response.json());
@@ -317,7 +302,6 @@ export async function signOut() {
   writeStored(null);
   emit(null);
   if (!session) return;
-  // Drop the stored GitHub credential as well; signing back in re-consents.
   try {
     await clearGithubSession(session.accessToken);
   } catch {
@@ -336,7 +320,6 @@ export async function signOut() {
   }
 }
 
-/** Full-page redirect to Supabase's Azure (Microsoft 365) provider. */
 export function signInWithMicrosoft(nextPath = "/conversations") {
   if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
   const redirectTo = new URL(nextPath, window.location.origin).toString();
@@ -354,7 +337,6 @@ export function getSession(): ExelynSession | null {
   return current ?? readStored();
 }
 
-/** Bearer token for PostgREST calls, refreshed when it is within a minute of expiry. */
 export async function getAccessToken(): Promise<string | null> {
   const session = getSession();
   if (!session) return null;
@@ -376,7 +358,6 @@ export function onSessionChange(
   return () => listeners.delete(listener);
 }
 
-/** Restores a stored session and finishes an OAuth redirect if one is pending. */
 export async function initExelynSession(): Promise<ExelynSession | null> {
   if (!isSupabaseConfigured) return null;
   const fromRedirect = await completeOAuthRedirect().catch(() => null);

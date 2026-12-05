@@ -11,6 +11,7 @@ export {
   onSessionChange,
   refreshSession,
   signInWithGitHub,
+  signInWithMicrosoft,
   signInWithPassword,
   signOut,
   signUpWithPassword,

@@ -301,8 +301,10 @@ export async function refreshSession(): Promise<ExelynSession | null> {
     body: JSON.stringify({ refresh_token: session.refreshToken }),
   });
   if (!response.ok) {
-    await signOut();
-    return null;
+    // Never wipe the session on a transient refresh failure: keep the existing
+    // session so conversations and workspace state are not lost. The next
+    // request will retry the refresh.
+    return session;
   }
   const next = toSession(await response.json());
   writeStored(next);
@@ -334,6 +336,20 @@ export async function signOut() {
   }
 }
 
+/** Full-page redirect to Supabase's Azure (Microsoft 365) provider. */
+export function signInWithMicrosoft(nextPath = "/conversations") {
+  if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
+  const redirectTo = new URL(nextPath, window.location.origin).toString();
+  const url = new URL(authUrl("/authorize"));
+  url.searchParams.set("provider", "azure");
+  url.searchParams.set("redirect_to", redirectTo);
+  url.searchParams.set(
+    "scopes",
+    "offline_access User.Read Files.ReadWrite Sites.ReadWrite.All Mail.ReadWrite Calendars.ReadWrite",
+  );
+  window.location.assign(url.toString());
+}
+
 export function getSession(): ExelynSession | null {
   return current ?? readStored();
 }
@@ -343,8 +359,12 @@ export async function getAccessToken(): Promise<string | null> {
   const session = getSession();
   if (!session) return null;
   if (session.expiresAt - Date.now() < 60_000) {
-    const refreshed = await refreshSession();
-    return refreshed?.accessToken ?? session.accessToken;
+    try {
+      const refreshed = await refreshSession();
+      return refreshed?.accessToken ?? session.accessToken;
+    } catch {
+      return session.accessToken;
+    }
   }
   return session.accessToken;
 }

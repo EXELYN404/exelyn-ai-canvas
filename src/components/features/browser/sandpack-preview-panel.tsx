@@ -21,6 +21,7 @@ export function SandpackPreviewPanel() {
       autoReload: true,
       recompileMode: "delayed" as const,
       recompileDelay: 250,
+      initMode: "immediate" as const,
     }),
     [],
   );
@@ -29,6 +30,7 @@ export function SandpackPreviewPanel() {
     <div
       data-testid="sandpack-preview"
       className="relative h-full min-h-0 w-full overflow-hidden bg-canvas-base"
+      style={{ minHeight: 240 }}
     >
       <div className="pointer-events-none absolute left-2 top-2 z-10 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-2.5 py-1 text-2xs font-medium text-white/80 shadow-lg backdrop-blur-md">
         <Sparkles className="size-3 text-success" aria-hidden />
@@ -49,9 +51,11 @@ export function SandpackPreviewPanel() {
         theme={sandpackDark}
         options={options}
         className="sandpack-preview-fill h-full w-full"
+        style={{ height: "100%", width: "100%" }}
       >
         <SandpackPreview
           className="sandpack-preview-fill h-full w-full"
+          style={{ height: "100%", width: "100%" }}
           showNavigator={false}
           showOpenInCodeSandbox={false}
           showOpenNewtab={false}

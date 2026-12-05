@@ -120,7 +120,7 @@ const AUTH_ERROR_MESSAGES: Array<{ match: RegExp; message: string }> = [
   {
     match: /provider is not enabled|unsupported provider/i,
     message:
-      "Login dengan GitHub belum diaktifkan di server. Pakai email & password dulu.",
+      "Provider Microsoft 365 (Azure) belum diaktifkan di Supabase. Aktifkan provider Azure di dashboard Supabase (Authentication → Providers → Azure) lalu coba lagi.",
   },
 ];
 
@@ -239,7 +239,7 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
       "Login gagal.";
     window.history.replaceState(null, "", window.location.pathname);
     try {
-      window.alert(decodeURIComponent(desc.replace(/\+/g, " ")));
+      window.alert(describeAuthError(decodeURIComponent(desc.replace(/\+/g, " "))));
     } catch {
       window.alert(desc);
     }

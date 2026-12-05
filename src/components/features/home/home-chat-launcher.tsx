@@ -146,6 +146,16 @@ export function HomeChatLauncher() {
   // Block sending entirely when there's no usable LLM; the banner above the
   // launcher (rendered by the home route) explains it and offers setup.
   const llmBlocked = !isLlmConfigLoading && !isLlmConfigured;
+  // Chat mode launches a dedicated tool-free profile (see chat-agent-profile).
+  // Resolving it inside the submit handler delayed the send by the profile
+  // round trips, so warm it as soon as Chat mode is on screen; submitting then
+  // reads the cached id and dispatches the create immediately, like Agent mode.
+  useEffect(() => {
+    if (!isChatMode || llmBlocked) return;
+    void Promise.resolve(
+      ensureChatAgentProfile(queryClient, backend.id, orgId),
+    ).catch(() => null);
+  }, [isChatMode, llmBlocked, queryClient, backend.id, orgId]);
   const {
     images,
     files,
@@ -316,6 +326,8 @@ export function HomeChatLauncher() {
         // Chat mode launches the tool-free EXELYN chat profile. If the backend
         // cannot host profiles, the normal launch still works (just with tools).
         if (isChatMode) {
+          // Warm from the effect above: this resolves from the in-session cache
+          // without a request, so the create is not held back by profile setup.
           const chatProfileId = await ensureChatAgentProfile(
             queryClient,
             backend.id,

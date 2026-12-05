@@ -22,10 +22,19 @@ export const CHAT_AGENT_SYSTEM_SUFFIX =
   "Chat mode: reply conversationally in one short message and do not call tools.";
 
 const profileIdByBackend = new Map<string, string>();
+// One resolution per backend at a time: priming and the first submit must not
+// race into creating the same profile twice.
+const inFlightByBackend = new Map<string, Promise<string | null>>();
+
+const cacheKeyFor = (
+  backendId: string,
+  orgId: string | null | undefined,
+): string => `${backendId}:${orgId ?? ""}`;
 
 /** Clears the per-backend id cache. Tests only. */
 export function resetChatAgentProfileCache(): void {
   profileIdByBackend.clear();
+  inFlightByBackend.clear();
 }
 
 function listKey(
@@ -63,10 +72,28 @@ export async function ensureChatAgentProfile(
   backendId: string,
   orgId: string | null | undefined,
 ): Promise<string | null> {
-  const cacheKey = `${backendId}:${orgId ?? ""}`;
+  const cacheKey = cacheKeyFor(backendId, orgId);
   const cached = profileIdByBackend.get(cacheKey);
   if (cached) return cached;
+  const pending = inFlightByBackend.get(cacheKey);
+  if (pending) return await pending;
 
+  const resolution = resolveChatAgentProfile(
+    queryClient,
+    backendId,
+    orgId,
+    cacheKey,
+  ).finally(() => inFlightByBackend.delete(cacheKey));
+  inFlightByBackend.set(cacheKey, resolution);
+  return await resolution;
+}
+
+async function resolveChatAgentProfile(
+  queryClient: QueryClient,
+  backendId: string,
+  orgId: string | null | undefined,
+  cacheKey: string,
+): Promise<string | null> {
   const existing = await findChatProfileId(queryClient, backendId, orgId);
   if (existing) {
     profileIdByBackend.set(cacheKey, existing);

@@ -130,6 +130,33 @@ describe("ensureChatAgentProfile", () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
+  it("shares one resolution between concurrent callers", async () => {
+    const list = vi
+      .spyOn(AgentProfilesService, "listProfiles")
+      .mockResolvedValue({
+        active_agent_profile_id: null,
+        profiles: [
+          {
+            id: "chat-id",
+            name: CHAT_AGENT_PROFILE_NAME,
+            agent_kind: "openhands",
+            revision: 0,
+            llm_profile_ref: "default",
+            mcp_server_refs: [],
+          },
+        ],
+      });
+    const client = createClient();
+
+    const resolved = await Promise.all([
+      ensureChatAgentProfile(client, "backend-1", null),
+      ensureChatAgentProfile(client, "backend-1", null),
+    ]);
+
+    expect(resolved).toEqual(["chat-id", "chat-id"]);
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
   it("falls back to a normal launch when the default profile is not an OpenHands agent", async () => {
     vi.spyOn(AgentProfilesService, "listProfiles").mockResolvedValue({
       active_agent_profile_id: null,

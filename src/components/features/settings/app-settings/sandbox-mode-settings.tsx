@@ -66,7 +66,7 @@ export function SandboxModeSettings() {
                 "relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-colors",
                 "backdrop-blur-md",
                 isSelected
-                  ? "border-accent/50 bg-accent/10 shadow-sm"
+                  ? "border-contrast/25 bg-contrast/10 shadow-sm"
                   : "border-border/60 bg-surface/40 hover:border-border hover:bg-surface-raised/60",
               )}
             >
@@ -82,7 +82,7 @@ export function SandboxModeSettings() {
                 </span>
                 <Check
                   className={cn(
-                    "size-4 text-accent",
+                    "size-4 text-contrast",
                     !isSelected && "invisible",
                   )}
                   aria-hidden

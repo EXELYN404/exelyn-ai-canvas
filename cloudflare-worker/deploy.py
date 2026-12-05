@@ -54,8 +54,8 @@ def required(name):
 SECRETS = ("E2B_API_KEY", "CONTROL_API_KEY", "AGENT_KEY")
 
 # Every ES module the Worker is built from: worker.js is the entry point and
-# re-exports nothing, sandbox.js holds the E2B sandbox lifecycle and proxying.
-MODULES = ("worker.js", "sandbox.js")
+# re-exports nothing, sandbox.js holds the E2B lifecycle, github.js the GitHub routes.
+MODULES = ("worker.js", "sandbox.js", "github.js")
 
 # KV namespace that holds the linked GitHub token (`GITHUB_STORE`). A namespace
 # id is not a credential, so it lives here; override with GITHUB_KV_ID.

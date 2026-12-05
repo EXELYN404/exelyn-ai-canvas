@@ -11,6 +11,7 @@ import { MarkdownRenderer } from "#/components/features/markdown/markdown-render
 import { isMarkdownFilePath } from "#/utils/is-markdown-file-path";
 import { COLOR_THEMES } from "#/themes/color-themes";
 import { cn } from "#/utils/utils";
+import { UniversalDocPreviewer } from "./UniversalDocPreviewer";
 import { HighlightedSourceView } from "./highlighted-source-view";
 import type { ViewMode } from "./view-mode";
 
@@ -20,6 +21,16 @@ interface FileContentViewerProps {
 }
 
 const HTML_LIKE_EXTS = new Set(["html", "htm", "svg"]);
+const OFFICE_PREVIEW_EXTS = new Set([
+  "xlsx",
+  "xls",
+  "csv",
+  "docx",
+  "doc",
+  "pptx",
+  "ppt",
+  "pdf",
+]);
 
 // Office/document formats we can't preview inline. The label doubles as the
 // allow-list (a present entry => Office doc) and feeds a clear, format-named
@@ -46,20 +57,20 @@ function getExtension(path: string): string {
 function UnpreviewableFallback({ path }: { path: string }) {
   const { t } = useTranslation("openhands");
   const documentLabel = OFFICE_DOCUMENT_LABELS[getExtension(path)];
-  return (
-    <div
-      className="flex h-full w-full items-center justify-center text-sm text-muted"
-      data-testid={
-        documentLabel
-          ? "file-content-viewer-unsupported-document"
-          : "file-content-viewer-binary-fallback"
-      }
-    >
-      {documentLabel
-        ? t(I18nKey.FILES$UNSUPPORTED_DOCUMENT, { type: documentLabel })
-        : t(I18nKey.FILES$BINARY_FALLBACK)}
-    </div>
-  );
+      return (
+      <div
+        className="flex h-full w-full items-center justify-center text-sm text-muted"
+        data-testid={
+          documentLabel
+            ? "file-content-viewer-unsupported-document"
+            : "file-content-viewer-binary-fallback"
+        }
+      >
+        {documentLabel
+          ? `No preview available for ${documentLabel} files.`
+          : t(I18nKey.FILES$BINARY_FALLBACK)}
+      </div>
+    );
 }
 
 /**
@@ -160,6 +171,12 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
         data-testid="file-content-viewer-iframe"
         className="h-full w-full bg-white"
       />
+    );
+  }
+
+  if (OFFICE_PREVIEW_EXTS.has(getExtension(path))) {
+    return (
+      <UniversalDocPreviewer path={path} staticUrl={bustedStaticUrl} />
     );
   }
 

@@ -152,7 +152,48 @@ export function ChatStrong(props: StrongProps) {
 }
 
 /** Marks descendants so nested path tokens are not turned into a button. */
+const OFFICE_FILE_EXT = /\.(xlsx|xls|csv|docx|doc|pptx|ppt|pdf)$/i;
+
+/**
+ * A relative markdown link that points at a workspace file (especially office
+ * documents) must never navigate the browser to `/conversations/<file>` (which
+ * 404s). Instead, open the file in the Files drawer / preview panel.
+ */
 export function ChatAnchor(props: AnchorProps) {
+  const { href, children, className } = props;
+  const { conversationId } = useOptionalConversationId();
+  const rawHref = (href ?? "").trim();
+  const isRelativeFile =
+    rawHref.length > 0 &&
+    !/^https?:\/\//i.test(rawHref) &&
+    !/^conversation:/i.test(rawHref) &&
+    !/^mailto:/i.test(rawHref) &&
+    !/^tel:/i.test(rawHref) &&
+    !rawHref.startsWith("#") &&
+    OFFICE_FILE_EXT.test(rawHref);
+
+  if (isRelativeFile) {
+    return (
+      <InMarkdownLinkContext.Provider value>
+        <button
+          type="button"
+          data-testid="markdown-file-link"
+          title={rawHref}
+          className={cn(
+            className,
+            "cursor-pointer rounded border border-surface-raised bg-surface-raised px-code-inline-x py-code-inline-y font-mono text-foreground hover:underline",
+          )}
+          onClick={(event) => {
+            event.stopPropagation();
+            openWorkspaceFile(rawHref, conversationId);
+          }}
+        >
+          {children}
+        </button>
+      </InMarkdownLinkContext.Provider>
+    );
+  }
+
   return (
     <InMarkdownLinkContext.Provider value>
       {defaultAnchor(props)}

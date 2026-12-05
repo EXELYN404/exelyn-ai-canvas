@@ -7,10 +7,6 @@
     { "src": "api/office/generate.ts", "use": "@vercel/node" },
     { "src": "api/office/download.ts", "use": "@vercel/node" }
   ],
-  "routes": [
-    { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
-    { "src": "/api/office/download", "dest": "/api/office/download.ts" }
-  ],
   "headers": [
     {
       "source": "/site.webmanifest",

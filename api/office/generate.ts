@@ -1,4 +1,4 @@
-import { buildExcelBuffer, buildWordBuffer } from "../../lib/office/generator";
+import { buildExcelBuffer, buildWordBuffer } from "./generator";
 
 interface ExcelSheetInput {
   sheetName?: string;

@@ -117,11 +117,6 @@ const AUTH_ERROR_MESSAGES: Array<{ match: RegExp; message: string }> = [
     match: /signups? not allowed|signup is disabled/i,
     message: "Pendaftaran sedang dinonaktifkan.",
   },
-  {
-    match: /provider is not enabled|unsupported provider/i,
-    message:
-      "Provider Microsoft 365 (Azure) belum diaktifkan di Supabase. Aktifkan provider Azure di dashboard Supabase (Authentication → Providers → Azure) lalu coba lagi.",
-  },
 ];
 
 export function describeAuthError(raw: string | null | undefined): string {
@@ -239,7 +234,7 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
       "Login gagal.";
     window.history.replaceState(null, "", window.location.pathname);
     try {
-      window.alert(describeAuthError(decodeURIComponent(desc.replace(/\+/g, " "))));
+      window.alert(describeAuthError(desc));
     } catch {
       window.alert(desc);
     }
@@ -318,19 +313,6 @@ export async function signOut() {
   } catch {
     // Best effort: the local session is already cleared.
   }
-}
-
-export function signInWithMicrosoft(nextPath = "/conversations") {
-  if (!isSupabaseConfigured) throw new Error("Supabase is not configured");
-  const redirectTo = new URL(nextPath, window.location.origin).toString();
-  const url = new URL(authUrl("/authorize"));
-  url.searchParams.set("provider", "azure");
-  url.searchParams.set("redirect_to", redirectTo);
-  url.searchParams.set(
-    "scopes",
-    "offline_access User.Read Files.ReadWrite Sites.ReadWrite.All Mail.ReadWrite Calendars.ReadWrite",
-  );
-  window.location.assign(url.toString());
 }
 
 export function getSession(): ExelynSession | null {

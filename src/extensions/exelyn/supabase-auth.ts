@@ -117,6 +117,11 @@ const AUTH_ERROR_MESSAGES: Array<{ match: RegExp; message: string }> = [
     match: /signups? not allowed|signup is disabled/i,
     message: "Pendaftaran sedang dinonaktifkan.",
   },
+  {
+    match: /provider is not enabled|unsupported provider/i,
+    message:
+      "Provider Microsoft 365 (Azure) belum diaktifkan di Supabase. Aktifkan provider Azure di dashboard Supabase (Authentication → Providers → Azure) lalu coba lagi.",
+  },
 ];
 
 export function describeAuthError(raw: string | null | undefined): string {
@@ -234,7 +239,7 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
       "Login gagal.";
     window.history.replaceState(null, "", window.location.pathname);
     try {
-      window.alert(describeAuthError(desc));
+      window.alert(decodeURIComponent(desc.replace(/\+/g, " ")));
     } catch {
       window.alert(desc);
     }
@@ -274,22 +279,26 @@ export async function completeOAuthRedirect(): Promise<ExelynSession | null> {
 
 export async function refreshSession(): Promise<ExelynSession | null> {
   const session = current ?? readStored();
-  if (!session?.refreshToken) return null;
-  const response = await fetch(authUrl("/token?grant_type=refresh_token"), {
-    method: "POST",
-    headers: {
-      apikey: EXELYN_SUPABASE_ANON_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ refresh_token: session.refreshToken }),
-  });
-  if (!response.ok) {
+  if (!session?.refreshToken) return session;
+  try {
+    const response = await fetch(authUrl("/token?grant_type=refresh_token"), {
+      method: "POST",
+      headers: {
+        apikey: EXELYN_SUPABASE_ANON_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ refresh_token: session.refreshToken }),
+    });
+    if (!response.ok) {
+      return session;
+    }
+    const next = toSession(await response.json());
+    writeStored(next);
+    emit(next);
+    return next;
+  } catch {
     return session;
   }
-  const next = toSession(await response.json());
-  writeStored(next);
-  emit(next);
-  return next;
 }
 
 export async function signOut() {
@@ -342,11 +351,21 @@ export function onSessionChange(
 
 export async function initExelynSession(): Promise<ExelynSession | null> {
   if (!isSupabaseConfigured) return null;
-  const fromRedirect = await completeOAuthRedirect().catch(() => null);
-  if (fromRedirect) return fromRedirect;
+  try {
+    const fromRedirect = await completeOAuthRedirect().catch(() => null);
+    if (fromRedirect) return fromRedirect;
+  } catch {
+    // Fall through to stored session.
+  }
   const stored = readStored();
   if (!stored) return null;
   current = stored;
-  if (stored.expiresAt - Date.now() < 60_000) return refreshSession();
+  if (stored.expiresAt - Date.now() < 60_000) {
+    try {
+      return await refreshSession();
+    } catch {
+      return stored;
+    }
+  }
   return stored;
 }

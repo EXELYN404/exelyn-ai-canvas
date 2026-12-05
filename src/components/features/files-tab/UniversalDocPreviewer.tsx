@@ -270,7 +270,8 @@ function ExcelPreview({
     let cancelled = false;
     (async () => {
       try {
-        const mod = await import("xlsx");
+        // @ts-ignore
+        const mod: any = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
         const wb = mod.read(buffer, { type: "array" });
         if (cancelled) return;
         const names = wb.SheetNames || [];
@@ -294,7 +295,8 @@ function ExcelPreview({
   useEffect(() => {
     (async () => {
       try {
-        const mod = await import("xlsx");
+        // @ts-ignore
+        const mod: any = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
         // re-read not needed; but we need sheet data for selectedSheet. Re-parse from buffer.
         const wb = mod.read(buffer, { type: "array" });
         const ws = selectedSheet ? wb.Sheets[selectedSheet] : null;
@@ -382,7 +384,8 @@ function WordPreview({
     let cancelled = false;
     (async () => {
       try {
-        const mammoth = await import("mammoth");
+        // @ts-ignore
+        const mammoth: any = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/mammoth@1.13.0/+esm");
         const result = await mammoth.convertToHtml({ arrayBuffer: buffer });
         if (cancelled) return;
         setHtml(result.value || "");
@@ -431,7 +434,8 @@ function PptxPreview({
     let cancelled = false;
     (async () => {
       try {
-        const JSZip = (await import("jszip")).default;
+        // @ts-ignore
+        const JSZip = (await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm")).default;
         const zip = await JSZip.loadAsync(buffer);
         const slideFiles = Object.keys(zip.files)
           .filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))

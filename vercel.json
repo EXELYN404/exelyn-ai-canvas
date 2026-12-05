@@ -3,10 +3,14 @@
   "installCommand": "bash scripts/vercel-install.sh",
   "buildCommand": "npm run build",
   "framework": "react-router",
-  "functions": {
-    "office/generate.ts": { "maxDuration": 60 },
-    "office/download.ts": { "maxDuration": 60 }
-  },
+  "builds": [
+    { "src": "api/office/generate.ts", "use": "@vercel/node" },
+    { "src": "api/office/download.ts", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
+    { "src": "/api/office/download", "dest": "/api/office/download.ts" }
+  ],
   "headers": [
     {
       "source": "/site.webmanifest",

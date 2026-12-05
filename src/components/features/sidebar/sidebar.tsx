@@ -89,7 +89,7 @@ function MobileSidebarDrawer({
       onKeyDown={handleKeyDown}
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col bg-canvas-base/95 backdrop-blur-2xl sidebar-text-scale",
+        "fixed inset-y-0 left-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col bg-canvas-base/70 backdrop-blur-2xl sidebar-text-scale",
         "border-r border-border md:hidden mobile-sidebar-drawer-safe-area",
         "transition-transform duration-(--mobile-drawer-transition-duration) ease-in-out motion-reduce:transition-none",
         visible ? "translate-x-0" : "-translate-x-full",
@@ -320,7 +320,7 @@ export function Sidebar() {
           setCollapsedRailHovered(false);
         }}
         className={cn(
-          "max-md:hidden relative flex bg-canvas-base/95 backdrop-blur-2xl flex-col min-h-0 sidebar-text-scale",
+          "max-md:hidden relative flex bg-canvas-base/70 backdrop-blur-2xl flex-col min-h-0 sidebar-text-scale",
           !isResizingSidebar && "transition-sidebar-width duration-200",
           "md:border-r md:border-border md:h-full",
           collapsed
@@ -336,7 +336,7 @@ export function Sidebar() {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-accent/5 via-transparent to-transparent"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-contrast/5 via-transparent to-transparent"
         />
         <SidebarRailBody
           collapsed={collapsed}

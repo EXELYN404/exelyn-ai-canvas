@@ -3,6 +3,9 @@
   "installCommand": "bash scripts/vercel-install.sh",
   "buildCommand": "npm run build",
   "framework": "react-router",
+  "functions": {
+    "api/**/*.ts": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/site.webmanifest",

@@ -53,6 +53,10 @@ def required(name):
 
 SECRETS = ("E2B_API_KEY", "CONTROL_API_KEY", "AGENT_KEY")
 
+# Every ES module the Worker is built from: worker.js is the entry point and
+# re-exports nothing, sandbox.js holds the E2B sandbox lifecycle and proxying.
+MODULES = ("worker.js", "sandbox.js")
+
 # KV namespace that holds the linked GitHub token (`GITHUB_STORE`). A namespace
 # id is not a credential, so it lives here; override with GITHUB_KV_ID.
 GITHUB_KV_ID = os.environ.get("GITHUB_KV_ID", "b44439699b7f460bbcd69291495d5e8c")
@@ -118,15 +122,23 @@ def upload(token, account):
         print(f"keeping deployed secrets: {', '.join(missing)}")
 
     boundary = "----exelynboundary1234"
-    worker = open(os.path.join(HERE, "worker.js"), "rb").read()
+
+    def part(name, filename, payload):
+        return (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; '
+            f'filename="{filename}"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
+            + payload
+            + b"\r\n"
+        )
+
     body = b"".join(
         [
             f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
             f"Content-Type: application/json\r\n\r\n{json.dumps(metadata)}\r\n".encode(),
-            f'--{boundary}\r\nContent-Disposition: form-data; name="worker.js"; '
-            f'filename="worker.js"\r\nContent-Type: application/javascript+module\r\n\r\n'.encode()
-            + worker
-            + b"\r\n",
+            *[
+                part(module, module, open(os.path.join(HERE, module), "rb").read())
+                for module in MODULES
+            ],
             f"--{boundary}--\r\n".encode(),
         ]
     )

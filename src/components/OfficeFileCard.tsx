@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 export interface OfficeFileCardProps {
   fileName: string;
@@ -7,7 +7,6 @@ export interface OfficeFileCardProps {
   size?: number;
   rowCount?: number;
   preview?: unknown;
-  onOpenPreview?: () => void;
 }
 
 function formatSize(bytes?: number): string {
@@ -23,9 +22,16 @@ export function OfficeFileCard({
   downloadUrl,
   size,
   rowCount,
-  onOpenPreview,
+  preview,
 }: OfficeFileCardProps) {
+  const [showPreview, setShowPreview] = useState(false);
   const isExcel = type === "excel";
+
+  const excelSheets =
+    isExcel && Array.isArray(preview)
+      ? (preview as { sheetName?: string; rows?: unknown[][] }[])
+      : [];
+
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border p-3">
       <div className="flex items-center gap-2">
@@ -47,16 +53,38 @@ export function OfficeFileCard({
         >
           Download {isExcel ? ".xlsx" : ".docx"}
         </a>
-        {onOpenPreview && (
+        {isExcel && excelSheets.length > 0 && (
           <button
             type="button"
-            onClick={onOpenPreview}
+            onClick={() => setShowPreview((v) => !v)}
             className="rounded-md border border-border px-3 py-1.5 text-sm"
           >
-            Buka Preview di Sandpack
+            {showPreview ? "Sembunyikan Preview" : "Lihat Preview"}
           </button>
         )}
       </div>
+      {showPreview && isExcel && (
+        <div className="overflow-auto rounded border border-border">
+          {excelSheets.map((sheet, i) => (
+            <div key={i} className="p-2">
+              <p className="mb-1 text-xs font-medium">{sheet.sheetName || "Sheet1"}</p>
+              <table className="w-full text-xs">
+                <tbody>
+                  {(sheet.rows || []).slice(0, 20).map((row, ri) => (
+                    <tr key={ri}>
+                      {(row || []).map((cell, ci) => (
+                        <td key={ci} className="border border-border px-1 py-0.5">
+                          {String(cell ?? "")}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

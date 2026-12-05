@@ -19,39 +19,6 @@ interface GenerateBody {
   sections?: WordSectionInput[];
 }
 
-const supabaseUrl = (): string =>
-  (process.env.NEXT_PUBLIC_SUPABASE_URL ??
-    process.env.VITE_SUPABASE_URL ??
-    "").replace(/\/$/, "");
-
-const serviceRoleKey = (): string => process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-
-async function uploadToSupabaseStorage(
-  path: string,
-  buffer: Buffer,
-  contentType: string,
-): Promise<string | null> {
-  const url = supabaseUrl();
-  const key = serviceRoleKey();
-  if (!url || !key) return null;
-  try {
-    const res = await fetch(`${url}/storage/v1/object/generated-docs/${path}`, {
-      method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": contentType,
-        "x-upsert": "true",
-      },
-      body: buffer as unknown as BodyInit,
-    });
-    if (!res.ok) return null;
-    return `${url}/storage/v1/object/public/generated-docs/${path}`;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: Request): Promise<Response> {
   let body: GenerateBody;
   try {
@@ -92,17 +59,8 @@ export async function POST(request: Request): Promise<Response> {
     downloadName = fileName.endsWith(".xlsx") ? fileName : `${fileName}.xlsx`;
   }
 
-  const safeName = downloadName.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const storagePath = `${Date.now()}-${safeName}`;
-  const downloadUrl = await uploadToSupabaseStorage(
-    storagePath,
-    buffer,
-    contentType,
-  );
-
-  const finalUrl =
-    downloadUrl ??
-    `data:${contentType};base64,${buffer.toString("base64")}`;
+  // Return a self-contained data URL so downloads work without external storage.
+  const finalUrl = `data:${contentType};base64,${buffer.toString("base64")}`;
 
   return new Response(
     JSON.stringify({

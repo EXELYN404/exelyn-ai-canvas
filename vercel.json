@@ -10,7 +10,7 @@
   "routes": [
     { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
     { "src": "/api/office/download", "dest": "/api/office/download.ts" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    { "src": "/((?!.*\\.).*)", "dest": "/index.html" }
   ],
   "headers": [
     {

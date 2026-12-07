@@ -719,16 +719,17 @@ export function HomeChatLauncher() {
         )}
 
         {!isChatMode && (
-          <div className={cn(
-            "qt-8 flex w-full flex-col gap-8",
-            activeLaunch && "hidden",
-          )}
+          <div
+            className={cn(
+              "pt-8 flex w-full flex-col gap-8",
+              activeLaunch && "hidden",
+            )}
           >
-            {/* @spec HL-002 — Only Home's rail is dississible; dismissal unmounts it, inset included */}
+            {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
             {!isRecommendedAutomationsDismissed && (
               <RecommendedAutomationsLauncher
                 variant="rail"
-                dississible
+                dismissible
                 onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
               />
             )}

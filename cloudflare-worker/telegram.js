@@ -128,7 +128,9 @@ async function runTurn(env, api, message) {
   await sendText(
     env,
     chatId,
-    reply && reply.trim() ? reply : "✅ Selesai, tetapi tidak ada teks balasan.",
+    reply && reply.trim()
+      ? reply
+      : "✅ Selesai, tetapi tidak ada teks balasan.",
   );
 }
 
@@ -156,7 +158,11 @@ async function handleCommand(env, api, message, command) {
       return;
     case "new": {
       const conversation = await api.createConversation(chatId);
-      await sendText(env, chatId, `🆕 Percakapan baru dibuat: ${conversation.id}`);
+      await sendText(
+        env,
+        chatId,
+        `🆕 Percakapan baru dibuat: ${conversation.id}`,
+      );
       return;
     }
     case "status": {
@@ -215,7 +221,7 @@ async function processMessage(env, origin, message) {
     await sendText(
       env,
       chatId,
-      `🔒 Bot ini privat.\nChat id kamu: \`${chatId}\`\nTambahkan ke TELEGRAM_ALLOWED_CHAT_IDS.`,
+      `🔒 Bot ini privat.\nChat id kamu: \`${chatId}\`\nTambahkan ID ini di Settings → Integrations → Telegram, lalu simpan.`,
     );
     return;
   }
@@ -235,8 +241,7 @@ export async function handleTelegram(request, env, ctx) {
   if (!env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "webhook secret is not configured" }, 503);
   }
-  const supplied =
-    request.headers.get("x-telegram-bot-api-secret-token") || "";
+  const supplied = request.headers.get("x-telegram-bot-api-secret-token") || "";
   if (supplied !== env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "unauthorized" }, 401);
   }

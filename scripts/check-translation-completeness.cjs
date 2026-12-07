@@ -88,6 +88,15 @@ const IDENTICAL_VALUE_ALLOWLIST = new Set([
   'SANDBOX_MODE$E2B',
   'SANDBOX_MODE$LOCAL_PREVIEW',
   'SCHEMA$DEFAULT_RUNTIME$CHOICE$DOCKER',
+  // Telegram brand names, format examples, and technical terms.
+  'TELEGRAM$TITLE',
+  'TELEGRAM$BOTFATHER',
+  'TELEGRAM$BOT_TOKEN_PLACEHOLDER',
+  'TELEGRAM$BOT_LABEL',
+  'TELEGRAM$TOKEN_LABEL',
+  'TELEGRAM$WEBHOOK',
+  'TELEGRAM$WEBHOOK_ERROR',
+  'TELEGRAM$OFFICE_TITLE',
 ]);
 
 // Extract the language codes from the AvailableLanguages array in the i18n index file

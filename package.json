@@ -25,6 +25,7 @@
     "@heroui/react": "3.2.8",
     "@heroui/styles": "3.2.8",
     "@microlink/react-json-view": "1.31.51",
+    "@microsoft/microsoft-graph-client": "3.1.0",
     "@monaco-editor/react": "4.7.0",
     "@openhands/extensions": "0.45.0",
     "@openhands/typescript-client": "1.65.0",

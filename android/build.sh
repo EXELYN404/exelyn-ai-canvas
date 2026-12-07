@@ -10,6 +10,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 if [ -z "$SDK" ]; then
   echo "Set ANDROID_SDK_ROOT (or ANDROID_HOME) to an Android SDK directory." >&2
@@ -97,6 +98,11 @@ echo "==> signing"
 
 "$BUILD_TOOLS/apksigner" verify --print-certs "$HERE/dist/exelyn-lite.apk"
 
+echo "==> publishing to public/"
+mkdir -p "$ROOT/public"
+cp "$HERE/dist/exelyn-lite.apk" "$ROOT/public/exelyn-lite.apk"
+
 echo
 echo "APK: $HERE/dist/exelyn-lite.apk"
+echo "Web: $ROOT/public/exelyn-lite.apk"
 ls -lh "$HERE/dist/exelyn-lite.apk"

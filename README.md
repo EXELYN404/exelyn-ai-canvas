@@ -51,10 +51,12 @@ can be restored by pointing `VITE_BACKEND_BASE_URL` back at the Space.
 
 ## Android + Telegram
 
-- **Android (RAM 2 GB)** — pasang `android/dist/exelyn-lite.apk` (±41 KB,
-  Android 8.0+). APK ini adalah shell WebView tipis yang membuka `/lite.html`,
-  halaman chat vanilla JS tanpa React/Monaco/Sandpack. Setelah dipasang, isi
-  URL backend dan session key di **Pengaturan**; kunci tidak dibundel ke APK.
+- **Android (RAM 2 GB)** — unduh
+  <https://exelyn-ai-cloud.vercel.app/exelyn-lite.apk> (±41 KB, Android 8.0+)
+  atau pasang `android/dist/exelyn-lite.apk`. APK ini adalah shell WebView tipis
+  yang membuka `/lite.html`, halaman chat vanilla JS tanpa
+  React/Monaco/Sandpack. Setelah dipasang, isi URL backend dan session key di
+  **Pengaturan**; kunci tidak dibundel ke APK.
 - **Telegram** — fungsi `api/telegram/webhook.ts` di Vercel (paling cepat,
   tanpa server tambahan), route `POST /api/telegram/webhook` di control-plane
   Worker, atau `node telegram-bot/bot.mjs` (long polling).

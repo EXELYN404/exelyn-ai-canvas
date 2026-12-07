@@ -86,9 +86,9 @@ asisten terakhir dan nama tool yang sedang dipakai.
 
 APK siap pasang ada di:
 
-```
-android/dist/exelyn-lite.apk
-```
+- Unduhan langsung:
+  <https://exelyn-ai-cloud.vercel.app/exelyn-lite.apk>
+- Sumber build: `android/dist/exelyn-lite.apk`
 
 Ukuran ±41 KB. Tidak memakai AndroidX, tidak membundel Chromium, dan tidak
 meminta izin selain Internet. Minimal Android 8.0 (API 26) dengan WebView
@@ -97,7 +97,8 @@ tetapi tidak dijamin.
 
 ### Pasang
 
-1. Salin `exelyn-lite.apk` ke HP.
+1. Buka <https://exelyn-ai-cloud.vercel.app/exelyn-lite.apk> di HP, atau salin
+   `exelyn-lite.apk` ke HP.
 2. Buka file → izinkan **Install unknown apps** untuk aplikasi file manager.
 3. Install dan buka **EXELYN AI**.
 

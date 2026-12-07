@@ -5,11 +5,17 @@
   "builds": [
     { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "build/client" } },
     { "src": "api/office/generate.ts", "use": "@vercel/node" },
-    { "src": "api/office/download.ts", "use": "@vercel/node" }
+    { "src": "api/office/download.ts", "use": "@vercel/node" },
+    {
+      "src": "api/telegram/webhook.ts",
+      "use": "@vercel/node",
+      "config": { "maxDuration": 60 }
+    }
   ],
   "routes": [
     { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
     { "src": "/api/office/download", "dest": "/api/office/download.ts" },
+    { "src": "/api/telegram/webhook", "dest": "/api/telegram/webhook.ts" },
     { "src": "/((?!.*\\.).*)", "dest": "/index.html" }
   ],
   "headers": [

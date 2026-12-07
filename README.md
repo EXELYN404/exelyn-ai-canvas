@@ -55,8 +55,9 @@ can be restored by pointing `VITE_BACKEND_BASE_URL` back at the Space.
   Android 8.0+). APK ini adalah shell WebView tipis yang membuka `/lite.html`,
   halaman chat vanilla JS tanpa React/Monaco/Sandpack. Setelah dipasang, isi
   URL backend dan session key di **Pengaturan**; kunci tidak dibundel ke APK.
-- **Telegram** — jalankan `node telegram-bot/bot.mjs` (long polling) atau pakai
-  route `POST /api/telegram/webhook` di control-plane Worker.
+- **Telegram** — fungsi `api/telegram/webhook.ts` di Vercel (paling cepat,
+  tanpa server tambahan), route `POST /api/telegram/webhook` di control-plane
+  Worker, atau `node telegram-bot/bot.mjs` (long polling).
 
 Panduan lengkap, konfigurasi, dan troubleshooting: [`docs/mobile-and-telegram.md`](docs/mobile-and-telegram.md).
 

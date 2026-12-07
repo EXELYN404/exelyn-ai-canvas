@@ -160,14 +160,15 @@ halaman yang dimuat. Untuk RAM 2 GB, mode Lite tetap disarankan.
 
 ## 3. Telegram bot
 
-Ada dua cara menjalankan bot:
+Ada tiga cara menjalankan bot:
 
 | Cara | Kapan dipakai | Batas waktu satu tugas |
 | --- | --- | --- |
-| `telegram-bot/bot.mjs` (long polling) | Disarankan. Bisa jalan 24/7 di VPS/Render/Fly/Docker. | 15 menit (bisa diatur). |
-| `POST /api/telegram/webhook` di Worker | Tanpa server tambahan. | ±20 detik, lalu pengguna memakai `/status`. |
+| `POST /api/telegram/webhook` di Vercel | Paling cepat; tidak perlu server atau deploy Worker. | ±20 detik, lalu pengguna memakai `/status`. |
+| `POST /api/telegram/webhook` di Worker | Kalau Worker di-deploy ulang dan ingin satu origin. | ±20 detik, lalu `/status`. |
+| `telegram-bot/bot.mjs` (long polling) | Bisa jalan 24/7 di VPS/Render/Fly/Docker. | 15 menit (bisa diatur). |
 
-Keduanya memakai modul yang sama: `cloudflare-worker/telegram-core.mjs`.
+Ketiganya memakai modul yang sama: `cloudflare-worker/telegram-core.mjs`.
 
 ### Membuat bot
 
@@ -202,6 +203,34 @@ Perintah yang tersedia:
 Setiap percakapan diberi tag `telegramchat=<chat id>` di agent-server. Kalau
 proses bot restart, mapping bisa ditemukan lagi dari tag tersebut (ditambah
 cache `telegram-bot/.state.json`).
+
+### Menjalankan bot lewat Vercel (paling cepat)
+
+Fungsi `api/telegram/webhook.ts` memakai ulang bridge Worker, jadi tidak perlu
+menjalankan server sendiri dan tidak perlu men-deploy ulang Worker.
+
+1. Buat secret acak: `openssl rand -hex 32`.
+2. Tambah environment variable di project Vercel `exelyn-ai-cloud`:
+   - `TELEGRAM_BOT_TOKEN` — token dari @BotFather.
+   - `TELEGRAM_WEBHOOK_SECRET` — hasil langkah 1.
+   - `TELEGRAM_ALLOWED_CHAT_IDS` — kosongkan dulu.
+   Fungsi ini membaca `VITE_BACKEND_BASE_URL` dan `VITE_SESSION_API_KEY` yang
+   sudah dipakai frontend. Kalau keduanya tidak ada, tambahkan
+   `EXELYN_BACKEND_URL` dan `EXELYN_SESSION_API_KEY`.
+3. Deploy ulang: `npx vercel --prod` (project ini tidak terhubung ke Git, jadi
+   push ke GitHub tidak otomatis deploy).
+4. Daftarkan webhook:
+
+```bash
+node telegram-bot/set-webhook.mjs https://exelyn-ai-cloud.vercel.app
+```
+
+5. Kirim `/id` ke bot, salin chat id ke `TELEGRAM_ALLOWED_CHAT_IDS`, lalu
+   deploy ulang. Setelah itu kirim pesan biasa.
+
+Fungsi Vercel diberi `maxDuration: 60` detik. Bridge tetap memakai batas turn
+20 detik; kalau tugas lebih lama, bot membalas "masih berjalan" dan pengguna
+memakai `/status`.
 
 ### Menjalankan bot sebagai webhook Worker
 

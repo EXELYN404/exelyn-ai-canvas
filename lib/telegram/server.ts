@@ -1,4 +1,4 @@
-import { isTelegramBotToken } from "./core";
+import { isTelegramBotToken } from "./core.js";
 
 export interface TelegramBotInfo {
   id: number;

@@ -1,4 +1,4 @@
-import { serviceFetch } from "../supabase/server";
+import { serviceFetch } from "../supabase/server.js";
 
 export interface TelegramSetupRow {
   id: string;

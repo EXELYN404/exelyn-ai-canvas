@@ -2,26 +2,26 @@ import { randomBytes } from "node:crypto";
 import {
   isServerSupabaseConfigured,
   requireUser,
-} from "../../lib/supabase/server";
+} from "../../lib/supabase/server.js";
 import {
   getTelegramSetupByUser,
   saveTelegramSetup,
   updateTelegramAllowlist,
   deleteTelegramSetup,
   type TelegramSetupRow,
-} from "../../lib/telegram/store";
+} from "../../lib/telegram/store.js";
 import {
   maskTelegramToken,
   normalizeChatIds,
   telegramPublicOrigin,
   telegramWebhookUrl,
-} from "../../lib/telegram/core";
+} from "../../lib/telegram/core.js";
 import {
   deleteTelegramWebhook,
   getTelegramMe,
   getTelegramWebhookInfo,
   setTelegramWebhook,
-} from "../../lib/telegram/server";
+} from "../../lib/telegram/server.js";
 
 export const config = { maxDuration: 30 };
 

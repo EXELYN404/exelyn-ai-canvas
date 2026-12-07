@@ -11,8 +11,8 @@
  */
 
 import { handleTelegram } from "../../cloudflare-worker/telegram.js";
-import { isServerSupabaseConfigured } from "../../lib/supabase/server";
-import { getTelegramSetupById } from "../../lib/telegram/store";
+import { isServerSupabaseConfigured } from "../../lib/supabase/server.js";
+import { getTelegramSetupById } from "../../lib/telegram/store.js";
 
 export const config = { maxDuration: 60 };
 

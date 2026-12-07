@@ -79,7 +79,7 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     icon: <Plug className="size-4" strokeWidth={2} aria-hidden />,
     to: "/settings/integrations",
     text: "Integrations",
-    subtitle: "Connect Microsoft 365 and other apps",
+    subtitle: "Connect Telegram, Microsoft 365, and other apps",
   },
   {
     icon: <FlaskConical className="size-4" strokeWidth={2} aria-hidden />,

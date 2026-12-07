@@ -20,6 +20,7 @@ import {
   waitUntilReady,
 } from "./sandbox.js";
 import { handleGithub } from "./github.js";
+import { handleTelegram } from "./telegram.js";
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -91,6 +92,12 @@ export default {
         200,
         cors,
       );
+    }
+
+    if (path === "/api/telegram/webhook") {
+      // Telegram cannot send the control key; the route authenticates with the
+      // per-webhook secret token instead.
+      return await handleTelegram(request, env, ctx);
     }
 
     const publicServerInfo = path === "/server_info";

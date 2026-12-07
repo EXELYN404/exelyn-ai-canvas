@@ -49,6 +49,17 @@ npm test               # vitest
 The legacy Hugging Face deployment is documented in `hf-space/README.md` and
 can be restored by pointing `VITE_BACKEND_BASE_URL` back at the Space.
 
+## Android + Telegram
+
+- **Android (RAM 2 GB)** — pasang `android/dist/exelyn-lite.apk` (±41 KB,
+  Android 8.0+). APK ini adalah shell WebView tipis yang membuka `/lite.html`,
+  halaman chat vanilla JS tanpa React/Monaco/Sandpack. Setelah dipasang, isi
+  URL backend dan session key di **Pengaturan**; kunci tidak dibundel ke APK.
+- **Telegram** — jalankan `node telegram-bot/bot.mjs` (long polling) atau pakai
+  route `POST /api/telegram/webhook` di control-plane Worker.
+
+Panduan lengkap, konfigurasi, dan troubleshooting: [`docs/mobile-and-telegram.md`](docs/mobile-and-telegram.md).
+
 ## Branding
 
 - Palette and glass surfaces: `src/index.css` (`--exelyn-*` tokens, `.exelyn-glass`).

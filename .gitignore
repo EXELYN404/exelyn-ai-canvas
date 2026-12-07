@@ -65,3 +65,7 @@ video/.remotion/
 # Agent memory (local notes)
 .openhands/memory/
 .env*
+!telegram-bot/.env.example
+
+# Telegram bot runtime state
+telegram-bot/.state.json

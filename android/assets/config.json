@@ -1,0 +1,7 @@
+{
+  "liteUrl": "https://exelyn-ai-cloud.vercel.app/lite.html",
+  "backendUrl": "https://exelyn-control.exelynbooks.workers.dev",
+  "sessionKey": "",
+  "workingDir": "/workspace/project",
+  "blockHeavyResources": true
+}

@@ -1,0 +1,7 @@
+build/
+debug.keystore
+*.iml
+.idea/
+!dist/
+!dist/exelyn-lite.apk
+dist/*.idsig

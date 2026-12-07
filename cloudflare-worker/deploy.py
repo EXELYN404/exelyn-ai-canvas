@@ -51,11 +51,18 @@ def required(name):
     return value
 
 
-SECRETS = ("E2B_API_KEY", "CONTROL_API_KEY", "AGENT_KEY")
+SECRETS = (
+    "E2B_API_KEY",
+    "CONTROL_API_KEY",
+    "AGENT_KEY",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_WEBHOOK_SECRET",
+)
 
 # Every ES module the Worker is built from: worker.js is the entry point and
-# re-exports nothing, sandbox.js holds the E2B lifecycle, github.js the GitHub routes.
-MODULES = ("worker.js", "sandbox.js", "github.js")
+# re-exports nothing, sandbox.js holds the E2B lifecycle, github.js the GitHub
+# routes, and telegram.js/telegram-core.mjs the Telegram bridge.
+MODULES = ("worker.js", "sandbox.js", "github.js", "telegram.js", "telegram-core.mjs")
 
 # KV namespace that holds the linked GitHub token (`GITHUB_STORE`). A namespace
 # id is not a credential, so it lives here; override with GITHUB_KV_ID.
@@ -92,6 +99,26 @@ def upload(token, account):
                 "ALLOWED_ORIGINS",
                 "https://exelyn-ai-cloud.vercel.app,http://localhost:3001,http://localhost:5173",
             ),
+        },
+        {
+            "type": "plain_text",
+            "name": "TELEGRAM_ALLOWED_CHAT_IDS",
+            "text": os.environ.get("TELEGRAM_ALLOWED_CHAT_IDS", ""),
+        },
+        {
+            "type": "plain_text",
+            "name": "TELEGRAM_WORKING_DIR",
+            "text": os.environ.get("TELEGRAM_WORKING_DIR", "/workspace/project"),
+        },
+        {
+            "type": "plain_text",
+            "name": "TELEGRAM_AGENT_PROFILE",
+            "text": os.environ.get("TELEGRAM_AGENT_PROFILE", "default"),
+        },
+        {
+            "type": "plain_text",
+            "name": "TELEGRAM_TURN_TIMEOUT_MS",
+            "text": os.environ.get("TELEGRAM_TURN_TIMEOUT_MS", "20000"),
         },
     ]
     if GITHUB_KV_ID:

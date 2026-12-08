@@ -20,7 +20,14 @@
       "src": "api/telegram/webhook.ts",
       "use": "@vercel/node",
       "config": { "maxDuration": 60 }
-    }
+    },
+    { "src": "api/v1/models.ts", "use": "@vercel/node", "config": { "maxDuration": 30 } },
+    { "src": "api/v1/chat/completions.ts", "use": "@vercel/node", "config": { "maxDuration": 60 } },
+    { "src": "api/auth/device/code.ts", "use": "@vercel/node", "config": { "maxDuration": 15 } },
+    { "src": "api/auth/device/approve.ts", "use": "@vercel/node", "config": { "maxDuration": 30 } },
+    { "src": "api/auth/device/token.ts", "use": "@vercel/node", "config": { "maxDuration": 15 } },
+    { "src": "api/portal/keys.ts", "use": "@vercel/node", "config": { "maxDuration": 30 } },
+    { "src": "api/portal/config.ts", "use": "@vercel/node", "config": { "maxDuration": 30 } }
   ],
   "routes": [
     { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
@@ -28,6 +35,13 @@
     { "src": "/api/chat/completion", "dest": "/api/chat/completion.ts" },
     { "src": "/api/telegram/setup", "dest": "/api/telegram/setup.ts" },
     { "src": "/api/telegram/webhook", "dest": "/api/telegram/webhook.ts" },
+    { "src": "/api/v1/models", "dest": "/api/v1/models.ts" },
+    { "src": "/api/v1/chat/completions", "dest": "/api/v1/chat/completions.ts" },
+    { "src": "/api/auth/device/code", "dest": "/api/auth/device/code.ts" },
+    { "src": "/api/auth/device/approve", "dest": "/api/auth/device/approve.ts" },
+    { "src": "/api/auth/device/token", "dest": "/api/auth/device/token.ts" },
+    { "src": "/api/portal/keys", "dest": "/api/portal/keys.ts" },
+    { "src": "/api/portal/config", "dest": "/api/portal/config.ts" },
     { "src": "/((?!.*\\.).*)", "dest": "/index.html" }
   ],
   "headers": [

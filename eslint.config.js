@@ -627,4 +627,18 @@ export default [
     files: ["src/components/providers/agent-server-ui-root.tsx"],
     rules: { "shadcn/no-inline-styles": "off" },
   },
+  {
+    // Vercel serverless handlers receive untyped Node request/response objects,
+    // need explicit `.js` specifiers for the Node ESM runtime, and write the
+    // response status through the platform-provided `res` object.
+    files: ["api/**/*.ts", "lib/**/*.ts"],
+    rules: {
+      "import-x/extensions": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "no-param-reassign": [
+        "error",
+        { props: true, ignorePropertyModificationsFor: ["req", "res"] },
+      ],
+    },
+  },
 ];

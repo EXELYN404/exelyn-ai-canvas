@@ -13,6 +13,14 @@ const path = require('path');
 // protocol/technical terms, placeholder-only format strings). Add a key here
 // only when the English value is genuinely correct for all languages.
 const IDENTICAL_VALUE_ALLOWLIST = new Set([
+  'SIDEBAR$PORTAL',
+  'PORTAL$TITLE',
+  'PORTAL$BASE_URL',
+  'PORTAL$CLIENT_AGENT',
+  'PORTAL$CLIENT_OPENCODE',
+  'PORTAL$CLIENT_KILO',
+  'PORTAL$KEY_PREFIX',
+  'CONNECT$CODE_PLACEHOLDER',
   'ACTION_MESSAGE$ACP_TOOL',
   'API$TAVILY_KEY_EXAMPLE',
   'API$TVLY_KEY_EXAMPLE',

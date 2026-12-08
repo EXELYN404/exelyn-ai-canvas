@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Factory,
   History,
+  KeyRound,
   MessageCircle,
   Plus,
   Server,
@@ -254,6 +255,13 @@ export function SidebarRailBody({
               testId="sidebar-history-link"
               collapsed={collapsed}
               icon={<History width={ICON_SIZE} height={ICON_SIZE} />}
+            />
+            <SidebarNavLink
+              to="/dashboard/portal"
+              label={t(I18nKey.SIDEBAR$PORTAL)}
+              testId="sidebar-portal-link"
+              collapsed={collapsed}
+              icon={<KeyRound width={ICON_SIZE} height={ICON_SIZE} />}
             />
             <SidebarNavLink
               to={CUSTOMIZE_PATH}

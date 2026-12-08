@@ -29,14 +29,14 @@ describe("exelyn app shell", () => {
 
   it("adds the reduced-effects class only inside the app shell", () => {
     applyExelynAppShellClass();
-    expect(document.documentElement.classList.contains("exelyn-app-shell")).toBe(
-      false,
-    );
+    expect(
+      document.documentElement.classList.contains("exelyn-app-shell"),
+    ).toBe(false);
 
     window.history.replaceState({}, "", "/login?app=1");
     applyExelynAppShellClass();
-    expect(document.documentElement.classList.contains("exelyn-app-shell")).toBe(
-      true,
-    );
+    expect(
+      document.documentElement.classList.contains("exelyn-app-shell"),
+    ).toBe(true);
   });
 });

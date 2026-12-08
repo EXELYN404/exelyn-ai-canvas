@@ -50,8 +50,8 @@ echo "==> linking resources + assets"
   --java "$OUT/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 2 \
-  --version-name 1.1.0 \
+  --version-code 3 \
+  --version-name 1.2.0 \
   --auto-add-overlay
 
 echo "==> compiling Java"

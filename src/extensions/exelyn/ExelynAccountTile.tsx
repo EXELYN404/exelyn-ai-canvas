@@ -32,9 +32,11 @@ export function ExelynAccountTile() {
         <span className="block truncate text-[11px] font-medium text-zinc-200">
           {label}
         </span>
-        <span className="block truncate text-[9.5px] text-zinc-500">
-          {session.user.email ?? "EXELYN AI"}
-        </span>
+        {session.user.email && session.user.email !== label ? (
+          <span className="block truncate text-[9.5px] text-zinc-500">
+            {session.user.email}
+          </span>
+        ) : null}
       </span>
       <button
         type="button"

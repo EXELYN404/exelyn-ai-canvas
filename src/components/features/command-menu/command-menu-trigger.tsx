@@ -12,6 +12,10 @@ import {
   sidebarNavRowClassName,
 } from "#/components/features/sidebar/sidebar-layout";
 import { getCommandMenuShortcutKey } from "./command-menu-items";
+import {
+  SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH,
+  useBreakpoint,
+} from "#/hooks/use-breakpoint";
 
 interface CommandMenuTriggerProps {
   collapsed: boolean;
@@ -23,6 +27,7 @@ const COMMAND_MENU_TRIGGER_ICON_SIZE = 18;
 export function CommandMenuTrigger({ collapsed }: CommandMenuTriggerProps) {
   const { t } = useTranslation("openhands");
   const open = useCommandMenuStore((state) => state.open);
+  const isMobile = useBreakpoint(SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH);
   const label = t(I18nKey.COMMAND_MENU$OPEN_LABEL);
 
   const trigger = (
@@ -62,7 +67,7 @@ export function CommandMenuTrigger({ collapsed }: CommandMenuTriggerProps) {
         )}
         <span className={sidebarNavLabelClassName(collapsed)}>{label}</span>
       </span>
-      {!collapsed ? (
+      {!collapsed && !isMobile ? (
         <kbd className="rounded-md border border-border bg-surface-deep px-1.5 py-0.5 command-menu-trigger-hint font-semibold uppercase text-muted dark:bg-black/20 dark:text-text-dim">
           {t(getCommandMenuShortcutKey())}
         </kbd>

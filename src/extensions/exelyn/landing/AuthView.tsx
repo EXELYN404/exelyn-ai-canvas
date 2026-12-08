@@ -109,7 +109,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
   };
 
   return (
-    <div className="exelyn-landing relative flex min-h-screen overflow-hidden bg-[#050507] px-4 py-4 text-zinc-100 sm:py-5">
+    <div className="exelyn-landing relative flex h-dvh overflow-y-auto bg-[#050507] px-4 py-4 text-zinc-100 sm:py-5">
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">
         <Threads
           color={[1, 1, 1]}

@@ -16,7 +16,7 @@ function HomeScreen() {
   return (
     <div
       data-testid="home-screen"
-      className="flex h-full min-h-0 flex-col overflow-y-auto rounded-xl bg-transparent px-4 md:px-0 lg:px-10.5"
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-transparent px-4 md:px-0 lg:px-10.5"
     >
       <div className="hidden justify-end pt-3 md:flex">
         <FeedbackButton />

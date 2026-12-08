@@ -304,7 +304,7 @@ export default function LandingPage() {
   const workspaceLabel = session ? "Open workspace" : "Get started";
 
   return (
-    <div className="exelyn-landing relative min-h-screen overflow-hidden bg-[#050507] text-zinc-100 selection:bg-white/20 selection:text-white">
+    <div className="exelyn-landing relative h-dvh overflow-y-auto bg-[#050507] text-zinc-100 selection:bg-white/20 selection:text-white">
       <RevealObserver />
 
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">

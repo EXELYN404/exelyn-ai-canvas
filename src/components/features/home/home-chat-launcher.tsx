@@ -29,7 +29,6 @@ import { useIsCreatingConversation } from "#/hooks/use-is-creating-conversation"
 import { useRememberedRepositorySelection } from "#/hooks/use-remembered-repository-selection";
 import { LocalWorkspace } from "#/types/workspace";
 import { I18nKey } from "#/i18n/declaration";
-import { cn } from "#/utils/utils";
 import {
   displayErrorToast,
   TOAST_OPTIONS,
@@ -562,20 +561,10 @@ export function HomeChatLauncher() {
   return (
     <div
       data-testid="home-chat-launcher"
-      className={cn(
-        "flex w-full min-h-0 flex-1 flex-col items-center",
-        activeLaunch
-          ? "h-full min-h-0 py-4"
-          : "pt-[max(2.5rem,18vh)] pb-6 md:pt-[max(4rem,28vh)] md:pb-10",
-      )}
+      className="flex w-full min-h-0 flex-1 flex-col items-center px-0 pb-3 pt-3 md:px-4 md:pb-5 md:pt-4"
     >
-      <div
-        className={cn(
-          "flex w-full max-w-200 flex-col gap-4 md:px-4",
-          activeLaunch && "min-h-0 flex-1",
-        )}
-      >
-        {activeLaunch && (
+      <div className="flex w-full max-w-200 min-h-0 flex-1 flex-col gap-4">
+        {activeLaunch ? (
           <div className="custom-scrollbar-always flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
             <div
               data-testid="startup-user-message"
@@ -610,135 +599,130 @@ export function HomeChatLauncher() {
               }}
             />
           </div>
+        ) : (
+          <div className="custom-scrollbar-always flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div className="my-auto flex w-full flex-col gap-4 py-6">
+              <div className="flex w-full justify-center">
+                <HomeHeaderTitle />
+              </div>
+              <div className="flex w-full justify-center">
+                <HomeLauncherModeToggle
+                  mode={displayedLauncherMode}
+                  onChange={handleLauncherModeChange}
+                />
+              </div>
+              {!isChatMode && (
+                <div className="hidden w-full flex-col gap-8 pt-4 md:flex">
+                  {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
+                  {!isRecommendedAutomationsDismissed && (
+                    <RecommendedAutomationsLauncher
+                      variant="rail"
+                      dismissible
+                      onDismiss={() =>
+                        writeHomeRecommendedAutomationsDismissed(true)
+                      }
+                    />
+                  )}
+                  <PinnedAutomationsDashboard />
+                  <RunningAutomationsList />
+                </div>
+              )}
+            </div>
+          </div>
         )}
-        <div
-          className={cn("flex w-full justify-center", activeLaunch && "hidden")}
-        >
-          <HomeHeaderTitle />
-        </div>
 
-        <div
-          className={cn("flex w-full justify-center", activeLaunch && "hidden")}
-        >
-          <HomeLauncherModeToggle
-            mode={displayedLauncherMode}
-            onChange={handleLauncherModeChange}
-          />
-        </div>
-
-        <div className="w-full">
-          <CustomChatInput
-            onSubmit={handleSubmitWithModelGuard}
-            onFilesPaste={handleUpload}
-            disabled={isCreating || llmBlocked || !!activeLaunch}
-            placeholder={
-              isChatMode
-                ? t(I18nKey.HOME$CHAT_PROMPT_PLACEHOLDER)
-                : t(I18nKey.SUGGESTIONS$WHAT_TO_BUILD)
-            }
-          />
-        </div>
-
-        {!activeLaunch && isolated && (
-          <p role="status" className="text-xs text-text-secondary">
-            {pendingWorkspace
-              ? runtimeWorkspaceMessage
-              : t(I18nKey.HOME$ISOLATED_WORKSPACE_NEW)}
-            {pendingWorkspace && (
-              <button
-                type="button"
-                className="ml-2 underline"
-                onClick={() => setPendingWorkspace(null)}
-              >
-                {t(I18nKey.HOME$CLEAR_HOST_WORKSPACE)}
-              </button>
-            )}
-          </p>
-        )}
-        {!isChatMode && (
-          <div
-            data-testid="home-composer-actions"
-            className={cn(
-              "flex items-center justify-start gap-2",
-              activeLaunch && "hidden",
-            )}
-          >
-            {hasSelection ? (
-              <HomeGitControlBarPreview
-                workspace={pendingWorkspace}
-                repository={repositorySelection?.repository}
-                branch={repositorySelection?.branch}
-                provider={repositorySelection?.provider}
-                workspaceMode={effectiveWorkspaceMode}
-                workspaceModes={workspaceModes}
-                backendKind={backend.kind}
-                onRepoClick={() => setIsDialogOpen(true)}
-                onClear={
-                  isLocal
-                    ? () => setPendingWorkspace(null)
-                    : clearRepositorySelection
-                }
-                onWorkspaceModeChange={setWorkspaceMode}
-              />
-            ) : homeGithubSelection && !isolated ? null : (
-              <OpenLauncherButton
-                kind={isLocal ? "local" : "cloud"}
-                onClick={() => setIsDialogOpen(true)}
-                disabled={isCreating || Boolean(workspacesUnsupportedMessage)}
-                disabledTooltip={workspacesUnsupportedMessage}
-              />
-            )}
-            {isLocal && !isolated ? (
-              <GithubRepoSelector
-                variant="home"
-                onSelected={() => {
-                  setPendingWorkspace(null);
-                  setPickedWorkspaceMode("local_repo");
-                }}
-                onCleared={() => {
-                  setHomeGithubSelection(null);
-                  setPickedWorkspaceMode(null);
-                }}
-              />
-            ) : null}
-            {isLocal &&
-            !hasSelection &&
-            !homeGithubSelection &&
-            workspaceModes.length > 0 ? (
-              <WorkspaceModeSelector
-                value={effectiveWorkspaceMode}
-                options={workspaceModes}
-                backendKind={backend.kind}
-                onChange={setWorkspaceMode}
-              />
-            ) : null}
-            <PluginPickerTrigger
-              count={selectedPlugins.length}
-              onClick={() => setIsPluginPickerOpen(true)}
-              disabled={isCreating}
+        <div className="flex w-full shrink-0 flex-col gap-3">
+          <div className="w-full">
+            <CustomChatInput
+              onSubmit={handleSubmitWithModelGuard}
+              onFilesPaste={handleUpload}
+              disabled={isCreating || llmBlocked || !!activeLaunch}
+              placeholder={
+                isChatMode
+                  ? t(I18nKey.HOME$CHAT_PROMPT_PLACEHOLDER)
+                  : t(I18nKey.SUGGESTIONS$WHAT_TO_BUILD)
+              }
             />
           </div>
-        )}
 
-        {!isChatMode && (
-          <div
-            className={cn(
-              "hidden w-full flex-col gap-8 pt-8 md:flex",
-              activeLaunch && "hidden",
-            )}
-          >
-            {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
-            {!isRecommendedAutomationsDismissed && (
-              <RecommendedAutomationsLauncher
-                variant="rail"
-                dismissible
-                onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
+          {!activeLaunch && isolated && (
+            <p role="status" className="text-xs text-text-secondary">
+              {pendingWorkspace
+                ? runtimeWorkspaceMessage
+                : t(I18nKey.HOME$ISOLATED_WORKSPACE_NEW)}
+              {pendingWorkspace && (
+                <button
+                  type="button"
+                  className="ml-2 underline"
+                  onClick={() => setPendingWorkspace(null)}
+                >
+                  {t(I18nKey.HOME$CLEAR_HOST_WORKSPACE)}
+                </button>
+              )}
+            </p>
+          )}
+          {!activeLaunch && !isChatMode && (
+            <div
+              data-testid="home-composer-actions"
+              className="flex items-center justify-start gap-2"
+            >
+              {hasSelection ? (
+                <HomeGitControlBarPreview
+                  workspace={pendingWorkspace}
+                  repository={repositorySelection?.repository}
+                  branch={repositorySelection?.branch}
+                  provider={repositorySelection?.provider}
+                  workspaceMode={effectiveWorkspaceMode}
+                  workspaceModes={workspaceModes}
+                  backendKind={backend.kind}
+                  onRepoClick={() => setIsDialogOpen(true)}
+                  onClear={
+                    isLocal
+                      ? () => setPendingWorkspace(null)
+                      : clearRepositorySelection
+                  }
+                  onWorkspaceModeChange={setWorkspaceMode}
+                />
+              ) : homeGithubSelection && !isolated ? null : (
+                <OpenLauncherButton
+                  kind={isLocal ? "local" : "cloud"}
+                  onClick={() => setIsDialogOpen(true)}
+                  disabled={isCreating || Boolean(workspacesUnsupportedMessage)}
+                  disabledTooltip={workspacesUnsupportedMessage}
+                />
+              )}
+              {isLocal && !isolated ? (
+                <GithubRepoSelector
+                  variant="home"
+                  onSelected={() => {
+                    setPendingWorkspace(null);
+                    setPickedWorkspaceMode("local_repo");
+                  }}
+                  onCleared={() => {
+                    setHomeGithubSelection(null);
+                    setPickedWorkspaceMode(null);
+                  }}
+                />
+              ) : null}
+              {isLocal &&
+              !hasSelection &&
+              !homeGithubSelection &&
+              workspaceModes.length > 0 ? (
+                <WorkspaceModeSelector
+                  value={effectiveWorkspaceMode}
+                  options={workspaceModes}
+                  backendKind={backend.kind}
+                  onChange={setWorkspaceMode}
+                />
+              ) : null}
+              <PluginPickerTrigger
+                count={selectedPlugins.length}
+                onClick={() => setIsPluginPickerOpen(true)}
+                disabled={isCreating}
               />
-            )}
-            <PinnedAutomationsDashboard />
-            <RunningAutomationsList />
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
 
       {isLocal ? (

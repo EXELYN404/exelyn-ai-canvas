@@ -563,8 +563,10 @@ export function HomeChatLauncher() {
     <div
       data-testid="home-chat-launcher"
       className={cn(
-        "flex w-full flex-col items-center",
-        activeLaunch ? "h-full min-h-0 py-4" : "pt-[max(4rem,28vh)] pb-10",
+        "flex w-full min-h-0 flex-1 flex-col items-center",
+        activeLaunch
+          ? "h-full min-h-0 py-4"
+          : "pt-[max(2.5rem,18vh)] pb-6 md:pt-[max(4rem,28vh)] md:pb-10",
       )}
     >
       <div
@@ -721,7 +723,7 @@ export function HomeChatLauncher() {
         {!isChatMode && (
           <div
             className={cn(
-              "pt-8 flex w-full flex-col gap-8",
+              "hidden w-full flex-col gap-8 pt-8 md:flex",
               activeLaunch && "hidden",
             )}
           >

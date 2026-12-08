@@ -32,7 +32,7 @@ import type { MarsBridge } from "./mars-tunnel-backend";
 
 export const MARS_WEB_HEALTH_PATH = "/mars/health";
 const RPC_PREFIX = "/mars/rpc/";
-const PROBE_TIMEOUT_MS = 1_500;
+const PROBE_TIMEOUT_MS = 500;
 
 interface RpcEnvelope<T> {
   result?: T;

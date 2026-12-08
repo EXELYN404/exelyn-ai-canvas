@@ -83,7 +83,16 @@ async function forwardToBridge(
     },
   };
 
-  const response = await handleTelegram(request, env, ctx);
+  const bridgeEnv = {
+    ...env,
+    LLM_PROXY_BASE_URL: envValue("LLM_PROXY_BASE_URL"),
+    LLM_PROXY_KEY: envValue("LLM_PROXY_KEY"),
+    LLM_MODEL: envValue("LLM_MODEL"),
+    TELEGRAM_CHAT_MODEL: envValue("TELEGRAM_CHAT_MODEL"),
+    TELEGRAM_CHAT_TIMEOUT_MS: envValue("TELEGRAM_CHAT_TIMEOUT_MS") || "12000",
+    TELEGRAM_CHAT_MAX_TOKENS: envValue("TELEGRAM_CHAT_MAX_TOKENS") || "800",
+  };
+  const response = await handleTelegram(request, bridgeEnv, ctx);
   await Promise.allSettled(pending);
 
   const text = await response.text();

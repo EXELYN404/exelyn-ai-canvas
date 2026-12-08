@@ -64,7 +64,9 @@ export function markdownToTelegramHtml(source) {
  */
 export function chunkMarkdown(source, max = 3800) {
   const limit = Math.max(256, Number(max) || 3800);
-  const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
+  const lines = String(source || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n");
   const chunks = [];
   let buffer = "";
   let inFence = false;
@@ -90,7 +92,9 @@ export function chunkMarkdown(source, max = 3800) {
       let rest = line;
       while (rest.length > limit) {
         const room = Math.max(1, limit - buffer.length - 1);
-        buffer = buffer ? `${buffer}\n${rest.slice(0, room)}` : rest.slice(0, room);
+        buffer = buffer
+          ? `${buffer}\n${rest.slice(0, room)}`
+          : rest.slice(0, room);
         if (inFence) buffer += "\n```";
         flush();
         if (inFence) buffer = "```";
@@ -119,6 +123,38 @@ export function parseCommand(text) {
   };
 }
 
+const EXPLAIN_QUESTION =
+  /^(?:tolong\s+)?(?:apa|apakah|bagaimana|gimana|kenapa|mengapa|jelaskan|ceritakan|siapa|kapan|di ?mana|berapa|what|who|why|how|when|where)\b/i;
+const DIRECT_ACTION =
+  /^(?:tolong\s+|coba\s+|please\s+|bisa\s+tolong\s+|bisakah\s+)?(?:buat|bikin|tambah|ubah|edit|hapus|perbaiki|fix|debug|jalankan|run|install|deploy|commit|push|pull|clone|refactor|implement|migrasi|tulis|baca|buka|cari|analisa|review|cek|periksa|download|upload|generate|build|compile|setup|konfigurasi)\b/i;
+const AGENT_ACTION =
+  /\b(?:buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?|ubah|edit|hapus|perbaiki|fix|debug|uji|test|jalankan|run|install|pasang|deploy|commit|push|pull|clone|refactor|implement(?:asi)?|migrasi|migration|tulis|baca|buka|cari|analisa|analisis|review|cek|periksa|download|upload|generate|build|compile|setup|konfigurasi|configure|scrape|crawl|render|optimize|optimasi)\b/i;
+const AGENT_OBJECT =
+  /\b(?:file|folder|direktori|repo(?:sitory)?|kode|code|script|skrip|terminal|shell|bash|workspace|sandbox|browser|halaman|website|web|aplikasi|app|api|database|sql|excel|xlsx|docx|pdf|office|github|git|npm|pip|python|node|docker|error|bug|stack ?trace|test|unit test|playwright|screenshot|gambar|image|video|audio|telegram|webhook|pr|pull request|branch|commit|server|backend|frontend|css|html|typescript|javascript|react|next|vite|deploy|domain|hosting)\b/i;
+const FILE_PATH =
+  /(?:^|\s)(?!(?:https?:\/\/|www\.))(?:\.{0,2}\/|[\w.-]+\/)[\w./-]+|\b[\w-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|json|md|css|html|yml|yaml|sql|sh|env|toml|xml)\b/i;
+const STACK_TRACE =
+  /\b(?:TypeError|ReferenceError|SyntaxError|RangeError|Error:|Traceback|at\s+\S+\s*\()/;
+
+/**
+ * Decide whether a Telegram message needs the sandbox agent or can be answered
+ * by a direct chat completion. This is intentionally conservative: a wrong
+ * "chat" answer is cheap and fast, while a wrong "agent" answer pays a cold
+ * sandbox start. Users can force either side with /agent and /chat.
+ */
+export function wantsAgent(text) {
+  const source = String(text || "").trim();
+  if (!source) return false;
+  if (EXPLAIN_QUESTION.test(source) && !DIRECT_ACTION.test(source)) {
+    return false;
+  }
+  if (source.startsWith("```") || /`[^`\n]+`/.test(source)) return true;
+  if (FILE_PATH.test(source)) return true;
+  if (STACK_TRACE.test(source)) return true;
+  if (!AGENT_ACTION.test(source)) return false;
+  return AGENT_OBJECT.test(source);
+}
+
 export function isAllowedChat(chatId, allowed) {
   if (!allowed || allowed.length === 0) return false;
   const id = String(chatId);
@@ -126,7 +162,9 @@ export function isAllowedChat(chatId, allowed) {
 }
 
 function normalizeBaseUrl(value) {
-  const raw = String(value || "").trim().replace(/\/+$/, "");
+  const raw = String(value || "")
+    .trim()
+    .replace(/\/+$/, "");
   if (!raw) return "";
   return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 }
@@ -140,7 +178,8 @@ function errorText(payload, status) {
     if (typeof payload.error === "string") return payload.error;
     if (typeof payload.message === "string") return payload.message;
   }
-  if (typeof payload === "string" && payload.trim()) return payload.slice(0, 400);
+  if (typeof payload === "string" && payload.trim())
+    return payload.slice(0, 400);
   return `Permintaan gagal (${status})`;
 }
 
@@ -200,9 +239,9 @@ export class AgentApi {
   async agentProfileId() {
     if (this.profileId !== undefined) return this.profileId;
 
-    let list = await this.request("/api/agent-profiles", { timeoutMs: 30000 }).catch(
-      () => null,
-    );
+    let list = await this.request("/api/agent-profiles", {
+      timeoutMs: 30000,
+    }).catch(() => null);
     let profiles = list && Array.isArray(list.profiles) ? list.profiles : [];
     let profile =
       profiles.find((entry) => entry && entry.name === this.profileName) ||
@@ -259,7 +298,8 @@ export class AgentApi {
       body,
       timeoutMs: 180000,
     });
-    if (!info || !info.id) throw new Error("Agent server tidak mengembalikan id percakapan");
+    if (!info || !info.id)
+      throw new Error("Agent server tidak mengembalikan id percakapan");
     this.conversations.set(String(chatId), info.id);
     return info;
   }
@@ -308,7 +348,8 @@ export class AgentApi {
       { timeoutMs: 30000 },
     );
     if (typeof payload === "string") return payload;
-    if (payload && typeof payload.response === "string") return payload.response;
+    if (payload && typeof payload.response === "string")
+      return payload.response;
     if (payload && typeof payload.content === "string") return payload.content;
     return "";
   }
@@ -344,6 +385,8 @@ export function telegramCommandHelp() {
     "/status — cek status tugas terakhir",
     "/stop — hentikan tugas yang sedang berjalan",
     "/id — tampilkan chat id ini",
+    "/agent <tugas> — paksa mode agent (sandbox/tools)",
+    "/chat <pesan> — paksa jawaban cepat tanpa sandbox",
     "/help — bantuan",
   ].join("\n");
 }

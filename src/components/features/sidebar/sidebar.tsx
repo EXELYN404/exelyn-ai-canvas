@@ -89,7 +89,7 @@ function MobileSidebarDrawer({
       onKeyDown={handleKeyDown}
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col bg-canvas-base/55 backdrop-blur-2xl backdrop-saturate-150 sidebar-text-scale shadow-[inset_-1px_0_0_rgba(255,255,255,0.06)]",
+        "fixed inset-y-0 left-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col overscroll-contain bg-canvas-base sidebar-text-scale shadow-[inset_-1px_0_0_rgba(255,255,255,0.06)]",
         "border-r border-border md:hidden mobile-sidebar-drawer-safe-area",
         "transition-transform duration-(--mobile-drawer-transition-duration) ease-in-out motion-reduce:transition-none",
         visible ? "translate-x-0" : "-translate-x-full",

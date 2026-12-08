@@ -42,7 +42,15 @@ async function prepareApp() {
   // DigitalOcean Managed Agents in the browser: present only when the server
   // this page came from hosts the MARS bridge (scripts/mars-web-bridge.mjs).
   // Must settle before render — the UI reads `window.marsBridge` synchronously.
-  await Promise.all([waitForI18n(), installMarsWebBridge()]);
+  // i18n is capped so a slow locale request never holds the first paint; the
+  // instance keeps loading and re-renders translated text when it lands.
+  await Promise.all([
+    Promise.race([
+      waitForI18n().catch(() => null),
+      new Promise((resolve) => setTimeout(resolve, 400)),
+    ]),
+    installMarsWebBridge(),
+  ]);
 
   if (shouldStartMockWorker()) {
     const { worker } = await import("./mocks/browser");

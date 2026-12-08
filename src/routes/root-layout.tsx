@@ -29,7 +29,6 @@ import {
 
 import { useTelemetryIdentity } from "#/hooks/use-telemetry-identity";
 import { useSyncDocumentLanguage } from "#/hooks/use-sync-document-language";
-import { LoadingSpinner } from "#/components/shared/loading-spinner";
 import { CloudOrganizationBoundary } from "#/components/features/backends/cloud-organization-boundary";
 import { useAppTitle } from "#/hooks/use-app-title";
 import { useStatusFavicon } from "#/hooks/use-status-favicon";
@@ -184,15 +183,6 @@ function MainAppContent() {
   }, [settings?.language]);
   useSyncDocumentLanguage();
 
-  if (config.isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-canvas-base">
-        <TitleBarDragRegion />
-        <LoadingSpinner size="large" />
-      </div>
-    );
-  }
-
   const isConversationRoute = /^\/conversations\/[^/]+/.test(location.pathname);
   const hideMobileSidebarMenuBar = isConversationRoute;
   const showOnboardingPreview = isOnboardingPreviewActive(location.search);
@@ -204,7 +194,7 @@ function MainAppContent() {
           <div
             data-testid="root-layout"
             className={cn(
-              "app-shell-safe-area h-dvh lg:min-w-5xl flex flex-col md:flex-row bg-canvas-base overflow-hidden p-0",
+              "app-shell-safe-area h-dvh lg:min-w-5xl flex flex-col md:flex-row bg-canvas-base overflow-hidden",
               showTitleBarBand && "app-shell-titlebar-inset",
             )}
           >

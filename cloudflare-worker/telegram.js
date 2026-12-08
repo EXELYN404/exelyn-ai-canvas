@@ -16,7 +16,21 @@ import {
   markdownToTelegramHtml,
   parseCommand,
   telegramCommandHelp,
+  wantsAgent,
 } from "./telegram-core.mjs";
+
+const CHAT_SYSTEM_PROMPT = [
+  "Nama kamu EXELYN AI. Jangan menyebut dirimu sebagai ChatGPT, OpenAI, atau model lain.",
+  "Kamu adalah asisten AI yang ramah, cepat, dan ringkas.",
+  "Jawab langsung dalam bahasa yang sama dengan pengguna, maksimal tiga paragraf pendek kecuali diminta detail.",
+  "Jangan mengarang fakta; jika tidak tahu, katakan tidak tahu.",
+  "Untuk tugas yang perlu membuat atau mengubah file, menjalankan perintah, debugging, testing, deploy, atau mengakses workspace, jelaskan singkat bahwa tugas itu akan dikerjakan dalam mode agent.",
+].join(" ");
+
+// Warm isolates keep a short per-chat history; a cold start simply begins a
+// new context. The agent path keeps its own durable conversation.
+const chatHistory = new Map();
+const MAX_CHAT_HISTORY_MESSAGES = 10;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -63,6 +77,106 @@ async function sendText(env, chatId, text) {
   }
 }
 
+async function sendStatus(env, chatId, text) {
+  try {
+    const result = await telegram(env, "sendMessage", {
+      chat_id: chatId,
+      text,
+      disable_web_page_preview: true,
+    });
+    return result && result.message_id ? result.message_id : null;
+  } catch {
+    return null;
+  }
+}
+
+async function deleteMessage(env, chatId, messageId) {
+  if (!messageId) return;
+  await telegram(env, "deleteMessage", {
+    chat_id: chatId,
+    message_id: messageId,
+  }).catch(() => {});
+}
+
+/**
+ * Direct OpenAI-compatible completion through the EXELYN LLM proxy. This is
+ * the sub-second path: no sandbox, no agent loop, no conversation create.
+ */
+export async function chatCompletion(env, messages) {
+  const base = String(
+    env.LLM_PROXY_BASE_URL || "https://exelyn-coarena-proxy.vercel.app/api/v1",
+  ).replace(/\/+$/, "");
+  const key = env.LLM_PROXY_KEY || "";
+  if (!key) throw new Error("LLM proxy belum dikonfigurasi");
+
+  const timeoutMs = Number(env.TELEGRAM_CHAT_TIMEOUT_MS || 12000);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model: env.TELEGRAM_CHAT_MODEL || env.LLM_MODEL || "openai/exelyn-v2",
+        messages,
+        max_tokens: Number(env.TELEGRAM_CHAT_MAX_TOKENS || 800),
+        temperature: 0.5,
+        stream: false,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      throw new Error(
+        `LLM ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+      );
+    }
+    const data = await response.json();
+    const content =
+      data &&
+      data.choices &&
+      data.choices[0] &&
+      data.choices[0].message &&
+      data.choices[0].message.content;
+    return typeof content === "string" ? content.trim() : "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function runChat(env, chatId, text) {
+  const key = String(chatId);
+  const history = chatHistory.get(key) || [];
+  const messages = [
+    { role: "system", content: CHAT_SYSTEM_PROMPT },
+    ...history,
+    { role: "user", content: text },
+  ];
+  try {
+    const reply = await chatCompletion(env, messages);
+    if (!reply) throw new Error("model mengembalikan jawaban kosong");
+    await sendText(env, chatId, reply);
+    chatHistory.set(
+      key,
+      [
+        ...history,
+        { role: "user", content: text },
+        { role: "assistant", content: reply },
+      ].slice(-MAX_CHAT_HISTORY_MESSAGES),
+    );
+  } catch (error) {
+    console.error("telegram fast chat failed:", error && error.message);
+    await sendText(
+      env,
+      chatId,
+      `⚠️ Chat cepat gagal: ${(error && error.message) || "tidak diketahui"}\n\nCoba lagi sebentar, atau ketik /agent <tugas> untuk mode agent.`,
+    );
+  }
+}
+
 function allowedChats(env) {
   return String(env.TELEGRAM_ALLOWED_CHAT_IDS || "")
     .split(",")
@@ -88,50 +202,53 @@ async function runTurn(env, api, message) {
   }
 
   const timeoutMs = Number(env.TELEGRAM_TURN_TIMEOUT_MS || 20000);
-  await sendText(env, chatId, "⏳ Sedang memproses…");
-
-  let conversation = await api.ensureConversation(chatId);
+  const statusMessageId = await sendStatus(env, chatId, "⏳ Sedang memproses…");
   try {
-    await api.sendMessage(conversation.id, text);
-  } catch (error) {
-    if (!/404|not found/i.test(error.message)) throw error;
-    api.forget(chatId);
-    conversation = await api.ensureConversation(chatId);
-    await api.sendMessage(conversation.id, text);
-  }
+    let conversation = await api.ensureConversation(chatId);
+    try {
+      await api.sendMessage(conversation.id, text);
+    } catch (error) {
+      if (!/404|not found/i.test(error.message)) throw error;
+      api.forget(chatId);
+      conversation = await api.ensureConversation(chatId);
+      await api.sendMessage(conversation.id, text);
+    }
 
-  const status = await api.waitForTurn(conversation.id, {
-    timeoutMs,
-    intervalMs: 2500,
-  });
+    const status = await api.waitForTurn(conversation.id, {
+      timeoutMs,
+      intervalMs: 1000,
+    });
 
-  if (status === "timeout") {
+    if (status === "timeout") {
+      await sendText(
+        env,
+        chatId,
+        "⏳ Tugasnya masih berjalan. Ketik /status nanti untuk mengambil hasil akhirnya.",
+      );
+      return;
+    }
+    if (status === "error" || status === "stuck") {
+      await sendText(
+        env,
+        chatId,
+        status === "stuck"
+          ? "⚠️ Agen berhenti karena macet."
+          : "⚠️ Agen mengalami error.",
+      );
+      return;
+    }
+
+    const reply = await api.finalResponse(conversation.id).catch(() => "");
     await sendText(
       env,
       chatId,
-      "⏳ Tugasnya masih berjalan. Ketik /status nanti untuk mengambil hasil akhirnya.",
+      reply && reply.trim()
+        ? reply
+        : "✅ Selesai, tetapi tidak ada teks balasan.",
     );
-    return;
+  } finally {
+    await deleteMessage(env, chatId, statusMessageId);
   }
-  if (status === "error" || status === "stuck") {
-    await sendText(
-      env,
-      chatId,
-      status === "stuck"
-        ? "⚠️ Agen berhenti karena macet."
-        : "⚠️ Agen mengalami error.",
-    );
-    return;
-  }
-
-  const reply = await api.finalResponse(conversation.id).catch(() => "");
-  await sendText(
-    env,
-    chatId,
-    reply && reply.trim()
-      ? reply
-      : "✅ Selesai, tetapi tidak ada teks balasan.",
-  );
 }
 
 async function handleCommand(env, api, message, command) {
@@ -144,7 +261,7 @@ async function handleCommand(env, api, message, command) {
         [
           "👋 EXELYN AI siap membantu.",
           "",
-          "Kirim pesan biasa dan saya akan mengerjakannya di sandbox.",
+          "Pesan biasa dijawab cepat. Tugas coding otomatis masuk mode agent.",
           "",
           telegramCommandHelp(),
         ].join("\n"),
@@ -227,11 +344,27 @@ async function processMessage(env, origin, message) {
   }
 
   const api = makeApi(env, origin);
+  if (command && (command.command === "agent" || command.command === "chat")) {
+    if (!command.args) {
+      await sendText(env, chatId, `Gunakan /${command.command} <pesan>.`);
+      return;
+    }
+    if (command.command === "agent") {
+      await runTurn(env, api, { ...message, text: command.args });
+    } else {
+      await runChat(env, chatId, command.args);
+    }
+    return;
+  }
   if (command) {
     await handleCommand(env, api, message, command.command);
     return;
   }
-  await runTurn(env, api, message);
+  if (wantsAgent(text)) {
+    await runTurn(env, api, message);
+  } else {
+    await runChat(env, chatId, text);
+  }
 }
 
 export async function handleTelegram(request, env, ctx) {

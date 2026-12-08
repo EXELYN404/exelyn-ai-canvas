@@ -405,7 +405,9 @@ describe("Sidebar", () => {
       // Act: build only the classes this element actually carries.
       const css = compiler.build([...sidebar.classList]);
       const own = new RegExp(
-        `^\\.(${[...sidebar.classList].map((c) => c.replace(/[^\w-]/g, "\\\\$&")).join("|")})$`,
+        `^\\.(${[...sidebar.classList]
+          .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("|")})$`,
       );
 
       // Assert: text-sm / text-xs resolve to larger sizes inside the sidebar.

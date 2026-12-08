@@ -6,6 +6,7 @@ import {
   isAllowedChat,
   markdownToTelegramHtml,
   parseCommand,
+  wantsAgent,
 } from "../cloudflare-worker/telegram-core.mjs";
 
 function jsonResponse(body, status = 200) {
@@ -84,9 +85,10 @@ describe("markdownToTelegramHtml", () => {
 
 describe("chunkMarkdown", () => {
   it("keeps every chunk under the limit", () => {
-    const text = Array.from({ length: 200 }, (_, index) => `baris ${index}`).join(
-      "\n",
-    );
+    const text = Array.from(
+      { length: 200 },
+      (_, index) => `baris ${index}`,
+    ).join("\n");
     const chunks = chunkMarkdown(text, 400);
     expect(chunks.length).toBeGreaterThan(1);
     for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(400);
@@ -94,7 +96,10 @@ describe("chunkMarkdown", () => {
   });
 
   it("closes and reopens a fence split across chunks", () => {
-    const code = Array.from({ length: 60 }, (_, index) => `console.log(${index});`);
+    const code = Array.from(
+      { length: 60 },
+      (_, index) => `console.log(${index});`,
+    );
     const chunks = chunkMarkdown("```js\n" + code.join("\n") + "\n```", 200);
     expect(chunks.length).toBeGreaterThan(1);
     for (const chunk of chunks) {
@@ -166,9 +171,9 @@ describe("AgentApi", () => {
 
     const conversation = await api.ensureConversation(9);
     expect(conversation.id).toBe("conv-old");
-    expect(
-      calls.some((call) => call.path === "/api/conversations"),
-    ).toBe(false);
+    expect(calls.some((call) => call.path === "/api/conversations")).toBe(
+      false,
+    );
   });
 
   it("polls until the run reaches a terminal status", async () => {
@@ -178,7 +183,9 @@ describe("AgentApi", () => {
       {
         match: "/api/conversations/conv-1",
         get body() {
-          return { execution_status: statuses[Math.min(index++, statuses.length - 1)] };
+          return {
+            execution_status: statuses[Math.min(index++, statuses.length - 1)],
+          };
         },
       },
     ]);
@@ -194,5 +201,27 @@ describe("AgentApi", () => {
     });
     expect(status).toBe("finished");
     expect(index).toBe(3);
+  });
+});
+
+describe("wantsAgent", () => {
+  it.each([
+    ["Siapa kamu", false],
+    ["Apa itu API?", false],
+    ["Jelaskan cara install npm", false],
+    ["Bagaimana cara buat file", false],
+    ["Tolong ringkas teks ini", false],
+    ["Buat puisi tentang bulan", false],
+    ["Halo", false],
+    ["Buat file index.html", true],
+    ["Buat website portfolio", true],
+    ["Perbaiki error di src/app.tsx", true],
+    ["Jalankan test", true],
+    ["Review kode ini", true],
+    ["Tolong perbaiki error ini", true],
+    ["Tolong buat file", true],
+    ["Bisa tolong buat file?", true],
+  ])("%s -> %s", (text, expected) => {
+    expect(wantsAgent(text)).toBe(expected);
   });
 });

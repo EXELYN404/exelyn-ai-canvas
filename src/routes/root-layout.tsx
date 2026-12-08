@@ -184,7 +184,9 @@ function MainAppContent() {
   useSyncDocumentLanguage();
 
   const isConversationRoute = /^\/conversations\/[^/]+/.test(location.pathname);
-  const hideMobileSidebarMenuBar = isConversationRoute;
+  const isDirectChatRoute = /^\/chat(?:\/|$)/.test(location.pathname);
+  const isFixedChatRoute = isConversationRoute || isDirectChatRoute;
+  const hideMobileSidebarMenuBar = isFixedChatRoute;
   const showOnboardingPreview = isOnboardingPreviewActive(location.search);
 
   return (
@@ -223,7 +225,7 @@ function MainAppContent() {
                 id="root-outlet"
                 className={cn(
                   "relative min-h-0 flex-1 px-0 custom-scrollbar",
-                  isConversationRoute ? "overflow-hidden" : "overflow-auto",
+                  isFixedChatRoute ? "overflow-hidden" : "overflow-auto",
                 )}
               >
                 <Outlet />

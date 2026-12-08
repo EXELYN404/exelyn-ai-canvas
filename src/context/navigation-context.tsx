@@ -2,6 +2,7 @@ import React from "react";
 
 export interface NavigationOptions {
   replace?: boolean;
+  state?: unknown;
 }
 
 export interface NavigationContextValue {

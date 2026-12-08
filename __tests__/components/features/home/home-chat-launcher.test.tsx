@@ -43,7 +43,6 @@ const mockDisplayErrorToast = vi.fn();
 const mockUseLlmConfigured = vi.fn();
 const mockUseConversationWorkspace = vi.fn();
 const mockMarkAutomationSetupHandoff = vi.fn();
-const mockEnsureChatAgentProfile = vi.fn();
 
 let mockImages: File[] = [];
 let mockFiles: File[] = [];
@@ -62,12 +61,6 @@ vi.mock("#/utils/enqueue-home-task-pending-message", () => ({
 vi.mock("#/api/automation-setup-handoff-store", () => ({
   markAutomationSetupHandoff: (...args: unknown[]) =>
     mockMarkAutomationSetupHandoff(...args),
-}));
-
-vi.mock("#/extensions/exelyn/chat-agent-profile", () => ({
-  CHAT_AGENT_PROFILE_NAME: "exelyn-chat",
-  ensureChatAgentProfile: (...args: unknown[]) =>
-    mockEnsureChatAgentProfile(...args),
 }));
 
 vi.mock("#/stores/conversation-store", () => ({
@@ -433,7 +426,6 @@ describe("HomeChatLauncher", () => {
       unsupportedMessage: mockIsolated ? "isolated-unsupported" : null,
     }));
     enqueueHomeTaskPendingMessage.mockResolvedValue(undefined);
-    mockEnsureChatAgentProfile.mockResolvedValue("chat-profile-id");
     sendMessageWithAttachments.mockResolvedValue({
       text: "hello world",
       content: "hello world",
@@ -924,7 +916,7 @@ describe("HomeChatLauncher", () => {
     ).toBeInTheDocument();
   });
 
-  it("launches the tool-free chat profile in Chat mode on cloud backends", async () => {
+  it("opens the direct chat route in Chat mode without creating a conversation", async () => {
     mockUseActiveBackend.mockReturnValue(cloudBackend);
     const createSpy = vi
       .spyOn(AgentServerConversationService, "createConversation")
@@ -946,18 +938,12 @@ describe("HomeChatLauncher", () => {
 
     await user.click(screen.getByTestId("stub-chat-submit"));
 
-    await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
-    expect(mockEnsureChatAgentProfile).toHaveBeenCalledWith(
-      expect.anything(),
-      cloudBackend.backend.id,
-      cloudBackend.orgId,
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/chat", {
+        state: { initialMessage: "hello world" },
+      }),
     );
-    expect(createSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ agentProfileId: "chat-profile-id" }),
-    );
-    expect(createSpy).not.toHaveBeenCalledWith(
-      expect.objectContaining({ automationSetup: true }),
-    );
+    expect(createSpy).not.toHaveBeenCalled();
   });
 
   it("passes the picked repository + branch payload on a cloud backend", async () => {
@@ -1310,23 +1296,9 @@ describe("HomeChatLauncher", () => {
       expectedPlugins: [{ source: "github:o/a", ref: null, repo_path: null }],
       marksAutomationSetup: false,
     },
-    {
-      name: "chat mode",
-      prepare: async () => {
-        await userEvent.click(screen.getByTestId("home-launcher-mode-chat"));
-      },
-      expectedPlugins: undefined,
-      expectedAgentProfileId: "chat-profile-id",
-      marksAutomationSetup: false,
-    },
   ])(
     "creates a conversation in $name",
-    async ({
-      prepare,
-      expectedPlugins,
-      expectedAgentProfileId,
-      marksAutomationSetup,
-    }) => {
+    async ({ prepare, expectedPlugins, marksAutomationSetup }) => {
       const createSpy = vi
         .spyOn(AgentServerConversationService, "createConversation")
         .mockResolvedValue(makeConversationResponse());
@@ -1342,9 +1314,6 @@ describe("HomeChatLauncher", () => {
           initialUserMsg: "hello world",
           plugins: expectedPlugins,
           metadata: null,
-          ...(expectedAgentProfileId
-            ? { agentProfileId: expectedAgentProfileId }
-            : {}),
         }),
       );
       if (marksAutomationSetup) {

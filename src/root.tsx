@@ -224,8 +224,10 @@ function FirstRunOnboardingScreen({ onClose }: { onClose: () => void }) {
       currentPath: location.pathname,
       conversationId,
       isNavigating: Boolean(routerNavigation.location),
-      navigate: (to: string, options?: { replace?: boolean }) =>
-        navigate(to, options),
+      navigate: (
+        to: string,
+        options?: { replace?: boolean; state?: unknown },
+      ) => navigate(to, options),
       getCurrentPath,
     }),
     [

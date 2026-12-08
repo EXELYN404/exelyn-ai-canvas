@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { ConversationStartupProgress } from "#/components/features/chat/conversation-startup-progress";
 import { CustomChatInput } from "#/components/features/chat/custom-chat-input";
 import { useActiveBackend } from "#/contexts/active-backend-context";
-import { useQueryClient } from "@tanstack/react-query";
 import { useCreateConversation } from "#/hooks/mutation/use-create-conversation";
 import { useLocalWorkspaces } from "#/hooks/query/use-local-workspaces";
 import { useLlmProfiles } from "#/hooks/query/use-llm-profiles";
@@ -48,7 +47,6 @@ import type { PluginSpec } from "#/api/conversation-service/agent-server-convers
 import { PluginPickerModal } from "#/components/features/plugins/plugin-picker-modal";
 import { PluginPickerTrigger } from "#/components/features/plugins/plugin-picker-trigger";
 import { RecommendedAutomationsLauncher } from "#/components/features/automations/recommended-automations-launcher";
-import { ensureChatAgentProfile } from "#/extensions/exelyn/chat-agent-profile";
 import { BRANDING_SYSTEM_SUFFIX } from "#/extensions/exelyn/branding";
 import { useHomeRecommendedAutomationsDismissed } from "./use-home-recommended-automations-dismissed";
 import { writeHomeRecommendedAutomationsDismissed } from "./home-recommended-automations-storage";
@@ -134,7 +132,6 @@ export function HomeChatLauncher() {
 
   // The launcher reports a failed create itself (see handleSubmit), so the
   // global mutation error toast is turned off to keep it to one toast.
-  const queryClient = useQueryClient();
   const { mutateAsync: createConversation, isPending } = useCreateConversation({
     disableToast: true,
   });
@@ -145,17 +142,6 @@ export function HomeChatLauncher() {
   // Block sending entirely when there's no usable LLM; the banner above the
   // launcher (rendered by the home route) explains it and offers setup.
   const llmBlocked = !isLlmConfigLoading && !isLlmConfigured;
-  // Chat mode launches a dedicated tool-free profile (see chat-agent-profile).
-  // Resolving it inside the submit handler delayed the send by the profile
-  // round trips, so warm it as soon as Chat mode is on screen; submitting then
-  // reads the cached id and dispatches the create immediately, like Agent mode.
-  useEffect(() => {
-    if (!isChatMode || llmBlocked) return;
-    void Promise.resolve(
-      ensureChatAgentProfile(queryClient, backend.id, orgId),
-    ).catch(() => null);
-  }, [isChatMode, llmBlocked, queryClient, backend.id, orgId]);
-
   // Keep the cloud sandbox awake for the whole time Home is mounted, not only
   // after Chat mode is toggled: the first Chat send then reuses an already
   // resumed sandbox instead of blocking behind "Initialized session / Agent
@@ -233,29 +219,36 @@ export function HomeChatLauncher() {
     // API-key error on the first turn).
     if (llmBlocked) return;
 
+    // Chat is a direct LLM call: no conversation create, no sandbox, and the
+    // transcript is kept in the local direct-chat session store.
+    if (isChatMode) {
+      if (!trimmed) return;
+      navigate("/chat", { state: { initialMessage: trimmed } });
+      return;
+    }
+
     launchInFlight.current = true;
     const ownsLaunch = () =>
       isMountedRef.current && currentOwner.current === ownerKey;
-    // Chat asks for a plain conversation, but creating one still waits on the
-    // agent runtime (a paused sandbox has to resume first), which is what used
-    // to hold the send behind a "Creating conversation…" toast. Hand the launch
-    // to the optimistic launch view immediately on every backend: the first
-    // message is on screen at once and the create finishes behind it.
-    const clientLaunchId =
-      !isLocal || isChatMode
-        ? useConversationLaunchStore.getState().begin({
-            backendId: backend.id,
-            orgId: orgId ?? null,
-            message,
-            files: [...images, ...files],
-            attachments: {
-              content: message,
-              images: [...images],
-              files: [...files],
-              imagesMarkedUploadAsFile: [...imagesMarkedUploadAsFile],
-            },
-          })
-        : null;
+    // A cloud launch still waits on the agent runtime (a paused sandbox has to
+    // resume first), which used to hold the send behind a "Creating
+    // conversation…" toast. Hand the launch to the optimistic launch view
+    // immediately on every backend: the first message is on screen at once and
+    // the create finishes behind it.
+    const clientLaunchId = !isLocal
+      ? useConversationLaunchStore.getState().begin({
+          backendId: backend.id,
+          orgId: orgId ?? null,
+          message,
+          files: [...images, ...files],
+          attachments: {
+            content: message,
+            images: [...images],
+            files: [...files],
+            imagesMarkedUploadAsFile: [...imagesMarkedUploadAsFile],
+          },
+        })
+      : null;
     if (clientLaunchId) {
       setPendingLaunchId(clientLaunchId);
       clearAllFiles();
@@ -310,7 +303,7 @@ export function HomeChatLauncher() {
     // Explicitly-attached plugins are additive on top of any ambient set and
     // are resolved from git at run time. Omitted entirely when none selected so
     // nothing attaches unless the user picked it.
-    if (!isChatMode && selectedPlugins.length > 0) {
+    if (selectedPlugins.length > 0) {
       variables = { ...variables, plugins: selectedPlugins };
     }
 
@@ -357,21 +350,6 @@ export function HomeChatLauncher() {
       let createdTarget: string | null = null;
       let launchGithubSelection: typeof homeGithubSelection = null;
       try {
-        // Chat mode launches the tool-free EXELYN chat profile. If the backend
-        // cannot host profiles, the normal launch still works (just with tools).
-        if (isChatMode) {
-          // Warm from the effect above: this resolves from the in-session cache
-          // without a request, so the create is not held back by profile setup.
-          const chatProfileId = await ensureChatAgentProfile(
-            queryClient,
-            backend.id,
-            orgId,
-          ).catch(() => null);
-          if (chatProfileId) {
-            variables = { ...variables, agentProfileId: chatProfileId };
-          }
-        }
-
         if (isLocal && !isolated && homeGithubSelection) {
           // Re-clone right before the launch: the Space's /tmp is lost on a
           // restart even though the selection persists in localStorage.

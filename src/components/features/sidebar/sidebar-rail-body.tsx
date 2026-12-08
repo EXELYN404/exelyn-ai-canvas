@@ -228,18 +228,21 @@ export function SidebarRailBody({
               label={t(I18nKey.SIDEBAR$NEW_CHAT)}
               testId="sidebar-conversations-link"
               collapsed={collapsed}
-              forceInactive={launcherMode === "chat"}
+              forceInactive={
+                launcherMode === "chat" || currentPath.startsWith("/chat")
+              }
               onActivate={() => setLauncherMode("agent")}
               icon={<Plus width={ICON_SIZE} height={ICON_SIZE} />}
             />
             <SidebarNavLink
-              to="/conversations"
-              end
+              to="/chat"
               label={t(I18nKey.HOME$MODE_CHAT)}
               testId="sidebar-chat-link"
               collapsed={collapsed}
               forceActive={launcherMode === "chat"}
-              forceInactive={launcherMode !== "chat"}
+              forceInactive={
+                launcherMode !== "chat" && !currentPath.startsWith("/chat")
+              }
               onActivate={() => setLauncherMode("chat")}
               icon={<MessageCircle width={ICON_SIZE} height={ICON_SIZE} />}
             />

@@ -1659,6 +1659,12 @@ export function ConversationPanel({
                     : I18nKey.CONVERSATION$NO_CONVERSATIONS,
               )}
             </p>
+            <NavigationLink
+              to="/history"
+              className="mt-2 text-xs text-muted underline underline-offset-2 hover:text-content"
+            >
+              {t(I18nKey.SIDEBAR$HISTORY)}
+            </NavigationLink>
           </div>
         )}
 

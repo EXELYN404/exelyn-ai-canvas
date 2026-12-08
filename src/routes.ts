@@ -13,6 +13,7 @@ export default [
     route("conversations", "routes/home.tsx"),
     route("chat", "routes/chat.tsx"),
     route("history", "routes/history.tsx"),
+    route("dashboard/portal", "routes/portal-dashboard.tsx"),
     route(
       "conversations/:conversationId/panel",
       "routes/conversation-panel.tsx",
@@ -55,6 +56,7 @@ export default [
     route("factories/:factoryId/worklogs", "routes/factory-worklogs.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
+  route("connect", "routes/connect.tsx"),
   route(
     "shared/conversations/:conversationId",
     "routes/shared-conversation.tsx",

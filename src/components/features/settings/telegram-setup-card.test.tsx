@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   getTelegramSetup: vi.fn(),
   connectTelegram: vi.fn(),
   saveTelegramAllowlist: vi.fn(),
+  addTelegramChatIds: vi.fn(),
+  removeTelegramChatId: vi.fn(),
   disconnectTelegram: vi.fn(),
 }));
 
@@ -73,6 +75,14 @@ beforeEach(() => {
   api.getTelegramSetup.mockResolvedValue({ connected: false });
   api.connectTelegram.mockResolvedValue(CONNECTED_STATE);
   api.saveTelegramAllowlist.mockResolvedValue(CONNECTED_STATE);
+  api.addTelegramChatIds.mockResolvedValue({
+    ...CONNECTED_STATE,
+    allowedChatIds: "123,456",
+  });
+  api.removeTelegramChatId.mockResolvedValue({
+    ...CONNECTED_STATE,
+    allowedChatIds: "456",
+  });
   api.disconnectTelegram.mockResolvedValue({ connected: false });
 });
 
@@ -116,20 +126,67 @@ describe("TelegramSetupCard", () => {
     expect(screen.getByText("@exelyn_bot")).toBeInTheDocument();
   });
 
-  it("saves allowed chat ids", async () => {
+  it("adds a chat id without removing the existing one", async () => {
     api.getTelegramSetup.mockResolvedValue(CONNECTED_STATE);
     renderCard();
 
-    fireEvent.change(
-      await screen.findByTestId("telegram-allowlist-connected"),
-      {
-        target: { value: "123, 456" },
-      },
-    );
-    fireEvent.click(screen.getByTestId("telegram-save-allowlist"));
+    expect(
+      await screen.findByTestId("telegram-allowlist-chip-123"),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId("telegram-allowlist-input"), {
+      target: { value: "456" },
+    });
+    fireEvent.click(screen.getByTestId("telegram-allowlist-add"));
 
     await waitFor(() =>
-      expect(api.saveTelegramAllowlist).toHaveBeenCalledWith("123, 456"),
+      expect(api.addTelegramChatIds).toHaveBeenCalledWith(["456"]),
+    );
+    expect(
+      await screen.findByTestId("telegram-allowlist-chip-456"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("telegram-allowlist-chip-123"),
+    ).toBeInTheDocument();
+  });
+
+  it("removes one chat id while keeping the rest", async () => {
+    api.getTelegramSetup.mockResolvedValue({
+      ...CONNECTED_STATE,
+      allowedChatIds: "123,456",
+    });
+    renderCard();
+
+    fireEvent.click(await screen.findByTestId("telegram-allowlist-remove-123"));
+
+    await waitFor(() =>
+      expect(api.removeTelegramChatId).toHaveBeenCalledWith("123"),
+    );
+    expect(
+      await screen.findByTestId("telegram-allowlist-chip-456"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("telegram-allowlist-chip-123"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("collects several chat ids before connecting", async () => {
+    renderCard();
+
+    fireEvent.change(await screen.findByTestId("telegram-bot-token"), {
+      target: { value: "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ012345" },
+    });
+    fireEvent.change(screen.getByTestId("telegram-allowlist-input"), {
+      target: { value: "123, 456" },
+    });
+    fireEvent.click(screen.getByTestId("telegram-allowlist-add"));
+    fireEvent.click(screen.getByTestId("telegram-connect-button"));
+
+    await waitFor(() =>
+      expect(api.connectTelegram).toHaveBeenCalledWith(
+        "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ012345",
+        "123,456",
+      ),
     );
   });
 

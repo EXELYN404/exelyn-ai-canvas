@@ -4,6 +4,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Factory,
+  History,
+  KeyRound,
   MessageCircle,
   Plus,
   Server,
@@ -246,6 +248,20 @@ export function SidebarRailBody({
               }
               onActivate={() => setLauncherMode("chat")}
               icon={<MessageCircle width={ICON_SIZE} height={ICON_SIZE} />}
+            />
+            <SidebarNavLink
+              to="/history"
+              label={t(I18nKey.SIDEBAR$HISTORY)}
+              testId="sidebar-history-link"
+              collapsed={collapsed}
+              icon={<History width={ICON_SIZE} height={ICON_SIZE} />}
+            />
+            <SidebarNavLink
+              to="/dashboard/portal"
+              label={t(I18nKey.SIDEBAR$PORTAL)}
+              testId="sidebar-portal-link"
+              collapsed={collapsed}
+              icon={<KeyRound width={ICON_SIZE} height={ICON_SIZE} />}
             />
             <SidebarNavLink
               to={CUSTOMIZE_PATH}

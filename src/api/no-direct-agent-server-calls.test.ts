@@ -9,6 +9,7 @@ const ALLOWED_AD_HOC_HTTP_FILES = new Set([
   "api/cloud/proxy.ts",
   "api/main-app-auth.ts",
   "extensions/exelyn/direct-chat-api.ts",
+  "extensions/exelyn/portal-api.ts",
 ]);
 
 function collectSourceFiles(dir: string): string[] {

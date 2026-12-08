@@ -60,11 +60,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#07080B"));
-        getWindow().setNavigationBarColor(Color.parseColor("#07080B"));
+        getWindow().setStatusBarColor(Color.parseColor("#09090B"));
+        getWindow().setNavigationBarColor(Color.parseColor("#09090B"));
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#07080B"));
+        root.setBackgroundColor(Color.parseColor("#09090B"));
+        root.setFitsSystemWindows(true);
         setContentView(root);
 
         createWebView();
@@ -73,7 +74,8 @@ public class MainActivity extends Activity {
 
     private void createWebView() {
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#07080B"));
+        webView.setBackgroundColor(Color.parseColor("#09090B"));
+        webView.setFitsSystemWindows(true);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setLayoutParams(
                 new FrameLayout.LayoutParams(
@@ -106,6 +108,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
         settings.setAllowFileAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setAllowContentAccess(true);
         settings.setSaveFormData(false);
         settings.setSavePassword(false);

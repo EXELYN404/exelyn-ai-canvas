@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Clock3, MessageCircle, Plus, Square } from "lucide-react";
+import { ArrowUp, MessageCircle, Square, SquarePen } from "lucide-react";
 import { MarkdownRenderer } from "#/components/features/markdown/markdown-renderer";
 import { SidebarMobileMenuToggle } from "#/components/features/sidebar/sidebar-mobile-menu-toggle";
 import { I18nKey } from "#/i18n/declaration";
@@ -15,9 +15,15 @@ import {
   readDirectChatSessions,
   saveDirectChatSession,
   updateDirectChatMessage,
+  writeDirectChatSessions,
   type DirectChatMessage,
   type DirectChatSession,
 } from "#/extensions/exelyn/direct-chat-store";
+import {
+  getDirectChatSessionRemote,
+  loadDirectChatSessions,
+  queueDirectChatSessionSave,
+} from "#/extensions/exelyn/direct-chat-cloud";
 
 function messageId(): string {
   return `msg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -44,8 +50,6 @@ export function DirectChat() {
   const navigate = useNavigate();
   const location = useLocation();
   const [session, setSession] = useState<DirectChatSession | null>(null);
-  const [history, setHistory] = useState<DirectChatSession[]>([]);
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,14 +63,26 @@ export function DirectChat() {
     sessionRef.current = session;
   }, [session]);
 
+  // Persist the account copy, not just the browser cache. A partial answer is
+  // flushed while it streams so closing the app does not drop the reply.
+  const persistSession = useCallback((next: DirectChatSession) => {
+    saveDirectChatSession(next);
+    queueDirectChatSessionSave(next);
+  }, []);
+
+  useEffect(() => {
+    if (!isStreaming) return;
+    const timer = window.setInterval(() => {
+      const current = sessionRef.current;
+      if (current && current.messages.length > 0) persistSession(current);
+    }, 3_000);
+    return () => window.clearInterval(timer);
+  }, [isStreaming, persistSession]);
+
   useEffect(() => {
     const element = scrollRef.current;
     if (element) element.scrollTop = element.scrollHeight;
   }, [session?.messages]);
-
-  const refreshHistory = useCallback(() => {
-    setHistory(readDirectChatSessions());
-  }, []);
 
   const updateAssistant = useCallback(
     (assistantId: string, content: string, pending: boolean) => {
@@ -121,7 +137,7 @@ export function DirectChat() {
       };
       setSession(current);
       sessionRef.current = current;
-      refreshHistory();
+      persistSession(current);
 
       const turns = current.messages
         .filter(
@@ -165,8 +181,7 @@ export function DirectChat() {
         };
         setSession(finalSession);
         sessionRef.current = finalSession;
-        saveDirectChatSession(finalSession);
-        refreshHistory();
+        persistSession(finalSession);
         if (!finalContent)
           setError(t(I18nKey.CHAT_INTERFACE$MESSAGE_SEND_FAILED));
       } catch (caught) {
@@ -179,8 +194,7 @@ export function DirectChat() {
             }) ?? current;
           setSession(stoppedSession);
           sessionRef.current = stoppedSession;
-          saveDirectChatSession(stoppedSession);
-          refreshHistory();
+          persistSession(stoppedSession);
           return;
         }
         setError(
@@ -195,14 +209,13 @@ export function DirectChat() {
           }) ?? current;
         setSession(failedSession);
         sessionRef.current = failedSession;
-        saveDirectChatSession(failedSession);
-        refreshHistory();
+        persistSession(failedSession);
       } finally {
         abortRef.current = null;
         setIsStreaming(false);
       }
     },
-    [refreshHistory, t, updateAssistant],
+    [persistSession, t, updateAssistant],
   );
 
   useEffect(() => {
@@ -216,25 +229,66 @@ export function DirectChat() {
       typeof state?.initialMessage === "string"
         ? state.initialMessage.trim()
         : "";
+    let cancelled = false;
 
-    let next: DirectChatSession | null = requestedId
-      ? getDirectChatSession(requestedId)
-      : null;
-    if (initialMessage) {
-      next = createDirectChatSession();
-    } else if (!next) {
-      next = readDirectChatSessions()[0] ?? createDirectChatSession();
-    }
+    const applySession = (next: DirectChatSession) => {
+      if (cancelled) return;
+      setSession(next);
+      sessionRef.current = next;
+      if (next.id !== requestedId) {
+        navigate(`/chat?s=${next.id}`, {
+          replace: true,
+          state: location.state,
+        });
+      }
+      if (initialMessage) void sendToSession(next, initialMessage);
+    };
 
-    setSession(next);
-    sessionRef.current = next;
-    refreshHistory();
-    if (next.id !== requestedId) {
-      navigate(`/chat?s=${next.id}`, { replace: true, state: location.state });
-    }
-    if (initialMessage) void sendToSession(next, initialMessage);
+    void (async () => {
+      let next: DirectChatSession | null = requestedId
+        ? getDirectChatSession(requestedId)
+        : (readDirectChatSessions()[0] ?? null);
+
+      // A link from another device, the sidebar, or /history can name a chat
+      // this browser has never cached.
+      if (!next && requestedId) {
+        next = await getDirectChatSessionRemote(requestedId).catch(() => null);
+        if (next) writeDirectChatSessions([next, ...readDirectChatSessions()]);
+      }
+
+      if (initialMessage) next = createDirectChatSession();
+      if (!next) next = createDirectChatSession();
+      applySession(next);
+
+      if (initialMessage) return;
+
+      // Reconcile with the account copy on every boot so a chat written on
+      // another device wins over a stale local cache.
+      const merged = await loadDirectChatSessions().catch(() => []);
+      if (cancelled) return;
+      const current = sessionRef.current;
+      if (!current) return;
+      const fresher = merged.find((item) => item.id === current.id);
+      if (fresher && fresher.updatedAt > current.updatedAt) {
+        setSession(fresher);
+        sessionRef.current = fresher;
+        return;
+      }
+      // A new device starts with an empty shell; replace it with the latest
+      // real account chat instead of making the user think history vanished.
+      if (current.messages.length === 0) {
+        const latest = merged.find(
+          (item) => item.id !== current.id && item.messages.length > 0,
+        );
+        if (latest) applySession(latest);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
     // Boot exactly once per mounted chat route; later navigation is handled by
-    // the header and history actions.
+    // the header actions.
   }, []);
 
   const handleSend = () => {
@@ -253,25 +307,8 @@ export function DirectChat() {
     sessionRef.current = next;
     setInput("");
     setError(null);
-    setHistoryOpen(false);
-    refreshHistory();
     navigate(`/chat?s=${next.id}`, { replace: true });
     inputRef.current?.focus();
-  };
-
-  const openSession = (sessionId: string) => {
-    if (sessionId === sessionRef.current?.id) {
-      setHistoryOpen(false);
-      return;
-    }
-    abortRef.current?.abort();
-    const next = getDirectChatSession(sessionId);
-    if (!next) return;
-    setSession(next);
-    sessionRef.current = next;
-    setError(null);
-    setHistoryOpen(false);
-    navigate(`/chat?s=${sessionId}`, { replace: true });
   };
 
   const messages = session?.messages ?? [];
@@ -282,94 +319,33 @@ export function DirectChat() {
       data-testid="direct-chat"
       className="relative flex h-full min-h-0 flex-col overflow-hidden bg-canvas-base"
     >
-      <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border/70 bg-canvas-base/90 px-2 backdrop-blur-xl">
-        <div className="md:hidden">
+      <header className="grid h-14 shrink-0 grid-cols-3 items-center border-b border-white/5 bg-canvas-base px-2">
+        <div className="flex justify-start md:hidden">
           <SidebarMobileMenuToggle />
         </div>
-        <div className="min-w-0 flex-1 pl-1">
-          <h1 className="truncate text-sm font-semibold text-content">
-            {PRODUCT_BRAND_NAME}
-          </h1>
-          <p className="truncate text-2xs text-text-secondary">
-            {t(I18nKey.HOME$MODE_CHAT)}
-          </p>
+        <h1 className="truncate text-center text-sm-plus font-semibold text-content">
+          {PRODUCT_BRAND_NAME}
+        </h1>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            data-testid="direct-chat-new"
+            aria-label={t(I18nKey.SIDEBAR$NEW_CHAT)}
+            onClick={startNewChat}
+            className="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-raised hover:text-content"
+          >
+            <SquarePen className="size-4.5" aria-hidden />
+          </button>
         </div>
-        <button
-          type="button"
-          data-testid="direct-chat-history"
-          aria-label={t(I18nKey.COMMON$MOST_RECENT)}
-          aria-expanded={historyOpen}
-          onClick={() => {
-            refreshHistory();
-            setHistoryOpen((open) => !open);
-          }}
-          className="flex size-10 items-center justify-center rounded-full text-text-secondary hover:bg-tertiary hover:text-content"
-        >
-          <Clock3 className="size-4" aria-hidden />
-        </button>
-        <button
-          type="button"
-          data-testid="direct-chat-new"
-          aria-label={t(I18nKey.SIDEBAR$NEW_CHAT)}
-          onClick={startNewChat}
-          className="flex size-10 items-center justify-center rounded-full text-text-secondary hover:bg-tertiary hover:text-content"
-        >
-          <Plus className="size-4" aria-hidden />
-        </button>
       </header>
-
-      {historyOpen ? (
-        <div
-          data-testid="direct-chat-history-panel"
-          className="absolute inset-x-0 top-14 z-20 max-h-[60%] overflow-y-auto border-b border-border bg-canvas-base p-2 shadow-xl"
-        >
-          <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-xs font-medium text-text-secondary">
-              {t(I18nKey.COMMON$MOST_RECENT)}
-            </span>
-            <button
-              type="button"
-              onClick={startNewChat}
-              className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-content hover:bg-tertiary"
-            >
-              <Plus className="size-3.5" aria-hidden />
-              {t(I18nKey.SIDEBAR$NEW_CHAT)}
-            </button>
-          </div>
-          {history.length > 0 ? (
-            <div className="flex flex-col">
-              {history.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`direct-chat-history-item-${item.id}`}
-                  onClick={() => openSession(item.id)}
-                  className={cn(
-                    "truncate rounded-lg px-2 py-2 text-left text-sm hover:bg-tertiary",
-                    item.id === session?.id
-                      ? "bg-tertiary text-content"
-                      : "text-text-secondary",
-                  )}
-                >
-                  {item.title}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="px-2 py-3 text-xs text-text-secondary">
-              {t(I18nKey.CONVERSATION$NO_HISTORY_AVAILABLE)}
-            </p>
-          )}
-        </div>
-      ) : null}
 
       <div
         ref={scrollRef}
         data-testid="direct-chat-messages"
-        className="custom-scrollbar-always min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4"
+        className="custom-scrollbar-always min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6"
       >
         {hasMessages ? (
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -380,10 +356,10 @@ export function DirectChat() {
               >
                 <div
                   className={cn(
-                    "max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm-plus leading-6 sm:text-sm",
+                    "message-word-break max-w-4/5 text-sm-plus leading-7",
                     message.role === "user"
-                      ? "bg-surface-raised text-content"
-                      : "max-w-full text-content",
+                      ? "rounded-3xl bg-cool-grey-800 px-4 py-2.5 text-content"
+                      : "max-w-full px-0 text-content",
                   )}
                 >
                   {message.role === "assistant" ? (
@@ -403,41 +379,42 @@ export function DirectChat() {
             ))}
           </div>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-tertiary text-content">
+          <div className="flex h-full flex-col items-center justify-center text-center">
+            <div className="flex size-12 items-center justify-center rounded-3xl bg-surface-raised text-text-secondary">
               <MessageCircle className="size-5" aria-hidden />
             </div>
-            <h2 className="text-xl font-semibold text-content">
-              {PRODUCT_BRAND_NAME}
-            </h2>
-            <p className="max-w-sm text-sm text-text-secondary">
-              {t(I18nKey.HOME$CHAT_PROMPT_PLACEHOLDER)}
-            </p>
           </div>
         )}
       </div>
 
-      <div className="shrink-0 border-t border-border/60 bg-canvas-base px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 sm:p-3">
+      <div className="shrink-0 border-t border-white/5 bg-canvas-base px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 sm:px-4">
         {error ? (
           <p role="alert" className="mb-2 text-xs text-status-error">
             {error}
           </p>
         ) : null}
-        <div className="mx-auto flex w-full max-w-3xl items-end gap-1.5 rounded-[26px] border border-border/80 bg-surface p-1.5 pl-3 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.9)]">
+        <div className="mx-auto flex w-full max-w-3xl items-end gap-1.5 rounded-3xl border border-white/10 bg-cool-grey-800 p-1.5 pl-4 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.9)] focus-within:border-white/20">
           <textarea
             ref={inputRef}
             data-testid="direct-chat-input"
             value={input}
             rows={1}
             placeholder={t(I18nKey.HOME$CHAT_PROMPT_PLACEHOLDER)}
+            enterKeyHint="send"
+            autoComplete="off"
             onChange={(event) => setInput(event.target.value)}
+            onFocus={() => {
+              requestAnimationFrame(() =>
+                inputRef.current?.scrollIntoView({ block: "nearest" }),
+              );
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 handleSend();
               }
             }}
-            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-0 py-2 text-sm-plus leading-5 text-content outline-none placeholder:text-text-secondary"
+            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-0 py-2 text-sm-plus leading-6 text-content outline-none placeholder:text-text-secondary"
           />
           {isStreaming ? (
             <button

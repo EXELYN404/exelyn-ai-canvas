@@ -7,6 +7,11 @@
     { "src": "api/office/generate.ts", "use": "@vercel/node" },
     { "src": "api/office/download.ts", "use": "@vercel/node" },
     {
+      "src": "api/chat/completion.ts",
+      "use": "@vercel/node",
+      "config": { "maxDuration": 30 }
+    },
+    {
       "src": "api/telegram/setup.ts",
       "use": "@vercel/node",
       "config": { "maxDuration": 30 }
@@ -20,6 +25,7 @@
   "routes": [
     { "src": "/api/office/generate", "dest": "/api/office/generate.ts" },
     { "src": "/api/office/download", "dest": "/api/office/download.ts" },
+    { "src": "/api/chat/completion", "dest": "/api/chat/completion.ts" },
     { "src": "/api/telegram/setup", "dest": "/api/telegram/setup.ts" },
     { "src": "/api/telegram/webhook", "dest": "/api/telegram/webhook.ts" },
     { "src": "/((?!.*\\.).*)", "dest": "/index.html" }

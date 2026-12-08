@@ -14,7 +14,7 @@ import { isSupabaseConfigured } from "./config";
  */
 
 /** The transcript has to stay unchanged this long before it is written. */
-const SAVE_SETTLE_MS = 4_000;
+const SAVE_SETTLE_MS = 1_000;
 
 /**
  * Tool output is the bulk of an event stream and is rarely what a reader wants
@@ -36,48 +36,63 @@ export function ExelynHistorySync({
     (state) => state.loadedConversationId,
   );
   const lastSaved = React.useRef<string | null>(null);
+  const flushRef = React.useRef<() => void>(() => {});
+  const persistRef = React.useRef<() => void>(() => {});
 
   // A new conversation must not inherit the previous one's "already saved" mark.
   React.useEffect(() => {
     lastSaved.current = null;
   }, [conversationId]);
 
-  React.useEffect(() => {
+  const persist = React.useCallback(() => {
     if (!isSupabaseConfigured) return;
     if (!conversationId || loadedConversationId !== conversationId) return;
     if (events.length === 0) return;
 
-    const timer = window.setTimeout(() => {
-      let transcript: string;
-      try {
-        transcript = eventsToMarkdown(events, {
-          includeToolDetails: INCLUDE_TOOL_DETAILS,
-          includeTimestamps: true,
-          title,
-        });
-      } catch {
-        // Runtime events can be older than the local schema; a snapshot is not
-        // worth breaking the open conversation over.
-        return;
-      }
-      if (!transcript.trim() || transcript === lastSaved.current) return;
-      lastSaved.current = transcript;
-      void saveConversation({
-        id: conversationId,
-        title: title?.trim() || "Untitled",
-        backendId: null,
-        messages: [
-          { kind: "transcript", format: "markdown", content: transcript },
-        ],
-        updatedAt: new Date().toISOString(),
-      }).catch(() => {
-        // Sandbox history is still the primary copy; let the next edit retry.
-        lastSaved.current = null;
+    let transcript: string;
+    try {
+      transcript = eventsToMarkdown(events, {
+        includeToolDetails: INCLUDE_TOOL_DETAILS,
+        includeTimestamps: true,
+        title,
       });
-    }, SAVE_SETTLE_MS);
+    } catch {
+      // Runtime events can be older than the local schema; a snapshot is not
+      // worth breaking the open conversation over.
+      return;
+    }
+    if (!transcript.trim() || transcript === lastSaved.current) return;
 
-    return () => window.clearTimeout(timer);
+    lastSaved.current = transcript;
+    void saveConversation({
+      id: conversationId,
+      title: title?.trim() || "Untitled",
+      backendId: null,
+      messages: [
+        { kind: "transcript", format: "markdown", content: transcript },
+      ],
+      updatedAt: new Date().toISOString(),
+    }).catch(() => {
+      // Sandbox history is still the primary copy; let the next edit retry.
+      lastSaved.current = null;
+    });
   }, [conversationId, events, loadedConversationId, title]);
+
+  React.useEffect(() => {
+    flushRef.current = persist;
+    persistRef.current = persist;
+    const timer = window.setTimeout(persist, SAVE_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [persist]);
+
+  // A long stream never settles, so checkpoint it periodically as well.
+  React.useEffect(() => {
+    const timer = window.setInterval(() => persistRef.current(), 5_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Switching conversations or leaving the route must not wait for the timer.
+  React.useEffect(() => () => flushRef.current(), [conversationId]);
 
   return null;
 }

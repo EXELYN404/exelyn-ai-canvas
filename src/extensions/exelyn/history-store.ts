@@ -22,6 +22,9 @@ export interface StoredConversation {
 
 const table = (name: string) => `${EXELYN_SUPABASE_URL}/rest/v1/${name}`;
 
+// A delete can race the unmount flush of the conversation it just removed.
+const deletedConversationIds = new Set<string>();
+
 async function authHeaders(): Promise<Record<string, string>> {
   const token = await getAccessToken();
   if (!token) throw new Error("Not signed in");
@@ -36,8 +39,9 @@ export async function saveConversation(
   conversation: StoredConversation,
 ): Promise<void> {
   if (!isSupabaseConfigured) return;
+  if (deletedConversationIds.has(conversation.id)) return;
   const token = await getAccessToken();
-  if (!token) return;
+  if (!token) throw new Error("Not signed in");
   const response = await fetch(table("exelyn_conversations"), {
     method: "POST",
     headers: {
@@ -83,6 +87,7 @@ export async function listConversations(): Promise<StoredConversation[]> {
 }
 
 export async function deleteConversation(id: string): Promise<void> {
+  deletedConversationIds.add(id);
   if (!isSupabaseConfigured) return;
   await fetch(
     `${table("exelyn_conversations")}?id=eq.${encodeURIComponent(id)}`,

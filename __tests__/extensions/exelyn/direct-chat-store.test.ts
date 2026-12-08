@@ -59,3 +59,55 @@ describe("direct chat store", () => {
     expect(getDirectChatSession(first.id)?.title).toBe("Percakapan pertama");
   });
 });
+
+describe("direct chat account scoping", () => {
+  const sessionKey = "exelyn.session.v1";
+  const scopedKey = (userId: string) =>
+    `exelyn.direct-chat.sessions.v1:${userId}`;
+
+  function signIn(userId: string) {
+    localStorage.setItem(
+      sessionKey,
+      JSON.stringify({
+        accessToken: "token",
+        refreshToken: "refresh",
+        expiresAt: Date.now() + 3600_000,
+        user: { id: userId, email: null, name: null, avatarUrl: null },
+      }),
+    );
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("keeps one account's chats out of another account's cache", () => {
+    signIn("user-a");
+    const first = createDirectChatSession();
+    appendDirectChatMessage(first.id, message("user", "Milik A"));
+
+    signIn("user-b");
+    expect(readDirectChatSessions()).toHaveLength(0);
+
+    signIn("user-a");
+    expect(readDirectChatSessions()).toHaveLength(1);
+    expect(readDirectChatSessions()[0].title).toBe("Milik A");
+  });
+
+  it("migrates the pre-account cache into the first signed-in account", () => {
+    const legacy = createDirectChatSession();
+    localStorage.removeItem(`exelyn.direct-chat.sessions.v1:anonymous`);
+    localStorage.setItem(
+      "exelyn.direct-chat.sessions.v1",
+      JSON.stringify([legacy]),
+    );
+
+    signIn("user-a");
+
+    expect(readDirectChatSessions().map((item) => item.id)).toEqual([
+      legacy.id,
+    ]);
+    expect(localStorage.getItem("exelyn.direct-chat.sessions.v1")).toBeNull();
+    expect(localStorage.getItem(scopedKey("user-a"))).not.toBeNull();
+  });
+});

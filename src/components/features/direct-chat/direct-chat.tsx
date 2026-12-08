@@ -15,9 +15,15 @@ import {
   readDirectChatSessions,
   saveDirectChatSession,
   updateDirectChatMessage,
+  writeDirectChatSessions,
   type DirectChatMessage,
   type DirectChatSession,
 } from "#/extensions/exelyn/direct-chat-store";
+import {
+  getDirectChatSessionRemote,
+  loadDirectChatSessions,
+  queueDirectChatSessionSave,
+} from "#/extensions/exelyn/direct-chat-cloud";
 
 function messageId(): string {
   return `msg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -56,6 +62,22 @@ export function DirectChat() {
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
+
+  // Persist the account copy, not just the browser cache. A partial answer is
+  // flushed while it streams so closing the app does not drop the reply.
+  const persistSession = useCallback((next: DirectChatSession) => {
+    saveDirectChatSession(next);
+    queueDirectChatSessionSave(next);
+  }, []);
+
+  useEffect(() => {
+    if (!isStreaming) return;
+    const timer = window.setInterval(() => {
+      const current = sessionRef.current;
+      if (current && current.messages.length > 0) persistSession(current);
+    }, 3_000);
+    return () => window.clearInterval(timer);
+  }, [isStreaming, persistSession]);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -115,6 +137,7 @@ export function DirectChat() {
       };
       setSession(current);
       sessionRef.current = current;
+      persistSession(current);
 
       const turns = current.messages
         .filter(
@@ -158,7 +181,7 @@ export function DirectChat() {
         };
         setSession(finalSession);
         sessionRef.current = finalSession;
-        saveDirectChatSession(finalSession);
+        persistSession(finalSession);
         if (!finalContent)
           setError(t(I18nKey.CHAT_INTERFACE$MESSAGE_SEND_FAILED));
       } catch (caught) {
@@ -171,7 +194,7 @@ export function DirectChat() {
             }) ?? current;
           setSession(stoppedSession);
           sessionRef.current = stoppedSession;
-          saveDirectChatSession(stoppedSession);
+          persistSession(stoppedSession);
           return;
         }
         setError(
@@ -186,13 +209,13 @@ export function DirectChat() {
           }) ?? current;
         setSession(failedSession);
         sessionRef.current = failedSession;
-        saveDirectChatSession(failedSession);
+        persistSession(failedSession);
       } finally {
         abortRef.current = null;
         setIsStreaming(false);
       }
     },
-    [t, updateAssistant],
+    [persistSession, t, updateAssistant],
   );
 
   useEffect(() => {
@@ -206,22 +229,64 @@ export function DirectChat() {
       typeof state?.initialMessage === "string"
         ? state.initialMessage.trim()
         : "";
+    let cancelled = false;
 
-    let next: DirectChatSession | null = requestedId
-      ? getDirectChatSession(requestedId)
-      : null;
-    if (initialMessage) {
-      next = createDirectChatSession();
-    } else if (!next) {
-      next = readDirectChatSessions()[0] ?? createDirectChatSession();
-    }
+    const applySession = (next: DirectChatSession) => {
+      if (cancelled) return;
+      setSession(next);
+      sessionRef.current = next;
+      if (next.id !== requestedId) {
+        navigate(`/chat?s=${next.id}`, {
+          replace: true,
+          state: location.state,
+        });
+      }
+      if (initialMessage) void sendToSession(next, initialMessage);
+    };
 
-    setSession(next);
-    sessionRef.current = next;
-    if (next.id !== requestedId) {
-      navigate(`/chat?s=${next.id}`, { replace: true, state: location.state });
-    }
-    if (initialMessage) void sendToSession(next, initialMessage);
+    void (async () => {
+      let next: DirectChatSession | null = requestedId
+        ? getDirectChatSession(requestedId)
+        : (readDirectChatSessions()[0] ?? null);
+
+      // A link from another device, the sidebar, or /history can name a chat
+      // this browser has never cached.
+      if (!next && requestedId) {
+        next = await getDirectChatSessionRemote(requestedId).catch(() => null);
+        if (next) writeDirectChatSessions([next, ...readDirectChatSessions()]);
+      }
+
+      if (initialMessage) next = createDirectChatSession();
+      if (!next) next = createDirectChatSession();
+      applySession(next);
+
+      if (initialMessage) return;
+
+      // Reconcile with the account copy on every boot so a chat written on
+      // another device wins over a stale local cache.
+      const merged = await loadDirectChatSessions().catch(() => []);
+      if (cancelled) return;
+      const current = sessionRef.current;
+      if (!current) return;
+      const fresher = merged.find((item) => item.id === current.id);
+      if (fresher && fresher.updatedAt > current.updatedAt) {
+        setSession(fresher);
+        sessionRef.current = fresher;
+        return;
+      }
+      // A new device starts with an empty shell; replace it with the latest
+      // real account chat instead of making the user think history vanished.
+      if (current.messages.length === 0) {
+        const latest = merged.find(
+          (item) => item.id !== current.id && item.messages.length > 0,
+        );
+        if (latest) applySession(latest);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
     // Boot exactly once per mounted chat route; later navigation is handled by
     // the header actions.
   }, []);

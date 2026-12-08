@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AgentServerConversationService from "#/api/conversation-service/agent-server-conversation-service.api";
 import type { ConversationDeletionScope } from "#/api/conversation-service/agent-server-conversation-service.api";
 import { clearConversationLocalStorage } from "#/utils/conversation-local-storage";
+import { deleteConversation as deleteSavedConversation } from "#/extensions/exelyn/history-store";
 
 export const useDeleteConversation = () => {
   const queryClient = useQueryClient();
@@ -55,6 +56,11 @@ export const useDeleteConversation = () => {
 
     onSuccess: (_, variables) => {
       clearConversationLocalStorage(variables.conversationId);
+      // An explicit delete must also remove the account snapshot; otherwise
+      // /history would keep showing a conversation the user just deleted.
+      void deleteSavedConversation(variables.conversationId).catch(
+        () => undefined,
+      );
     },
 
     onError: (err, variables, context) => {

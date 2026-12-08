@@ -31985,6 +31985,24 @@
     "ca": "Commuta el menú de configuració",
     "id": "Alihkan menu pengaturan"
   },
+  "SIDEBAR$HISTORY": {
+    "en": "History",
+    "zh-CN": "历史记录",
+    "zh-TW": "歷史記錄",
+    "de": "Verlauf",
+    "ko-KR": "기록",
+    "no": "Historikk",
+    "it": "Cronologia",
+    "pt": "Histórico",
+    "es": "Historial",
+    "ar": "السجل",
+    "fr": "Historique",
+    "tr": "Geçmiş",
+    "ja": "履歴",
+    "uk": "Історія",
+    "ca": "Historial",
+    "id": "Riwayat"
+  },
   "SIDEBAR$NEW_CHAT": {
     "en": "New Chat",
     "zh-CN": "新建对话",

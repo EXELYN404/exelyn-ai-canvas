@@ -5,6 +5,7 @@ import { ProjectSidebar } from "#/components/features/projects/project-sidebar/p
 import { useProjectView } from "#/hooks/query/use-conversation-project";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
 import { MarsSessionPanel } from "./mars-session-panel";
+import { DirectChatHistorySection } from "./direct-chat-history-section";
 
 interface SidebarConversationListProps {
   /**
@@ -67,7 +68,10 @@ export function SidebarConversationList({
         {showMarsSessions ? (
           <MarsSessionPanel backend={backend} />
         ) : (
-          <ConversationPanel />
+          <>
+            <DirectChatHistorySection />
+            <ConversationPanel />
+          </>
         )}
       </div>
     </div>

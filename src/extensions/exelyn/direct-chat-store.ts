@@ -1,4 +1,5 @@
 import { randomUUID } from "#/utils/random-uuid";
+import { getSession } from "./supabase-auth";
 
 export type DirectChatRole = "user" | "assistant";
 
@@ -19,6 +20,8 @@ export interface DirectChatSession {
 }
 
 const STORAGE_KEY = "exelyn.direct-chat.sessions.v1";
+const LEGACY_STORAGE_KEY = STORAGE_KEY;
+export const DIRECT_CHAT_STORAGE_EVENT = "exelyn:direct-chat-changed";
 const MAX_SESSIONS = 40;
 const MAX_MESSAGES_PER_SESSION = 200;
 const NEW_CHAT_TITLE = "New chat";
@@ -31,11 +34,31 @@ function storage(): Storage | null {
   }
 }
 
+/**
+ * Local storage is only a cache. The account copy in Supabase is the source of
+ * truth, so the cache must never mix one signed-in user's chats with another's.
+ */
+function scopedStorageKey(): string {
+  const userId = getSession()?.user.id ?? "anonymous";
+  return `${STORAGE_KEY}:${userId}`;
+}
+
+function migrateLegacySessions(store: Storage): void {
+  const scopedKey = scopedStorageKey();
+  if (store.getItem(scopedKey) !== null) return;
+  const legacy = store.getItem(LEGACY_STORAGE_KEY);
+  if (legacy === null) return;
+  store.setItem(scopedKey, legacy);
+  store.removeItem(LEGACY_STORAGE_KEY);
+}
+
 function makeId(prefix: string): string {
   return `${prefix}-${randomUUID()}`;
 }
 
-function isMessage(value: unknown): value is DirectChatMessage {
+export function isDirectChatMessage(
+  value: unknown,
+): value is DirectChatMessage {
   if (!value || typeof value !== "object") return false;
   const message = value as Partial<DirectChatMessage>;
   return (
@@ -46,7 +69,9 @@ function isMessage(value: unknown): value is DirectChatMessage {
   );
 }
 
-function isSession(value: unknown): value is DirectChatSession {
+export function isDirectChatSession(
+  value: unknown,
+): value is DirectChatSession {
   if (!value || typeof value !== "object") return false;
   const session = value as Partial<DirectChatSession>;
   return (
@@ -55,7 +80,7 @@ function isSession(value: unknown): value is DirectChatSession {
     typeof session.createdAt === "number" &&
     typeof session.updatedAt === "number" &&
     Array.isArray(session.messages) &&
-    session.messages.every(isMessage)
+    session.messages.every(isDirectChatMessage)
   );
 }
 
@@ -63,10 +88,20 @@ export function readDirectChatSessions(): DirectChatSession[] {
   const store = storage();
   if (!store) return [];
   try {
-    const parsed = JSON.parse(store.getItem(STORAGE_KEY) ?? "[]");
+    migrateLegacySessions(store);
+    const parsed = JSON.parse(store.getItem(scopedStorageKey()) ?? "[]");
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter(isSession)
+      .filter(isDirectChatSession)
+      .map((session) => ({
+        ...session,
+        // A stream interrupted by a reload must not look like it is still
+        // typing forever.
+        messages: session.messages.map((message) => ({
+          ...message,
+          pending: false,
+        })),
+      }))
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, MAX_SESSIONS);
   } catch {
@@ -74,13 +109,21 @@ export function readDirectChatSessions(): DirectChatSession[] {
   }
 }
 
-function writeDirectChatSessions(sessions: DirectChatSession[]): void {
+export function writeDirectChatSessions(
+  sessions: DirectChatSession[],
+  notify = true,
+): void {
   const store = storage();
   if (!store) return;
   try {
-    store.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(0, MAX_SESSIONS)));
+    migrateLegacySessions(store);
+    store.setItem(
+      scopedStorageKey(),
+      JSON.stringify(sessions.slice(0, MAX_SESSIONS)),
+    );
+    if (notify) window.dispatchEvent(new Event(DIRECT_CHAT_STORAGE_EVENT));
   } catch {
-    // Private mode or a full quota: the in-memory session still works.
+    // Private mode or a full quota: the account copy still carries the chat.
   }
 }
 

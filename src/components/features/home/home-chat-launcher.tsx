@@ -632,7 +632,7 @@ export function HomeChatLauncher() {
         )}
 
         <div className="flex w-full shrink-0 flex-col gap-3">
-          <div className="w-full">
+          <div className="order-2 w-full">
             <CustomChatInput
               onSubmit={handleSubmitWithModelGuard}
               onFilesPaste={handleUpload}
@@ -646,7 +646,7 @@ export function HomeChatLauncher() {
           </div>
 
           {!activeLaunch && isolated && (
-            <p role="status" className="text-xs text-text-secondary">
+            <p role="status" className="order-1 text-xs text-text-secondary">
               {pendingWorkspace
                 ? runtimeWorkspaceMessage
                 : t(I18nKey.HOME$ISOLATED_WORKSPACE_NEW)}
@@ -664,7 +664,7 @@ export function HomeChatLauncher() {
           {!activeLaunch && !isChatMode && (
             <div
               data-testid="home-composer-actions"
-              className="flex items-center justify-start gap-2"
+              className="order-1 flex items-center justify-start gap-2"
             >
               {hasSelection ? (
                 <HomeGitControlBarPreview

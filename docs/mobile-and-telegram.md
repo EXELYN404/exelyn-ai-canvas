@@ -13,17 +13,17 @@ Semua bagian memakai kontrak agent-server yang sama dengan Canvas penuh, jadi
 tidak ada backend baru dan tidak ada data yang diduplikasi.
 
 ```
-┌──────────────┐     ┌──────────────────┐
-│ APK Android  │────▶│ /lite.html       │
-│ (WebView)    │     │ vanilla JS chat  │
-└──────────────┘     └────────┬─────────┘
-                              │ REST
-┌──────────────┐              ▼
-│ Telegram bot │────▶ ┌────────────────────────┐
+┌──────────────┐     ┌──────────────────────┐
+│ APK Android  │────▶│ Canvas penuh         │
+│ (WebView)    │     │ login + chat mobile  │
+└──────────────┘     └──────────┬───────────┘
+                                │ REST
+┌──────────────┐                ▼
+│ Lite client  │────▶ ┌────────────────────────┐
 └──────────────┘      │ Cloudflare Worker      │
-                      │ exelyn-control         │
-                      └───────────┬────────────┘
-                                  │
+┌──────────────┐      │ exelyn-control         │
+│ Telegram bot │────▶ └───────────┬────────────┘
+└──────────────┘                  │
                                   ▼
                       ┌────────────────────────┐
                       │ agent-server + sandbox │
@@ -32,59 +32,7 @@ tidak ada backend baru dan tidak ada data yang diduplikasi.
 
 ---
 
-## 1. Lite client
-
-URL produksi: `https://exelyn-ai-cloud.vercel.app/lite.html`
-
-File sumber:
-
-| File | Isi |
-| --- | --- |
-| `public/lite.html` | Markup, header, composer, drawer riwayat, sheet pengaturan. |
-| `public/lite.css` | Tema gelap EXELYN, aman untuk layar kecil dan notch. |
-| `public/lite.js` | API client, polling, render markdown ringan. |
-| `public/lite.webmanifest` | Manifest PWA (bisa di-install dari Chrome). |
-
-Yang **tidak** dimuat di Lite: React, Monaco, Mermaid, Sandpack, xterm,
-PostHog, syntax highlighter, dan bundle i18n penuh. Halaman ini hanya beberapa
-puluhan KB, sehingga WebView tidak perlu menyiapkan runtime besar.
-
-### Konfigurasi
-
-Lite client mencari konfigurasi dengan urutan:
-
-1. Query string `?backend=...&key=...&dir=...` (dipakai APK).
-2. `localStorage` (`exelyn-lite-backend`, `exelyn-lite-key`,
-   `exelyn-lite-dir`).
-3. Entri backend Canvas di `localStorage` (`openhands-backends` +
-   `openhands-active-backend`), kalau halaman dibuka dari origin yang sama.
-
-Kalau belum ada konfigurasi, sheet **Pengaturan** terbuka otomatis. Isi:
-
-- **URL backend** — contoh `https://exelyn-control.exelynbooks.workers.dev`.
-- **Session API key** — nilai `CONTROL_API_KEY` Worker.
-- **Folder kerja** — default `/workspace/project`.
-
-Tombol **Tes koneksi** memanggil `GET /server_info` (route publik) sehingga
-tidak membocorkan key.
-
-### Alur chat
-
-1. `GET /api/agent-profiles` → ambil profil `default` (dibuat otomatis kalau
-   belum ada).
-2. `POST /api/conversations` → percakapan baru di workspace.
-3. `POST /api/conversations/{id}/events` body
-   `{role:"user", content:[{type:"text",text}], run:true}`.
-4. Poll `GET /api/conversations/{id}` setiap 2,5 detik sampai status
-   `finished`/`error`/`stuck`/`stopped`.
-5. `GET /api/conversations/{id}/agent_final_response` → balasan akhir.
-
-Selama berjalan, Lite juga membaca `events/search` untuk menampilkan pesan
-asisten terakhir dan nama tool yang sedang dipakai.
-
----
-
-## 2. APK Android
+## 1. APK Android
 
 APK siap pasang ada di:
 
@@ -157,6 +105,58 @@ bash android/build.sh
 Script memakai `aapt2`, `javac`, `d8`, `zipalign`, dan `apksigner` langsung —
 tanpa Gradle, jadi build cepat dan tidak mengunduh dependensi. JDK 21 dapat
 membuat `d8` gagal dengan `NullPointerException`; gunakan JDK 17.
+
+## 2. Lite client
+
+URL produksi: `https://exelyn-ai-cloud.vercel.app/lite.html`
+
+File sumber:
+
+| File | Isi |
+| --- | --- |
+| `public/lite.html` | Markup, header, composer, drawer riwayat, sheet pengaturan. |
+| `public/lite.css` | Tema gelap EXELYN, aman untuk layar kecil dan notch. |
+| `public/lite.js` | API client, polling, render markdown ringan. |
+| `public/lite.webmanifest` | Manifest PWA (bisa di-install dari Chrome). |
+
+Yang **tidak** dimuat di Lite: React, Monaco, Mermaid, Sandpack, xterm,
+PostHog, syntax highlighter, dan bundle i18n penuh. Halaman ini hanya beberapa
+puluhan KB, sehingga WebView tidak perlu menyiapkan runtime besar.
+
+### Konfigurasi
+
+Lite client mencari konfigurasi dengan urutan:
+
+1. Query string `?backend=...&key=...&dir=...` (dipakai APK).
+2. `localStorage` (`exelyn-lite-backend`, `exelyn-lite-key`,
+   `exelyn-lite-dir`).
+3. Entri backend Canvas di `localStorage` (`openhands-backends` +
+   `openhands-active-backend`), kalau halaman dibuka dari origin yang sama.
+
+Kalau belum ada konfigurasi, sheet **Pengaturan** terbuka otomatis. Isi:
+
+- **URL backend** — contoh `https://exelyn-control.exelynbooks.workers.dev`.
+- **Session API key** — nilai `CONTROL_API_KEY` Worker.
+- **Folder kerja** — default `/workspace/project`.
+
+Tombol **Tes koneksi** memanggil `GET /server_info` (route publik) sehingga
+tidak membocorkan key.
+
+### Alur chat
+
+1. `GET /api/agent-profiles` → ambil profil `default` (dibuat otomatis kalau
+   belum ada).
+2. `POST /api/conversations` → percakapan baru di workspace.
+3. `POST /api/conversations/{id}/events` body
+   `{role:"user", content:[{type:"text",text}], run:true}`.
+4. Poll `GET /api/conversations/{id}` setiap 2,5 detik sampai status
+   `finished`/`error`/`stuck`/`stopped`.
+5. `GET /api/conversations/{id}/agent_final_response` → balasan akhir.
+
+Selama berjalan, Lite juga membaca `events/search` untuk menampilkan pesan
+asisten terakhir dan nama tool yang sedang dipakai.
+
+---
 
 ## 3. Telegram bot
 

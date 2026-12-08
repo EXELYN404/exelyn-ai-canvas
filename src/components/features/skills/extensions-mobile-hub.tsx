@@ -1,20 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { ExternalLink } from "lucide-react";
-import { Typography } from "#/ui/typography";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { I18nKey } from "#/i18n/declaration";
-import { SidebarNavLink } from "#/components/features/sidebar/sidebar-nav-link";
+import { NavigationLink } from "#/components/shared/navigation-link";
 import { BackendSyncedSettingsBadge } from "#/components/features/settings/backend-synced-settings-badge";
 import { useActiveBackendContext } from "#/contexts/active-backend-context";
 import { isNoBackend } from "#/api/backend-registry/active-store";
 import { useCloudMcpSettingsUrl } from "#/hooks/use-cloud-mcp-settings-url";
 import { useCanvasExtensionsSupported } from "#/hooks/query/use-canvas-extensions";
 import { cn } from "#/utils/utils";
-import {
-  SIDEBAR_ICON_SLOT_CLASS,
-  SIDEBAR_ROW_INTERACTIVE_CLASS,
-  sidebarNavLabelClassName,
-  sidebarNavRowClassName,
-} from "#/components/features/sidebar/sidebar-layout";
 import { EXTENSIONS_NAV_ITEMS } from "./extensions-navigation";
 
 /**
@@ -39,10 +32,9 @@ export function ExtensionsMobileHub() {
   return (
     <div
       data-testid="extensions-mobile-hub"
-      className="flex flex-col gap-4 px-4 py-2 lg:hidden"
+      className="flex flex-col gap-4 px-4 py-3 lg:hidden"
     >
-      <Typography.H2>{t(I18nKey.NAV$CUSTOMIZE)}</Typography.H2>
-      <nav className="flex flex-col gap-0.5">
+      <nav className="overflow-hidden rounded-2xl border border-border/70 bg-surface/40">
         {EXTENSIONS_NAV_ITEMS.filter(
           (item) =>
             !(CLOUD_HIDDEN_EXTENSION_PATHS.has(item.to) && isCloudBackend) ||
@@ -64,19 +56,18 @@ export function ExtensionsMobileHub() {
                 href={externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  sidebarNavRowClassName({ collapsed: false }),
-                  SIDEBAR_ROW_INTERACTIVE_CLASS.idle,
-                )}
+                className="flex min-h-14 items-center gap-3 px-3.5 text-sm-plus text-content transition-colors hover:bg-surface-raised/70"
               >
-                <span className={SIDEBAR_ICON_SLOT_CLASS}>{item.icon}</span>
-                <span className={cn(sidebarNavLabelClassName(false), "flex-1")}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-text-secondary">
+                  {item.icon}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
                   {isCloudSkillsLink
                     ? t(I18nKey.SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK)
                     : item.label}
                 </span>
                 <ExternalLink
-                  className="size-4 shrink-0 text-muted"
+                  className="size-4 shrink-0 text-text-tertiary"
                   aria-hidden
                 />
               </a>
@@ -84,15 +75,30 @@ export function ExtensionsMobileHub() {
           }
 
           return (
-            <SidebarNavLink
+            <NavigationLink
               key={item.to}
               to={item.to}
-              label={item.label}
               end={item.end}
-              testId={`sidebar-extensions-${item.to}`}
-              icon={item.icon}
-              disabled={item.comingSoon}
-            />
+              data-testid={`sidebar-extensions-${item.to}`}
+              className={({ isActive }) =>
+                cn(
+                  "flex min-h-14 items-center gap-3 border-t border-border/50 px-3.5 text-sm-plus transition-colors",
+                  isActive
+                    ? "bg-surface-raised text-content"
+                    : "text-content hover:bg-surface-raised/70",
+                  item.comingSoon && "pointer-events-none opacity-50",
+                )
+              }
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-text-secondary">
+                {item.icon}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <ChevronRight
+                className="size-4 shrink-0 text-text-tertiary"
+                aria-hidden
+              />
+            </NavigationLink>
           );
         })}
       </nav>

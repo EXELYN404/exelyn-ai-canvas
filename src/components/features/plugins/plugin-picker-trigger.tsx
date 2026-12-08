@@ -29,8 +29,11 @@ export function PluginPickerTrigger({
       data-testid="open-plugin-picker"
       onClick={onClick}
       disabled={disabled}
+      aria-label={t(I18nKey.PLUGINS$PICKER_TRIGGER)}
+      title={t(I18nKey.PLUGINS$PICKER_TRIGGER)}
       className={cn(
-        "flex flex-row items-center gap-2 rounded-full px-2.5 py-1 text-contrast",
+        "relative flex flex-row items-center gap-2 rounded-full text-contrast",
+        "size-9 justify-center p-0 sm:h-auto sm:w-auto sm:justify-start sm:px-2.5 sm:py-1",
         formControlBorderClassName,
         formControlSurfaceClassName,
         formControlTransitionClassName,
@@ -42,13 +45,13 @@ export function PluginPickerTrigger({
       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
         <PuzzleIcon width={16} height={16} className="shrink-0" aria-hidden />
       </span>
-      <span className="text-sm font-normal leading-5">
+      <span className="hidden text-sm font-normal leading-5 sm:inline">
         {t(I18nKey.PLUGINS$PICKER_TRIGGER)}
       </span>
       {count > 0 ? (
         <span
           data-testid="plugin-picker-count"
-          className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-contrast px-1 text-2xs font-semibold leading-none text-contrast-foreground"
+          className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-contrast px-1 text-2xs font-semibold leading-none text-contrast-foreground sm:static"
         >
           {count}
         </span>

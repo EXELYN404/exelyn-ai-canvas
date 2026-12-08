@@ -335,20 +335,20 @@ export function GithubRepoSelector({
       {variant === "home" ? (
         active ? (
           <span
-            className="flex max-w-80 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-contrast"
+            className="flex max-w-[11rem] items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-contrast sm:max-w-80"
             data-testid="github-repo-pill"
           >
             <GithubIcon size={14} className="shrink-0 text-text-secondary" />
             <button
               type="button"
               onClick={toggleOpen}
-              className="max-w-56 truncate font-medium"
+              className="max-w-24 truncate font-medium sm:max-w-56"
               title={triggerLabel}
               data-testid="github-repo-trigger"
             >
               {active.fullName}
             </button>
-            <span className="shrink-0 rounded-full bg-surface-raised px-1.5 py-0.5 text-[10px] text-text-secondary">
+            <span className="hidden shrink-0 rounded-full bg-surface-raised px-1.5 py-0.5 text-[10px] text-text-secondary sm:inline">
               {active.branch}
             </span>
             <button
@@ -367,11 +367,13 @@ export function GithubRepoSelector({
             type="button"
             onClick={toggleOpen}
             aria-expanded={isOpen}
+            aria-label="Pilih repositori GitHub"
+            title="Pilih repositori GitHub"
             data-testid="github-repo-trigger"
-            className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-text-secondary transition hover:border-border hover:text-contrast"
+            className="flex size-9 items-center justify-center gap-1.5 rounded-full border border-border bg-surface p-0 text-xs text-text-secondary transition hover:border-border hover:text-contrast sm:size-auto sm:px-2.5 sm:py-1"
           >
             <GithubIcon size={13} />
-            Pilih repositori
+            <span className="hidden sm:inline">Pilih repositori</span>
           </button>
         )
       ) : (

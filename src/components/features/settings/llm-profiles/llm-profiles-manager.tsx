@@ -140,12 +140,13 @@ export function LlmProfilesManager({
             <h2 className="text-base font-medium text-contrast">
               {t(I18nKey.SETTINGS$AVAILABLE_PROFILES)}
             </h2>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:items-center">
               {canManage && supportsConnections ? (
                 <BrandButton
                   testId="add-models-from-provider"
                   type="button"
                   variant="tertiary"
+                  className="w-full sm:w-auto"
                   onClick={() => {
                     setAddModelsConnectionId(null);
                     setShowAddModels(true);
@@ -159,6 +160,7 @@ export function LlmProfilesManager({
                   testId="add-llm-profile"
                   type="button"
                   variant="secondary"
+                  className="w-full sm:w-auto"
                   onClick={onAddProfile}
                 >
                   {t(I18nKey.SETTINGS$ADD_LLM_PROFILE)}

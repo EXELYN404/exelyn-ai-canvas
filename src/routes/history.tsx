@@ -138,7 +138,7 @@ export default function SavedHistoryPage() {
       <main className={settingsLikeMainScrollClassName}>
         <div className="mx-auto flex w-full min-w-0 max-w-200 flex-col gap-6">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-xl font-medium leading-6 text-foreground">
+            <h1 className="max-md:hidden text-xl font-medium leading-6 text-foreground">
               {COPY.title}
             </h1>
             <p className="max-w-2xl text-sm text-muted">{COPY.description}</p>

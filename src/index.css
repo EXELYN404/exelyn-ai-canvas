@@ -66,3 +66,14 @@ body { margin: 0; background-color: var(--oh-color-base); font-family: var(--fon
   min-height: 0;
   background: #08090d;
 }
+
+/* Android app shell: skip GPU-heavy glass blur and decorative grids. */
+html.exelyn-app-shell [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.exelyn-app-shell .exelyn-grid,
+html.exelyn-app-shell [class*="exelyn-aurora"] {
+  display: none !important;
+}

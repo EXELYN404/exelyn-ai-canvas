@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getMobileTopBarState } from "#/utils/mobile-section-nav";
+import {
+  getMobileTopBarState,
+  getMobileTopBarTitleKey,
+} from "#/utils/mobile-section-nav";
 import { I18nKey } from "#/i18n/declaration";
 
 describe("getMobileTopBarState", () => {
@@ -42,5 +45,32 @@ describe("getMobileTopBarState", () => {
 
   it("shows menu on main app routes", () => {
     expect(getMobileTopBarState("/conversations")).toEqual({ mode: "menu" });
+  });
+});
+
+describe("getMobileTopBarTitleKey", () => {
+  it("names the settings and customize sections", () => {
+    expect(getMobileTopBarTitleKey("/settings")).toBe(I18nKey.SETTINGS$TITLE);
+    expect(getMobileTopBarTitleKey("/settings/llm")).toBe(
+      I18nKey.SETTINGS$TITLE,
+    );
+    expect(getMobileTopBarTitleKey("/mcp")).toBe(I18nKey.NAV$CUSTOMIZE);
+  });
+
+  it("names chat, projects, and factories", () => {
+    expect(getMobileTopBarTitleKey("/chat")).toBe(I18nKey.HOME$MODE_CHAT);
+    expect(getMobileTopBarTitleKey("/conversations/abc")).toBe(
+      I18nKey.SIDEBAR$NEW_CHAT,
+    );
+    expect(getMobileTopBarTitleKey("/projects/abc")).toBe(
+      I18nKey.PROJECTS$TITLE,
+    );
+    expect(getMobileTopBarTitleKey("/factories/abc")).toBe(
+      I18nKey.FACTORIES$NAV_LABEL,
+    );
+  });
+
+  it("leaves uncatalogued routes to the caller's fallback", () => {
+    expect(getMobileTopBarTitleKey("/history")).toBeNull();
   });
 });

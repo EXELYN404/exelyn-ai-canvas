@@ -3,8 +3,10 @@
 Dokumen ini menjelaskan tiga bagian yang membuat EXELYN AI bisa dipakai di
 Android RAM 2 GB dan terhubung ke Telegram:
 
-1. **Lite client** — halaman chat tanpa React/Monaco/Sandpack.
-2. **APK Android** — shell WebView ±41 KB.
+1. **APK Android** — shell WebView ±41 KB yang memuat Canvas penuh dengan
+   tata letak mobile-first, tanpa halaman landing.
+2. **Lite client** — halaman chat vanilla JS untuk perangkat yang sangat ketat
+   RAM (opsional).
 3. **Telegram bot** — satu chat Telegram = satu percakapan agen.
 
 Semua bagian memakai kontrak agent-server yang sama dengan Canvas penuh, jadi
@@ -88,12 +90,11 @@ APK siap pasang ada di:
 
 - Unduhan langsung:
   <https://exelyn-ai-cloud.vercel.app/exelyn-lite.apk>
-- Sumber build: `android/dist/exelyn-lite.apk`
+- Sumber build: `android/dist/exelyn-ai.apk`
 
 Ukuran ±41 KB. Tidak memakai AndroidX, tidak membundel Chromium, dan tidak
-meminta izin selain Internet. Minimal Android 8.0 (API 26) dengan WebView
-Chrome 58+; Android 7 masih bisa memasang kalau WebView-nya sudah diperbarui,
-tetapi tidak dijamin.
+meminta izin selain Internet, mikrofon, dan penyimpanan untuk unduhan di
+Android lama. Minimal Android 8.0 (API 26).
 
 ### Pasang
 
@@ -106,34 +107,40 @@ APK yang disertakan ditandatangani dengan debug keystore
 (`android/debug.keystore`, tidak di-commit). Untuk distribusi publik, ganti
 dengan keystore rilis sebelum build.
 
-APK ini memuat `https://exelyn-ai-cloud.vercel.app/lite.html` dengan konfigurasi
-dari `android/assets/config.json`:
+### Mulai langsung di login
+
+APK membuka `https://exelyn-ai-cloud.vercel.app/login?app=1`. Penanda `app=1`
+membuat route `/` me-redirect ke `/login` (atau `/conversations` kalau sudah
+masuk), jadi halaman marketing tidak pernah muncul di dalam aplikasi. Tautan
+Sign in / Create account tetap membawa penanda yang sama.
+
+`android/assets/config.json` hanya berisi:
 
 ```json
 {
-  "liteUrl": "https://exelyn-ai-cloud.vercel.app/lite.html",
-  "backendUrl": "https://exelyn-control.exelynbooks.workers.dev",
-  "sessionKey": "",
-  "workingDir": "/workspace/project",
-  "blockHeavyResources": true
+  "appUrl": "https://exelyn-ai-cloud.vercel.app/login?app=1"
 }
 ```
 
-`sessionKey` sengaja kosong. Isi lewat **Pengaturan** di aplikasi supaya kunci
-tidak ikut ter-commit. Kalau ingin APK langsung terhubung, isi `sessionKey` di
-`config.json` **sebelum build** dan jangan commit file itu.
+Untuk menampilkan Canvas lengkap dari root, ganti `appUrl` menjadi
+`https://exelyn-ai-cloud.vercel.app/?app=1`.
 
 ### Kenapa ringan di RAM 2 GB
 
-- Satu activity, satu WebView, tanpa library gambar/animasi.
-- `largeHeap="false"` — aplikasi tidak meminta heap besar.
-- `blockHeavyResources: true` memblokir gambar, font web, audio, dan video yang
-  tidak dipakai Lite, sehingga WebView tidak menyimpan bitmap besar.
-- `onTrimMemory`/`onLowMemory` memanggil `WebView.freeMemory()`.
-- Halaman Lite sendiri tidak memuat framework UI besar.
+- Satu activity, satu WebView, tanpa library gambar/animasi, dan
+  `largeHeap="false"`.
+- Mode `app=1` menambahkan class `exelyn-app-shell`: efek `backdrop-filter`
+  (glass blur) dan grid dekoratif dimatikan, sehingga GPU/WebView tidak
+  menyimpan banyak layer.
+- Halaman awal hanya login, lalu daftar percakapan. Monaco, Sandpack, preview,
+  dan terminal dimuat malas hanya saat dibutuhkan.
+- `onTrimMemory`/`onLowMemory` memanggil `WebView.freeMemory()` dan renderer
+  dipulihkan otomatis kalau Android membunuhnya.
+- Untuk perangkat yang masih terasa berat, buka `/lite.html` di Chrome (PWA
+  tanpa React/Monaco/Sandpack) atau arahkan `appUrl` ke halaman itu.
 
-Perkiraan pemakaian: WebView Android modern ±70–140 MB, jauh di bawah Canvas
-penuh yang memuat Monaco/Sandpack.
+Perkiraan pemakaian: WebView Android modern ±120–220 MB untuk Canvas penuh
+setelah beberapa percakapan; Lite ±70–140 MB.
 
 ### Build ulang
 
@@ -144,24 +151,22 @@ Butuh JDK 17 dan Android SDK (`platforms;android-34`,
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_SDK_ROOT=/path/to/android-sdk
 bash android/build.sh
-# hasil: android/dist/exelyn-lite.apk
+# hasil: android/dist/exelyn-ai.apk
 ```
 
 Script memakai `aapt2`, `javac`, `d8`, `zipalign`, dan `apksigner` langsung —
-tanpa Gradle, jadi build cepat dan tidak mengunduh dependensi.
-
-### Ganti mode penuh
-
-Kalau ingin APK menampilkan Canvas lengkap, ubah `liteUrl` di
-`android/assets/config.json` menjadi `https://exelyn-ai-cloud.vercel.app/` dan
-set `blockHeavyResources` ke `false`. Ukuran APK tetap sama; yang berubah hanya
-halaman yang dimuat. Untuk RAM 2 GB, mode Lite tetap disarankan.
-
----
+tanpa Gradle, jadi build cepat dan tidak mengunduh dependensi. JDK 21 dapat
+membuat `d8` gagal dengan `NullPointerException`; gunakan JDK 17.
 
 ## 3. Telegram bot
 
-Ada tiga cara menjalankan bot:
+Cara termudah: buka **Settings → Integrations → Telegram** di aplikasi, tempel
+token dari [@BotFather](https://t.me/BotFather), lalu klik **Connect Telegram**.
+Setiap pengguna menyimpan botnya sendiri di Supabase; token tidak pernah
+dikirim kembali ke browser. Setelah terhubung, kirim `/id` ke bot dan masukkan
+chat id itu ke **Allowed chat IDs** supaya hanya chat Anda yang dilayani.
+
+Untuk deployment global, ada tiga cara menjalankan bot:
 
 | Cara | Kapan dipakai | Batas waktu satu tugas |
 | --- | --- | --- |

@@ -133,7 +133,7 @@ export default function FactoriesList() {
       <div className="p-6 max-w-4xl mx-auto">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-content">
+            <h1 className="max-md:hidden text-xl font-semibold text-content">
               {t(I18nKey.FACTORIES$NAV_LABEL)}
             </h1>
             <p className="mt-1 text-sm text-muted">

@@ -9,6 +9,7 @@ import {
   Server,
   Settings,
   FolderKanban,
+  X,
 } from "lucide-react";
 import { OpenHandsLogoButton } from "#/components/shared/buttons/openhands-logo-button";
 import { NavigationLink } from "#/components/shared/navigation-link";
@@ -195,7 +196,7 @@ export function SidebarRailBody({
               "text-muted hover:text-contrast hover:bg-surface-raised",
             )}
           >
-            <ChevronLeft width={14} height={14} />
+            <X width={16} height={16} />
           </button>
         ) : null}
       </div>

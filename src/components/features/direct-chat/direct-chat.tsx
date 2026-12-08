@@ -282,7 +282,7 @@ export function DirectChat() {
       data-testid="direct-chat"
       className="relative flex h-full min-h-0 flex-col overflow-hidden bg-canvas-base"
     >
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2.5">
+      <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border/70 bg-canvas-base/90 px-2 backdrop-blur-xl">
         <div className="md:hidden">
           <SidebarMobileMenuToggle />
         </div>
@@ -321,7 +321,7 @@ export function DirectChat() {
       {historyOpen ? (
         <div
           data-testid="direct-chat-history-panel"
-          className="absolute inset-x-0 top-12 z-20 max-h-[60%] overflow-y-auto border-b border-border bg-canvas-base p-2 shadow-xl"
+          className="absolute inset-x-0 top-14 z-20 max-h-[60%] overflow-y-auto border-b border-border bg-canvas-base p-2 shadow-xl"
         >
           <div className="flex items-center justify-between px-2 py-1">
             <span className="text-xs font-medium text-text-secondary">
@@ -366,7 +366,7 @@ export function DirectChat() {
       <div
         ref={scrollRef}
         data-testid="direct-chat-messages"
-        className="custom-scrollbar-always min-h-0 flex-1 overflow-y-auto px-4 py-4"
+        className="custom-scrollbar-always min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4"
       >
         {hasMessages ? (
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -380,10 +380,10 @@ export function DirectChat() {
               >
                 <div
                   className={cn(
-                    "max-w-[88%] break-words rounded-2xl px-4 py-2.5 text-sm leading-6",
+                    "max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm-plus leading-6 sm:text-sm",
                     message.role === "user"
-                      ? "bg-tertiary text-content"
-                      : "text-content",
+                      ? "bg-surface-raised text-content"
+                      : "max-w-full text-content",
                   )}
                 >
                   {message.role === "assistant" ? (
@@ -417,13 +417,13 @@ export function DirectChat() {
         )}
       </div>
 
-      <div className="shrink-0 border-t border-border bg-canvas-base p-3">
+      <div className="shrink-0 border-t border-border/60 bg-canvas-base px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 sm:p-3">
         {error ? (
           <p role="alert" className="mb-2 text-xs text-status-error">
             {error}
           </p>
         ) : null}
-        <div className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-2xl border border-border bg-tertiary p-2">
+        <div className="mx-auto flex w-full max-w-3xl items-end gap-1.5 rounded-[26px] border border-border/80 bg-surface p-1.5 pl-3 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.9)]">
           <textarea
             ref={inputRef}
             data-testid="direct-chat-input"
@@ -437,7 +437,7 @@ export function DirectChat() {
                 handleSend();
               }
             }}
-            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-1 text-sm leading-5 text-content outline-none placeholder:text-text-secondary"
+            className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-0 py-2 text-sm-plus leading-5 text-content outline-none placeholder:text-text-secondary"
           />
           {isStreaming ? (
             <button
@@ -445,7 +445,7 @@ export function DirectChat() {
               data-testid="direct-chat-stop"
               aria-label={t(I18nKey.BUTTON$STOP)}
               onClick={() => abortRef.current?.abort()}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-content hover:bg-canvas-base"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-contrast text-contrast-foreground hover:opacity-90"
             >
               <Square className="size-3.5" aria-hidden />
             </button>
@@ -456,7 +456,7 @@ export function DirectChat() {
               aria-label={t(I18nKey.CHAT_INTERFACE$TOOLTIP_SEND_MESSAGE)}
               disabled={!input.trim()}
               onClick={handleSend}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-content disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-contrast text-contrast-foreground disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-text-tertiary"
             >
               <ArrowUp className="size-4" aria-hidden />
             </button>

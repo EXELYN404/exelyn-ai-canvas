@@ -137,7 +137,7 @@ describe("useSettingsNavItems", () => {
     expect(paths).toContain("/settings/secrets");
   });
 
-  it("never lists removed settings sub-pages", () => {
+  it("lists integrations but not removed settings sub-pages", () => {
     useConfigMock.mockReturnValue({ data: createConfig() });
 
     const { result } = renderHook(() => useSettingsNavItems());
@@ -146,7 +146,7 @@ describe("useSettingsNavItems", () => {
       .map((item) => (item.type === "item" ? item.item.to : null));
 
     expect(paths).not.toContain("/settings/agent-server");
-    expect(paths).not.toContain("/settings/integrations");
+    expect(paths).toContain("/settings/integrations");
     expect(paths).not.toContain("/settings/skills");
     expect(paths).not.toContain("/settings/mcp");
   });

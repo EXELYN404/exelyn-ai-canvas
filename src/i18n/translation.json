@@ -1584,7 +1584,7 @@
     "id": "Model"
   },
   "HOME$CHAT_PROMPT_PLACEHOLDER": {
-    "en": "Ask anything — chat only, no code changes.",
+    "en": "Ask anything",
     "ja": "何でも聞いてください — チャットのみ、コード変更なし。",
     "zh-CN": "随便问 — 仅聊天，不修改代码。",
     "zh-TW": "隨便問 — 僅聊天，不修改程式碼。",

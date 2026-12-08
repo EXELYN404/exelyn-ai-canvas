@@ -17,6 +17,7 @@ import { waitForI18n } from "./i18n";
 import { shouldStartMockWorker } from "./mocks/should-start-mock-worker";
 import { withBasePathSlash } from "./utils/base-path-url";
 import { ExelynSessionProvider } from "./extensions/exelyn";
+import { applyExelynAppShellClass } from "./extensions/exelyn/app-shell";
 import { SandboxModeProvider } from "./context/sandbox-mode-context";
 import { installTransientRetry } from "./api/transient-retry";
 import { ONBOARDING_COMPLETED_STORAGE_KEY } from "./components/features/onboarding/use-onboarding-completion";
@@ -29,6 +30,7 @@ if (slashedUrl) {
 }
 
 installTransientRetry();
+applyExelynAppShellClass();
 
 // EXELYN AI ships with the default LLM already configured server-side, so the
 // first-run setup flow is redundant: it stays available in Settings only.

@@ -67,6 +67,7 @@ describe("the command menu settings group", () => {
       "runtime-settings",
       "app-settings",
       "secrets-settings",
+      "integrations-settings",
       "experimental-settings",
     ]);
   });

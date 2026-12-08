@@ -11,6 +11,7 @@ import {
 import { describeAuthError, signInWithGitHub } from "../supabase-auth";
 import { useExelynSession } from "../ExelynSessionProvider";
 import { buildAgentCanvasPath } from "#/utils/base-path";
+import { isExelynAppShell, withExelynAppShell } from "../app-shell";
 import Threads from "./Threads";
 import { GithubIcon } from "./GithubIcon";
 import "./landing.css";
@@ -31,6 +32,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
 
   const isRegister = mode === "register";
+  const isAppShell = isExelynAppShell(searchParams.toString());
   const next = (() => {
     const raw = searchParams.get("next");
     if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
@@ -110,7 +112,10 @@ export function AuthView({ mode }: { mode: AuthMode }) {
 
   return (
     <div className="exelyn-landing relative flex h-dvh overflow-y-auto bg-[#050507] px-4 py-4 text-zinc-100 sm:py-5">
-      <div className="pointer-events-none fixed inset-0" aria-hidden="true">
+      <div
+        className="pointer-events-none fixed inset-0 hidden sm:block"
+        aria-hidden="true"
+      >
         <Threads
           color={[1, 1, 1]}
           accentColor={[0.45, 0.45, 0.48]}
@@ -141,7 +146,10 @@ export function AuthView({ mode }: { mode: AuthMode }) {
 
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col">
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+          <Link
+            to={isAppShell ? "/login?app=1" : "/"}
+            className="flex items-center gap-2"
+          >
             <img
               src={buildAgentCanvasPath("/exelyn-logo.svg")}
               alt="EXELYN AI"
@@ -150,12 +158,14 @@ export function AuthView({ mode }: { mode: AuthMode }) {
               className="h-8 w-auto"
             />
           </Link>
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
-          >
-            <ArrowLeft size={12} /> Back to home
-          </Link>
+          {!isAppShell ? (
+            <Link
+              to="/"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
+            >
+              <ArrowLeft size={12} /> Back to home
+            </Link>
+          ) : null}
         </div>
 
         <div className="flex flex-1 items-center justify-center py-4 sm:py-5">
@@ -167,7 +177,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
               <div className="relative">
                 <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-black/25 p-0.5">
                   <Link
-                    to="/login"
+                    to={isAppShell ? withExelynAppShell("/login") : "/login"}
                     className={`rounded-lg px-3 py-1.5 text-center text-[11.5px] font-medium transition ${
                       !isRegister
                         ? "bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
@@ -177,7 +187,9 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                     Sign in
                   </Link>
                   <Link
-                    to="/register"
+                    to={
+                      isAppShell ? withExelynAppShell("/register") : "/register"
+                    }
                     className={`rounded-lg px-3 py-1.5 text-center text-[11.5px] font-medium transition ${
                       isRegister
                         ? "bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
@@ -223,7 +235,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                         autoComplete="name"
                         maxLength={80}
                         placeholder="Your name (optional)"
-                        className="w-full rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-[13px] text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04]"
+                        className="w-full rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-base text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04] sm:rounded-lg sm:py-2 sm:text-[13px]"
                       />
                     </label>
                   ) : null}
@@ -239,7 +251,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                       autoComplete="email"
                       required
                       placeholder="you@example.com"
-                      className="w-full rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-[13px] text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04]"
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-base text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04] sm:rounded-lg sm:py-2 sm:text-[13px]"
                     />
                   </label>
 
@@ -260,7 +272,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                         placeholder={
                           isRegister ? "At least 8 characters" : "Your password"
                         }
-                        className="w-full rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 pr-10 text-[13px] text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04]"
+                        className="w-full rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 pr-11 text-base text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-white/25 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/[0.04] sm:rounded-lg sm:py-2 sm:pr-10 sm:text-[13px]"
                       />
                       <button
                         type="button"
@@ -282,7 +294,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                   <button
                     type="submit"
                     disabled={busy !== null}
-                    className="sheen flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_30px_-14px_rgba(255,255,255,0.6)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="sheen flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 sm:rounded-lg sm:py-2 sm:text-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_30px_-14px_rgba(255,255,255,0.6)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {busy === "password" ? (
                       <LoaderCircle size={15} className="animate-spin" />
@@ -304,7 +316,7 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                   type="button"
                   onClick={handleGitHub}
                   disabled={busy !== null}
-                  className="sheen flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-[11.5px] font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="sheen flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-sm font-medium text-zinc-200 sm:rounded-lg sm:py-2 sm:text-[11.5px] transition hover:border-white/20 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy === "github" ? (
                     <LoaderCircle size={15} className="animate-spin" />
@@ -328,7 +340,15 @@ export function AuthView({ mode }: { mode: AuthMode }) {
                 <p className="mt-3.5 text-center text-[10.5px] text-zinc-500">
                   {isRegister ? "Already have an account?" : "New here?"}{" "}
                   <Link
-                    to={isRegister ? "/login" : "/register"}
+                    to={
+                      isAppShell
+                        ? withExelynAppShell(
+                            isRegister ? "/login" : "/register",
+                          )
+                        : isRegister
+                          ? "/login"
+                          : "/register"
+                    }
                     className="font-medium text-zinc-300 underline-offset-4 hover:text-white hover:underline"
                   >
                     {isRegister ? "Sign in" : "Create an account"}

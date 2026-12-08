@@ -14,6 +14,10 @@ import { BrandButton } from "./brand-button";
 import { SettingsInput } from "./settings-input";
 import { TelegramLogo } from "./telegram-logo";
 import { cn } from "#/utils/utils";
+import {
+  statusToneBadgeClassName,
+  statusToneBannerClassName,
+} from "#/utils/status-tone-classes";
 import { formControlSettingsFieldClassName } from "#/utils/form-control-classes";
 import {
   displayErrorToast,
@@ -28,7 +32,7 @@ function TelegramStatusBadge({ connected }: { connected: boolean }) {
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs",
         connected
-          ? "border-status-success/25 bg-status-success/10 text-status-success"
+          ? `border-success/40 ${statusToneBadgeClassName.success}`
           : "border-border bg-base-secondary text-muted",
       )}
     >
@@ -256,7 +260,10 @@ export function TelegramSetupCard() {
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-danger bg-danger/10 px-3 py-2 text-sm text-danger"
+            className={cn(
+              "rounded-lg px-3 py-2 text-sm",
+              statusToneBannerClassName.danger,
+            )}
           >
             {error}
           </p>
@@ -303,11 +310,12 @@ export function TelegramSetupCard() {
               hint={t(I18nKey.TELEGRAM$ALLOWLIST_HINT)}
             />
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
               <BrandButton
                 testId="telegram-connect-button"
                 type="button"
                 variant="primary"
+                className="w-full sm:w-auto"
                 isDisabled={busy || !token.trim()}
                 onClick={handleConnect}
                 startContent={<TelegramLogo className="size-4" />}
@@ -360,7 +368,7 @@ export function TelegramSetupCard() {
                 <BrandButton
                   type="button"
                   variant="secondary"
-                  className="shrink-0"
+                  className="w-full shrink-0 sm:w-auto"
                   onClick={handleCopyWebhook}
                 >
                   {t(I18nKey.TELEGRAM$COPY)}
@@ -380,11 +388,12 @@ export function TelegramSetupCard() {
                 onChange={setAllowlist}
                 hint={t(I18nKey.TELEGRAM$ALLOWLIST_CONNECTED_HINT)}
               />
-              <div className="mt-2 flex flex-wrap items-center gap-3">
+              <div className="mt-2 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <BrandButton
                   testId="telegram-save-allowlist"
                   type="button"
                   variant="secondary"
+                  className="w-full sm:w-auto"
                   isDisabled={busy}
                   onClick={handleSaveAllowlist}
                 >
@@ -394,6 +403,7 @@ export function TelegramSetupCard() {
                   testId="telegram-disconnect"
                   type="button"
                   variant="ghost-danger"
+                  className="w-full sm:w-auto"
                   isDisabled={busy}
                   onClick={handleDisconnect}
                 >

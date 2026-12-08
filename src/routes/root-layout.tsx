@@ -39,6 +39,7 @@ import { CanvasExtensionsRuntimeProvider } from "#/components/features/canvas-ex
 import { isMacDesktopShell } from "#/utils/desktop-shell";
 import { useDesktopFullScreen } from "#/hooks/use-desktop-full-screen";
 import { cn } from "#/utils/utils";
+import { LoadingSpinner } from "#/components/shared/loading-spinner";
 
 const EnvironmentSwitchOverlay = React.lazy(
   () => import("#/components/features/backends/environment-switch-overlay"),
@@ -93,7 +94,7 @@ function MobileNavBackgroundContent({
   return (
     <div
       data-testid="mobile-nav-background-content"
-      className="flex min-h-0 flex-col w-full min-w-0 h-full gap-3"
+      className="flex min-h-0 flex-col w-full min-w-0 h-full gap-0 md:gap-3"
       inert={shouldHideForMobileDrawer ? true : undefined}
       aria-hidden={shouldHideForMobileDrawer ? true : undefined}
     >
@@ -182,6 +183,19 @@ function MainAppContent() {
     }
   }, [settings?.language]);
   useSyncDocumentLanguage();
+
+  if (config.isLoading && !config.data) {
+    return (
+      <ErrorShell>
+        <div
+          data-testid="root-layout"
+          className="flex h-dvh items-center justify-center bg-canvas-base"
+        >
+          <LoadingSpinner size="large" />
+        </div>
+      </ErrorShell>
+    );
+  }
 
   const isConversationRoute = /^\/conversations\/[^/]+/.test(location.pathname);
   const isDirectChatRoute = /^\/chat(?:\/|$)/.test(location.pathname);

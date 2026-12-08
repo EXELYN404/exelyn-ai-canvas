@@ -9,6 +9,7 @@ import {
   ListTodo,
   FlaskConical,
   PanelsTopLeft,
+  Plug,
   Route,
   Search,
   Settings,
@@ -45,6 +46,7 @@ export const COMMAND_MENU_ROUTE = {
   runtimeSettings: "/settings/runtime",
   appSettings: "/settings/app",
   secretsSettings: "/settings/secrets",
+  integrationsSettings: "/settings/integrations",
   experimentalSettings: "/settings/experimental",
 } as const;
 
@@ -64,6 +66,7 @@ export type CommandMenuItemId =
   | "runtime-settings"
   | "app-settings"
   | "secrets-settings"
+  | "integrations-settings"
   | "experimental-settings"
   | "toggle-sidebar";
 
@@ -269,6 +272,15 @@ export const createCommandMenuItems = ({
       keywordsKey: I18nKey.COMMAND_MENU$SECRETS_SETTINGS_KEYWORDS,
       icon: <KeyRound size={ICON_SIZE} />,
       to: COMMAND_MENU_ROUTE.secretsSettings,
+    },
+    {
+      id: "integrations-settings",
+      group: "settings",
+      title: "Integrations",
+      description: "Connect Telegram, Microsoft 365, and other apps",
+      keywords: "integrations telegram microsoft 365 apps connect",
+      icon: <Plug size={ICON_SIZE} />,
+      to: COMMAND_MENU_ROUTE.integrationsSettings,
     },
     {
       id: "experimental-settings",

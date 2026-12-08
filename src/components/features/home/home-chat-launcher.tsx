@@ -539,9 +539,9 @@ export function HomeChatLauncher() {
   return (
     <div
       data-testid="home-chat-launcher"
-      className="flex w-full min-h-0 flex-1 flex-col items-center px-0 pb-3 pt-3 md:px-4 md:pb-5 md:pt-4"
+      className="flex w-full min-h-0 flex-1 flex-col items-center px-3 pb-3 pt-2 sm:px-0 sm:pb-3 sm:pt-3 md:px-4 md:pb-5 md:pt-4"
     >
-      <div className="flex w-full max-w-200 min-h-0 flex-1 flex-col gap-4">
+      <div className="flex w-full max-w-200 min-h-0 flex-1 flex-col gap-3 sm:gap-4">
         {activeLaunch ? (
           <div className="custom-scrollbar-always flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
             <div
@@ -642,7 +642,7 @@ export function HomeChatLauncher() {
           {!activeLaunch && !isChatMode && (
             <div
               data-testid="home-composer-actions"
-              className="order-1 flex items-center justify-start gap-2"
+              className="order-1 flex flex-wrap items-center justify-start gap-2"
             >
               {hasSelection ? (
                 <HomeGitControlBarPreview
@@ -686,12 +686,14 @@ export function HomeChatLauncher() {
               !hasSelection &&
               !homeGithubSelection &&
               workspaceModes.length > 0 ? (
-                <WorkspaceModeSelector
-                  value={effectiveWorkspaceMode}
-                  options={workspaceModes}
-                  backendKind={backend.kind}
-                  onChange={setWorkspaceMode}
-                />
+                <div className="hidden sm:block">
+                  <WorkspaceModeSelector
+                    value={effectiveWorkspaceMode}
+                    options={workspaceModes}
+                    backendKind={backend.kind}
+                    onChange={setWorkspaceMode}
+                  />
+                </div>
               ) : null}
               <PluginPickerTrigger
                 count={selectedPlugins.length}

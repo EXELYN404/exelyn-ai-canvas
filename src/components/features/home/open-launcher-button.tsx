@@ -37,8 +37,11 @@ export function OpenLauncherButton({
       data-testid={testId}
       onClick={onClick}
       disabled={disabled}
+      aria-label={label}
+      title={label}
       className={cn(
-        "flex flex-row items-center gap-2 rounded-full px-2.5 py-1 text-contrast",
+        "flex flex-row items-center gap-2 rounded-full text-contrast",
+        "size-9 justify-center p-0 sm:h-auto sm:w-auto sm:justify-start sm:px-2.5 sm:py-1",
         formControlBorderClassName,
         formControlSurfaceClassName,
         formControlTransitionClassName,
@@ -54,7 +57,9 @@ export function OpenLauncherButton({
           <RepoForkedIcon width={16} height={16} className="shrink-0" />
         )}
       </span>
-      <span className="text-sm font-normal leading-5">{label}</span>
+      <span className="hidden text-sm font-normal leading-5 sm:inline">
+        {label}
+      </span>
     </button>
   );
 

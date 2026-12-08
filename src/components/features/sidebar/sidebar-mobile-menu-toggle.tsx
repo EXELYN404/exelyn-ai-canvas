@@ -1,11 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Menu } from "lucide-react";
 import { I18nKey } from "#/i18n/declaration";
-import BlockDrawerLeftIcon from "#/icons/block-drawer-left.svg?react";
 import { cn } from "#/utils/utils";
-import {
-  mobileTopBarIconButtonClassName,
-  mobileTopBarIconClassName,
-} from "#/utils/mobile-top-bar-icon-button-classes";
+import { mobileTopBarIconButtonClassName } from "#/utils/mobile-top-bar-icon-button-classes";
 import { useSidebarMobileNav } from "./sidebar-mobile-nav-context";
 
 export function SidebarMobileMenuToggle() {
@@ -24,13 +21,10 @@ export function SidebarMobileMenuToggle() {
       }
       className={cn(
         mobileTopBarIconButtonClassName,
-        "size-12 p-0 text-contrast",
+        "size-10 p-0 text-contrast",
       )}
     >
-      <BlockDrawerLeftIcon
-        className={cn(mobileTopBarIconClassName, "size-6")}
-        aria-hidden
-      />
+      <Menu className="size-5" strokeWidth={2} aria-hidden />
     </button>
   );
 }

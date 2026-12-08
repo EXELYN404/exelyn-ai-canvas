@@ -33,7 +33,7 @@ export function SettingsDesktopSidebar({
         "lg:sticky lg:top-8 lg:self-start lg:pl-8",
       )}
     >
-      <div className="exelyn-settings-glass flex flex-col gap-2 rounded-2xl p-2.5">
+      <div className="flex flex-col gap-2 rounded-2xl p-2.5">
         <Typography.Text className="px-2 pt-1 text-sm font-normal text-contrast">
           {t(I18nKey.SETTINGS$TITLE)}
         </Typography.Text>

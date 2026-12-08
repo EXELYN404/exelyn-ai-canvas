@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Typography } from "#/ui/typography";
+import { ChevronRight } from "lucide-react";
+import { NavigationLink } from "#/components/shared/navigation-link";
+import { cn } from "#/utils/utils";
 import { I18nKey } from "#/i18n/declaration";
 import { SettingsNavRenderedItem } from "#/hooks/use-settings-nav-items";
-import { SidebarNavLink } from "#/components/features/sidebar/sidebar-nav-link";
 import { AgentCanvasUpdateCard } from "#/components/features/settings/agent-canvas-update-card";
 import { BackendSyncedSettingsBadge } from "#/components/features/settings/backend-synced-settings-badge";
 import { CloudSettingsLink } from "#/components/features/settings/cloud-settings-link";
@@ -23,22 +24,44 @@ export function SettingsMobileHub({ navigationItems }: SettingsMobileHubProps) {
   return (
     <div
       data-testid="settings-mobile-hub"
-      className="flex flex-col gap-4 px-4 py-2 lg:hidden"
+      className="flex flex-col gap-4 py-1 lg:hidden"
     >
-      <Typography.H2>{t(I18nKey.SETTINGS$TITLE)}</Typography.H2>
-      <nav className="flex flex-col gap-0.5">
-        {navItems.map((renderedItem) => (
-          <SidebarNavLink
+      <nav
+        aria-label={t(I18nKey.SETTINGS$TITLE)}
+        className="overflow-hidden rounded-2xl border border-border/70 bg-surface/40"
+      >
+        {navItems.map((renderedItem, index) => (
+          <NavigationLink
             key={renderedItem.item.to}
             to={renderedItem.item.to}
-            label={t(renderedItem.item.text as I18nKey)}
             end
-            testId={`sidebar-settings-${renderedItem.item.to}`}
-            icon={renderedItem.item.icon}
-          />
+            data-testid={`sidebar-settings-${renderedItem.item.to}`}
+            className={({ isActive }) =>
+              cn(
+                "flex min-h-14 items-center gap-3 px-3.5 text-[15px] transition-colors",
+                index > 0 && "border-t border-border/50",
+                isActive
+                  ? "bg-surface-raised text-content"
+                  : "text-content hover:bg-surface-raised/70",
+              )
+            }
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-text-secondary">
+              {renderedItem.item.icon}
+            </span>
+            <span className="min-w-0 flex-1 truncate">
+              {t(renderedItem.item.text as I18nKey)}
+            </span>
+            <ChevronRight
+              className="size-4 shrink-0 text-text-tertiary"
+              aria-hidden
+            />
+          </NavigationLink>
         ))}
-        <IntegrationsSettingsLink />
-        <CloudSettingsLink />
+        <div className="border-t border-border/50 px-2 py-1">
+          <IntegrationsSettingsLink />
+          <CloudSettingsLink />
+        </div>
       </nav>
       <AgentCanvasUpdateCard />
       <div className="pt-1">

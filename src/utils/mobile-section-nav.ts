@@ -15,6 +15,27 @@ export interface MobileTopBarState {
   backLabelKey?: I18nKey;
 }
 
+const TITLE_BY_PREFIX: Array<{ prefix: string; titleKey: I18nKey }> = [
+  { prefix: SETTINGS_PREFIX, titleKey: I18nKey.SETTINGS$TITLE },
+  { prefix: CUSTOMIZE_HUB, titleKey: I18nKey.NAV$CUSTOMIZE },
+  { prefix: "/skills", titleKey: I18nKey.NAV$CUSTOMIZE },
+  { prefix: "/mcp", titleKey: I18nKey.NAV$CUSTOMIZE },
+  { prefix: "/plugins", titleKey: I18nKey.NAV$CUSTOMIZE },
+  { prefix: APPS_MANAGEMENT_PATH, titleKey: I18nKey.NAV$CUSTOMIZE },
+  { prefix: "/projects", titleKey: I18nKey.PROJECTS$TITLE },
+  { prefix: "/factories", titleKey: I18nKey.FACTORIES$NAV_LABEL },
+  { prefix: "/conversations", titleKey: I18nKey.SIDEBAR$NEW_CHAT },
+  { prefix: "/chat", titleKey: I18nKey.HOME$MODE_CHAT },
+];
+
+/** The mobile top bar names the destination; pages keep their own body copy. */
+export function getMobileTopBarTitleKey(pathname: string): I18nKey | null {
+  const match = TITLE_BY_PREFIX.find(
+    ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+  return match?.titleKey ?? null;
+}
+
 export function getMobileTopBarState(pathname: string): MobileTopBarState {
   if (pathname === SETTINGS_PREFIX) {
     return { mode: "menu" };

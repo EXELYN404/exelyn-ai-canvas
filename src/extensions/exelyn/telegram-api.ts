@@ -67,6 +67,20 @@ export function saveTelegramAllowlist(
   return request<TelegramSetupState>("PATCH", { allowedChatIds });
 }
 
+/** Merge new ids into the account allowlist; existing ids are kept. */
+export function addTelegramChatIds(
+  chatIds: string | string[],
+): Promise<TelegramSetupState> {
+  return request<TelegramSetupState>("PATCH", { addChatIds: chatIds });
+}
+
+/** Remove one id without touching the rest of the integration. */
+export function removeTelegramChatId(
+  chatId: string,
+): Promise<TelegramSetupState> {
+  return request<TelegramSetupState>("PATCH", { removeChatIds: chatId });
+}
+
 export function disconnectTelegram(): Promise<TelegramSetupState> {
   return request<TelegramSetupState>("DELETE");
 }

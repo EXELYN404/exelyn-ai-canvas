@@ -11,8 +11,10 @@ import {
   type TelegramSetupRow,
 } from "../../lib/telegram/store.js";
 import {
+  combineChatIds,
   maskTelegramToken,
   normalizeChatIds,
+  removeChatIds,
   telegramPublicOrigin,
   telegramWebhookUrl,
 } from "../../lib/telegram/core.js";
@@ -129,15 +131,40 @@ export default async function handler(req: any, res: any) {
 
   if (req.method === "PATCH") {
     const body = readBody(req);
-    const allowlist = normalizeChatIds(body.allowedChatIds);
-    if (allowlist.invalid.length > 0) {
+    const replace =
+      body.allowedChatIds !== undefined
+        ? normalizeChatIds(body.allowedChatIds)
+        : null;
+    const add =
+      body.addChatIds !== undefined ? normalizeChatIds(body.addChatIds) : null;
+    const remove =
+      body.removeChatIds !== undefined
+        ? normalizeChatIds(body.removeChatIds)
+        : null;
+    const invalid = [
+      ...(replace?.invalid ?? []),
+      ...(add?.invalid ?? []),
+      ...(remove?.invalid ?? []),
+    ];
+    if (invalid.length > 0) {
       json(res, 400, {
-        error: `Chat ID tidak valid: ${allowlist.invalid.join(", ")}`,
+        error: `Chat ID tidak valid: ${invalid.join(", ")}`,
       });
       return;
     }
 
-    const row = await updateTelegramAllowlist(user.id, allowlist.value);
+    const existing = await getTelegramSetupByUser(user.id);
+    if (!existing) {
+      json(res, 404, { error: "Telegram belum terhubung." });
+      return;
+    }
+
+    let next = existing.allowed_chat_ids;
+    if (replace) next = replace.value;
+    if (add) next = combineChatIds(next, add.value);
+    if (remove) next = removeChatIds(next, remove.value);
+
+    const row = await updateTelegramAllowlist(user.id, next);
     if (!row) {
       json(res, 404, { error: "Telegram belum terhubung." });
       return;
@@ -200,7 +227,10 @@ export default async function handler(req: any, res: any) {
     bot_username: bot.username ?? "",
     bot_token: botToken,
     webhook_secret: webhookSecret,
-    allowed_chat_ids: allowlist.value || existing?.allowed_chat_ids || "",
+    // Reconnecting a token must not silently drop an existing allowlist.
+    allowed_chat_ids: existing
+      ? combineChatIds(existing.allowed_chat_ids, allowlist.value)
+      : allowlist.value,
     working_dir:
       existing?.working_dir ??
       process.env.TELEGRAM_WORKING_DIR ??

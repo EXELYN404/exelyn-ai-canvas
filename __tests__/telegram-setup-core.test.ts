@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  combineChatIds,
   isTelegramBotToken,
   maskTelegramToken,
   normalizeChatIds,
+  removeChatIds,
   telegramWebhookUrl,
 } from "../lib/telegram/core";
 
@@ -24,6 +26,20 @@ describe("telegram setup helpers", () => {
       value: "123,-100123",
       invalid: ["abc"],
     });
+  });
+
+  it("merges a new id into the existing allowlist", () => {
+    expect(combineChatIds("8872161019", "123, -100123")).toBe(
+      "8872161019,123,-100123",
+    );
+    expect(combineChatIds("8872161019,123", "123,456")).toBe(
+      "8872161019,123,456",
+    );
+  });
+
+  it("removes one id while keeping the rest", () => {
+    expect(removeChatIds("8872161019,123,456", "123")).toBe("8872161019,456");
+    expect(removeChatIds("8872161019", "8872161019")).toBe("");
   });
 
   it("builds an encoded webhook URL", () => {

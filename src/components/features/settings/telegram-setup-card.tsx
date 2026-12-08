@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useExelynSession } from "#/extensions/exelyn";
 import {
+  addTelegramChatIds,
   connectTelegram,
   disconnectTelegram,
   getTelegramSetup,
-  saveTelegramAllowlist,
+  removeTelegramChatId,
   type TelegramSetupState,
 } from "#/extensions/exelyn/telegram-api";
 import { I18nKey } from "#/i18n/declaration";
@@ -23,6 +24,19 @@ import {
   displayErrorToast,
   displaySuccessToast,
 } from "#/utils/custom-toast-handlers";
+
+const CHAT_ID_PATTERN = /^-?\d{1,20}$/;
+
+function splitChatIds(value: string | undefined): string[] {
+  return String(value ?? "")
+    .split(/[\s,;]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function parseAllowedChatIds(value: string | undefined): string[] {
+  return Array.from(new Set(splitChatIds(value))).slice(0, 100);
+}
 
 function TelegramStatusBadge({ connected }: { connected: boolean }) {
   const { t } = useTranslation("openhands");
@@ -41,6 +55,95 @@ function TelegramStatusBadge({ connected }: { connected: boolean }) {
         ? t(I18nKey.TELEGRAM$STATUS_CONNECTED)
         : t(I18nKey.TELEGRAM$STATUS_DISCONNECTED)}
     </span>
+  );
+}
+
+function AllowedChatIdsEditor({
+  ids,
+  draft,
+  onDraftChange,
+  onAdd,
+  onRemove,
+  busy,
+  label,
+  placeholder,
+  hint,
+  emptyLabel,
+  addLabel,
+  removeLabel,
+}: {
+  ids: string[];
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onAdd: () => void;
+  onRemove: (id: string) => void;
+  busy: boolean;
+  label: string;
+  placeholder: string;
+  hint: string;
+  emptyLabel: string;
+  addLabel: string;
+  removeLabel: (id: string) => string;
+}) {
+  return (
+    <div className="grid gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        {ids.length === 0 ? (
+          <p className="text-xs text-muted">{emptyLabel}</p>
+        ) : (
+          ids.map((id) => (
+            <span
+              key={id}
+              data-testid={`telegram-allowlist-chip-${id}`}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-base-secondary px-2.5 py-1 font-mono text-xs text-tertiary-light"
+            >
+              {id}
+              <button
+                type="button"
+                data-testid={`telegram-allowlist-remove-${id}`}
+                aria-label={removeLabel(id)}
+                disabled={busy}
+                className="rounded-full px-1 text-muted hover:text-danger disabled:opacity-50"
+                onClick={() => onRemove(id)}
+              >
+                ×
+              </button>
+            </span>
+          ))
+        )}
+      </div>
+      <label className="flex flex-col gap-2">
+        <span className="text-sm">{label}</span>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            data-testid="telegram-allowlist-input"
+            type="text"
+            value={draft}
+            placeholder={placeholder}
+            disabled={busy}
+            onChange={(event) => onDraftChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                onAdd();
+              }
+            }}
+            className={cn(formControlSettingsFieldClassName, "min-w-0 flex-1")}
+          />
+          <BrandButton
+            testId="telegram-allowlist-add"
+            type="button"
+            variant="secondary"
+            className="w-full shrink-0 sm:w-auto"
+            isDisabled={busy || !draft.trim()}
+            onClick={onAdd}
+          >
+            {addLabel}
+          </BrandButton>
+        </div>
+        <span className="text-xs text-muted">{hint}</span>
+      </label>
+    </div>
   );
 }
 
@@ -74,13 +177,20 @@ export function TelegramSetupCard() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState("");
-  const [allowlist, setAllowlist] = useState("");
+  const [allowedChatIds, setAllowedChatIds] = useState<string[]>([]);
+  const [chatIdDraft, setChatIdDraft] = useState("");
   const [showTokenForm, setShowTokenForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const applyState = (next: TelegramSetupState) => {
+    setState(next);
+    setAllowedChatIds(parseAllowedChatIds(next.allowedChatIds));
+  };
 
   useEffect(() => {
     if (!session) {
       setState(null);
+      setAllowedChatIds([]);
       return undefined;
     }
 
@@ -90,8 +200,7 @@ export function TelegramSetupCard() {
     getTelegramSetup()
       .then((next) => {
         if (cancelled) return;
-        setState(next);
-        setAllowlist(next.allowedChatIds ?? "");
+        applyState(next);
       })
       .catch((cause) => {
         if (cancelled) return;
@@ -121,9 +230,12 @@ export function TelegramSetupCard() {
     setBusy(true);
     setError(null);
     try {
-      const next = await connectTelegram(token.trim(), allowlist);
-      setState(next);
-      setAllowlist(next.allowedChatIds ?? "");
+      const next = await connectTelegram(
+        token.trim(),
+        allowedChatIds.join(","),
+      );
+      applyState(next);
+      setChatIdDraft("");
       setToken("");
       setShowTokenForm(false);
       displaySuccessToast(
@@ -145,13 +257,60 @@ export function TelegramSetupCard() {
     }
   };
 
-  const handleSaveAllowlist = async () => {
-    setBusy(true);
+  const handleAddChatIds = async () => {
+    const candidates = splitChatIds(chatIdDraft);
+    if (candidates.length === 0) return;
+    const invalid = candidates.filter((id) => !CHAT_ID_PATTERN.test(id));
+    if (invalid.length > 0) {
+      setError(
+        t(I18nKey.TELEGRAM$ERROR_INVALID_CHAT_ID, {
+          ids: invalid.join(", "),
+        }),
+      );
+      return;
+    }
+    const fresh = Array.from(new Set(candidates)).filter(
+      (id) => !allowedChatIds.includes(id),
+    );
     setError(null);
+    if (fresh.length === 0) {
+      setChatIdDraft("");
+      return;
+    }
+
+    const nextIds = [...allowedChatIds, ...fresh].slice(0, 100);
+    if (!connected) {
+      setAllowedChatIds(nextIds);
+      setChatIdDraft("");
+      return;
+    }
+
+    setBusy(true);
     try {
-      const next = await saveTelegramAllowlist(allowlist);
-      setState(next);
-      setAllowlist(next.allowedChatIds ?? "");
+      applyState(await addTelegramChatIds(fresh));
+      setChatIdDraft("");
+      displaySuccessToast(t(I18nKey.TELEGRAM$SUCCESS_ALLOWLIST));
+    } catch (cause) {
+      const message =
+        cause instanceof Error
+          ? cause.message
+          : t(I18nKey.TELEGRAM$ERROR_ALLOWLIST);
+      setError(message);
+      displayErrorToast(message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveChatId = async (chatId: string) => {
+    setError(null);
+    if (!connected) {
+      setAllowedChatIds((ids) => ids.filter((id) => id !== chatId));
+      return;
+    }
+    setBusy(true);
+    try {
+      applyState(await removeTelegramChatId(chatId));
       displaySuccessToast(t(I18nKey.TELEGRAM$SUCCESS_ALLOWLIST));
     } catch (cause) {
       const message =
@@ -174,7 +333,8 @@ export function TelegramSetupCard() {
     try {
       await disconnectTelegram();
       setState({ connected: false });
-      setAllowlist("");
+      setAllowedChatIds([]);
+      setChatIdDraft("");
       setToken("");
       displaySuccessToast(t(I18nKey.TELEGRAM$SUCCESS_DISCONNECTED));
     } catch (cause) {
@@ -300,14 +460,19 @@ export function TelegramSetupCard() {
               hint={t(I18nKey.TELEGRAM$BOT_TOKEN_HINT)}
             />
 
-            <SettingsInput
-              testId="telegram-allowlist"
+            <AllowedChatIdsEditor
+              ids={allowedChatIds}
+              draft={chatIdDraft}
+              onDraftChange={setChatIdDraft}
+              onAdd={handleAddChatIds}
+              onRemove={handleRemoveChatId}
+              busy={busy}
               label={t(I18nKey.TELEGRAM$ALLOWLIST_LABEL)}
-              type="text"
-              value={allowlist}
-              onChange={setAllowlist}
-              placeholder={t(I18nKey.TELEGRAM$ALLOWLIST_PLACEHOLDER)}
+              placeholder={t(I18nKey.TELEGRAM$ADD_CHAT_ID_PLACEHOLDER)}
               hint={t(I18nKey.TELEGRAM$ALLOWLIST_HINT)}
+              emptyLabel={t(I18nKey.TELEGRAM$NO_CHAT_IDS)}
+              addLabel={t(I18nKey.TELEGRAM$ADD)}
+              removeLabel={(id) => t(I18nKey.TELEGRAM$REMOVE_CHAT_ID, { id })}
             />
 
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
@@ -380,25 +545,21 @@ export function TelegramSetupCard() {
             </div>
 
             <div>
-              <SettingsInput
-                testId="telegram-allowlist-connected"
+              <AllowedChatIdsEditor
+                ids={allowedChatIds}
+                draft={chatIdDraft}
+                onDraftChange={setChatIdDraft}
+                onAdd={handleAddChatIds}
+                onRemove={handleRemoveChatId}
+                busy={busy}
                 label={t(I18nKey.TELEGRAM$ALLOWLIST_LABEL)}
-                type="text"
-                value={allowlist}
-                onChange={setAllowlist}
+                placeholder={t(I18nKey.TELEGRAM$ADD_CHAT_ID_PLACEHOLDER)}
                 hint={t(I18nKey.TELEGRAM$ALLOWLIST_CONNECTED_HINT)}
+                emptyLabel={t(I18nKey.TELEGRAM$NO_CHAT_IDS)}
+                addLabel={t(I18nKey.TELEGRAM$ADD)}
+                removeLabel={(id) => t(I18nKey.TELEGRAM$REMOVE_CHAT_ID, { id })}
               />
-              <div className="mt-2 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                <BrandButton
-                  testId="telegram-save-allowlist"
-                  type="button"
-                  variant="secondary"
-                  className="w-full sm:w-auto"
-                  isDisabled={busy}
-                  onClick={handleSaveAllowlist}
-                >
-                  {t(I18nKey.TELEGRAM$SAVE_CHAT_IDS)}
-                </BrandButton>
+              <div className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <BrandButton
                   testId="telegram-disconnect"
                   type="button"

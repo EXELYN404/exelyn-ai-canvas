@@ -37,6 +37,8 @@ function TypingDots() {
   );
 }
 
+const MAX_CONTEXT_MESSAGES = 20;
+
 export function DirectChat() {
   const { t } = useTranslation("openhands");
   const navigate = useNavigate();
@@ -128,7 +130,8 @@ export function DirectChat() {
             !message.pending &&
             message.content.trim(),
         )
-        .map((message) => ({ role: message.role, content: message.content }));
+        .map((message) => ({ role: message.role, content: message.content }))
+        .slice(-MAX_CONTEXT_MESSAGES);
 
       const controller = new AbortController();
       abortRef.current = controller;

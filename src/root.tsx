@@ -120,7 +120,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           dangerouslySetInnerHTML={{ __html: COLOR_THEME_BOOTSTRAP_SCRIPT }}
         />
       </head>
-      <body data-agent-server-ui="" className="m-0 overflow-hidden">
+      <body data-agent-server-ui="" className="m-0">
         <AgentServerUIRoot contentClassName="h-dvh min-h-0">
           <ColorThemeApplier />
           {children}

@@ -3,5 +3,6 @@ debug.keystore
 *.iml
 .idea/
 !dist/
+!dist/exelyn-ai.apk
 !dist/exelyn-lite.apk
 dist/*.idsig

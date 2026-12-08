@@ -1,46 +1,60 @@
 package ai.exelyn.lite;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.Message;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.PermissionRequest;
+import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.RenderProcessGoneDetail;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Minimal WebView shell for the EXELYN AI Lite page.
+ * WebView shell for the full EXELYN AI web app.
  *
- * Deliberately tiny: no AndroidX, no image libraries, no bundled JavaScript.
- * The UI is the static /lite.html page, which keeps the process well under the
- * memory footprint of the full Canvas on a 2 GB device.
+ * The app is the same production build served at exelyn-ai-cloud.vercel.app;
+ * this shell only adds Android integration (back, file picker, downloads,
+ * microphone, cookies, external links). It deliberately avoids AndroidX and
+ * bundled JavaScript so the native side stays small on a 2 GB device.
  */
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int AUDIO_PERMISSION_REQUEST = 1002;
+    private static final int STORAGE_PERMISSION_REQUEST = 1003;
 
+    private FrameLayout root;
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
-    private boolean blockHeavyResources = true;
-    private String liteHost = "";
-    private String backendHost = "";
+    private PermissionRequest pendingPermissionRequest;
+    private String pendingDownloadUrl;
+    private String pendingDownloadDisposition;
+    private String pendingDownloadMime;
+    private String appUrl = "";
+    private String appHost = "";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -49,8 +63,15 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.parseColor("#07080B"));
         getWindow().setNavigationBarColor(Color.parseColor("#07080B"));
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#07080B"));
+        setContentView(root);
+
+        createWebView();
+        loadApp();
+    }
+
+    private void createWebView() {
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#07080B"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -58,28 +79,44 @@ public class MainActivity extends Activity {
                 new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        WebView.setWebContentsDebuggingEnabled(false);
         root.addView(webView);
-        setContentView(root);
+
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cookies.setAcceptThirdPartyCookies(webView, true);
+        }
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setBlockNetworkImage(false);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(false);
-        settings.setMediaPlaybackRequiresUserGesture(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setSupportMultipleWindows(false);
+        settings.setTextZoom(100);
+        settings.setDefaultTextEncodingName("utf-8");
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setSaveFormData(false);
+        settings.setSavePassword(false);
+        settings.setGeolocationEnabled(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
-            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
             settings.setOffscreenPreRaster(false);
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }
 
         webView.setWebViewClient(
@@ -96,16 +133,15 @@ public class MainActivity extends Activity {
                     }
 
                     @Override
-                    public WebResourceResponse shouldInterceptRequest(
-                            WebView view, WebResourceRequest request) {
-                        String accept = request.getRequestHeaders().get("Accept");
-                        return intercept(request.getUrl().toString(), accept);
-                    }
-
-                    @Override
-                    @SuppressWarnings("deprecation")
-                    public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
-                        return intercept(url, null);
+                    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                        if (view == webView) {
+                            root.removeView(webView);
+                            webView.destroy();
+                            webView = null;
+                            createWebView();
+                            loadApp();
+                        }
+                        return true;
                     }
                 });
 
@@ -124,6 +160,9 @@ public class MainActivity extends Activity {
                             Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                             intent.addCategory(Intent.CATEGORY_OPENABLE);
                             intent.setType("*/*");
+                            if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                            }
                             startActivityForResult(
                                     Intent.createChooser(intent, "Pilih file"),
                                     FILE_CHOOSER_REQUEST);
@@ -133,40 +172,73 @@ public class MainActivity extends Activity {
                             return false;
                         }
                     }
+
+                    @Override
+                    public void onPermissionRequest(final PermissionRequest request) {
+                        boolean wantsAudio = false;
+                        for (String resource : request.getResources()) {
+                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                                wantsAudio = true;
+                                break;
+                            }
+                        }
+                        if (!wantsAudio) {
+                            request.deny();
+                            return;
+                        }
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                                || checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                                        == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        } else {
+                            pendingPermissionRequest = request;
+                            requestPermissions(
+                                    new String[] {Manifest.permission.RECORD_AUDIO},
+                                    AUDIO_PERMISSION_REQUEST);
+                        }
+                    }
+
+                    @Override
+                    public boolean onCreateWindow(
+                            WebView view,
+                            boolean isDialog,
+                            boolean isUserGesture,
+                            Message resultMsg) {
+                        WebView.WebViewTransport transport =
+                                (WebView.WebViewTransport) resultMsg.obj;
+                        WebView popup = new WebView(MainActivity.this);
+                        popup.getSettings().setJavaScriptEnabled(true);
+                        popup.setWebViewClient(
+                                new WebViewClient() {
+                                    @Override
+                                    public boolean shouldOverrideUrlLoading(
+                                            WebView popupView, WebResourceRequest request) {
+                                        String url = request.getUrl().toString();
+                                        if (isInternalUrl(url)) {
+                                            webView.loadUrl(url);
+                                        } else {
+                                            openExternal(url);
+                                        }
+                                        popupView.destroy();
+                                        return true;
+                                    }
+                                });
+                        transport.setWebView(popup);
+                        resultMsg.sendToTarget();
+                        return true;
+                    }
                 });
 
         webView.setDownloadListener(
                 (url, userAgent, contentDisposition, mimeType, contentLength) ->
-                        openExternal(url));
-
-        loadLitePage();
+                        download(url, contentDisposition, mimeType));
     }
 
-    private void loadLitePage() {
+    private void loadApp() {
         JSONObject config = readConfig();
-        String liteUrl =
-                config.optString("liteUrl", "https://exelyn-ai-cloud.vercel.app/lite.html");
-        String backendUrl = config.optString("backendUrl", "");
-        String sessionKey = config.optString("sessionKey", "");
-        String workingDir = config.optString("workingDir", "");
-        blockHeavyResources = config.optBoolean("blockHeavyResources", true);
-        liteHost = hostOf(liteUrl);
-        backendHost = hostOf(backendUrl);
-
-        StringBuilder url = new StringBuilder(liteUrl);
-        char separator = liteUrl.indexOf('?') >= 0 ? '&' : '?';
-        if (!backendUrl.isEmpty()) {
-            url.append(separator).append("backend=").append(encode(backendUrl));
-            separator = '&';
-        }
-        if (!sessionKey.isEmpty()) {
-            url.append(separator).append("key=").append(encode(sessionKey));
-            separator = '&';
-        }
-        if (!workingDir.isEmpty()) {
-            url.append(separator).append("dir=").append(encode(workingDir));
-        }
-        webView.loadUrl(url.toString());
+        appUrl = config.optString("appUrl", "https://exelyn-ai-cloud.vercel.app/");
+        appHost = hostOf(appUrl);
+        webView.loadUrl(appUrl);
     }
 
     private JSONObject readConfig() {
@@ -186,9 +258,7 @@ public class MainActivity extends Activity {
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme();
         if ("http".equals(scheme) || "https".equals(scheme)) {
-            String host = uri.getHost();
-            if (host != null
-                    && (host.equals(liteHost) || host.equals(backendHost))) {
+            if (isInternalUrl(url)) {
                 return false;
             }
             openExternal(url);
@@ -203,34 +273,54 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    private WebResourceResponse intercept(String url, String accept) {
-        if (!blockHeavyResources || url == null) {
-            return null;
+    private boolean isInternalUrl(String url) {
+        String host = hostOf(url).toLowerCase();
+        if (host.isEmpty()) {
+            return false;
         }
-        String lower = url.toLowerCase();
-        if (lower.contains("/favicon") || lower.contains("/android-chrome")) {
-            return null;
+        return host.equals(appHost)
+                || host.endsWith(".supabase.co")
+                || host.equals("supabase.co")
+                || host.equals("github.com")
+                || host.equals("api.github.com")
+                || host.equals("accounts.google.com");
+    }
+
+    private void download(String url, String contentDisposition, String mimeType) {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+            pendingDownloadUrl = url;
+            pendingDownloadDisposition = contentDisposition;
+            pendingDownloadMime = mimeType;
+            requestPermissions(
+                    new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    STORAGE_PERMISSION_REQUEST);
+            return;
         }
-        String type = accept == null ? "" : accept.toLowerCase();
-        boolean heavy =
-                type.startsWith("image/")
-                        || type.startsWith("font/")
-                        || type.startsWith("audio/")
-                        || type.startsWith("video/")
-                        || lower.endsWith(".png")
-                        || lower.endsWith(".jpg")
-                        || lower.endsWith(".jpeg")
-                        || lower.endsWith(".gif")
-                        || lower.endsWith(".webp")
-                        || lower.endsWith(".woff")
-                        || lower.endsWith(".woff2")
-                        || lower.endsWith(".ttf")
-                        || lower.endsWith(".mp4");
-        if (!heavy) {
-            return null;
+        enqueueDownload(url, contentDisposition, mimeType);
+    }
+
+    private void enqueueDownload(String url, String contentDisposition, String mimeType) {
+        try {
+            String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            String cookie = CookieManager.getInstance().getCookie(url);
+            if (cookie != null && !cookie.isEmpty()) {
+                request.addRequestHeader("Cookie", cookie);
+            }
+            if (mimeType != null && !mimeType.isEmpty()) {
+                request.setMimeType(mimeType);
+            }
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            manager.enqueue(request);
+            Toast.makeText(this, "Mengunduh " + fileName, Toast.LENGTH_SHORT).show();
+        } catch (Exception error) {
+            openExternal(url);
         }
-        return new WebResourceResponse(
-                "text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
     }
 
     private void openExternal(String url) {
@@ -252,21 +342,21 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String encode(String value) {
-        try {
-            return URLEncoder.encode(value, "UTF-8");
-        } catch (Exception error) {
-            return value;
-        }
-    }
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (fileCallback != null) {
                 Uri[] result = null;
-                if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                    result = new Uri[] {data.getData()};
+                if (resultCode == RESULT_OK && data != null) {
+                    ClipData clip = data.getClipData();
+                    if (clip != null) {
+                        result = new Uri[clip.getItemCount()];
+                        for (int i = 0; i < clip.getItemCount(); i++) {
+                            result[i] = clip.getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        result = new Uri[] {data.getData()};
+                    }
                 }
                 fileCallback.onReceiveValue(result);
                 fileCallback = null;
@@ -277,18 +367,46 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == AUDIO_PERMISSION_REQUEST && pendingPermissionRequest != null) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingPermissionRequest.grant(
+                        new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            } else {
+                pendingPermissionRequest.deny();
+            }
+            pendingPermissionRequest = null;
+        }
+        if (requestCode == STORAGE_PERMISSION_REQUEST) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                    && pendingDownloadUrl != null) {
+                enqueueDownload(
+                        pendingDownloadUrl, pendingDownloadDisposition, pendingDownloadMime);
+            } else {
+                Toast.makeText(
+                                this,
+                                "Izin penyimpanan diperlukan untuk mengunduh",
+                                Toast.LENGTH_SHORT)
+                        .show();
+            }
+            pendingDownloadUrl = null;
+            pendingDownloadDisposition = null;
+            pendingDownloadMime = null;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        webView.evaluateJavascript(
-                "window.EXELYN_BACK ? window.EXELYN_BACK() : false",
-                value -> {
-                    if ("true".equals(value)) return;
-                    if (webView != null && webView.canGoBack()) {
-                        webView.goBack();
-                    } else {
-                        MainActivity.super.onBackPressed();
-                    }
-                });
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override

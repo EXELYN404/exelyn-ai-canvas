@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build the EXELYN AI Lite APK without Gradle.
+# Build the EXELYN AI APK without Gradle.
 #
 # Requirements:
 #   - JDK 17 (JAVA_HOME)
 #   - Android SDK with platforms;android-34 and build-tools;34.0.0
 #     (ANDROID_SDK_ROOT or ANDROID_HOME)
 #
-# Output: android/dist/exelyn-lite.apk
+# Output: android/dist/exelyn-ai.apk
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -50,12 +50,12 @@ echo "==> linking resources + assets"
   --java "$OUT/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 1 \
-  --version-name 1.0.0 \
+  --version-code 2 \
+  --version-name 1.1.0 \
   --auto-add-overlay
 
 echo "==> compiling Java"
-"$JAVA_HOME/bin/javac" -source 8 -target 8 -classpath "$PLATFORM" -d "$OUT/classes" \
+"$JAVA_HOME/bin/javac" --release 8 -classpath "$PLATFORM" -d "$OUT/classes" \
   $(find "$HERE/java" "$OUT/gen" -name '*.java')
 
 echo "==> dexing"
@@ -93,16 +93,19 @@ echo "==> signing"
   --ks "$HERE/debug.keystore" \
   --ks-pass pass:android \
   --key-pass pass:android \
-  --out "$HERE/dist/exelyn-lite.apk" \
+  --out "$HERE/dist/exelyn-ai.apk" \
   "$OUT/aligned.apk"
 
-"$BUILD_TOOLS/apksigner" verify --print-certs "$HERE/dist/exelyn-lite.apk"
+"$BUILD_TOOLS/apksigner" verify --print-certs "$HERE/dist/exelyn-ai.apk"
 
 echo "==> publishing to public/"
 mkdir -p "$ROOT/public"
-cp "$HERE/dist/exelyn-lite.apk" "$ROOT/public/exelyn-lite.apk"
+cp "$HERE/dist/exelyn-ai.apk" "$ROOT/public/exelyn-ai.apk"
+# Keep the old download URL working for installed links.
+cp "$HERE/dist/exelyn-ai.apk" "$ROOT/public/exelyn-lite.apk"
+cp "$HERE/dist/exelyn-ai.apk" "$HERE/dist/exelyn-lite.apk"
 
 echo
-echo "APK: $HERE/dist/exelyn-lite.apk"
-echo "Web: $ROOT/public/exelyn-lite.apk"
-ls -lh "$HERE/dist/exelyn-lite.apk"
+echo "APK: $HERE/dist/exelyn-ai.apk"
+echo "Web: $ROOT/public/exelyn-ai.apk"
+ls -lh "$HERE/dist/exelyn-ai.apk"
